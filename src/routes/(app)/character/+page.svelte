@@ -21,13 +21,11 @@
 	<div class="sheet">
 		<Panel variant="accent" class="sheet__hero">
 			<div class="hero">
-				<div class="hero__portrait">
-					{#if sheet.portrait}
+				{#if sheet.portrait}
+					<div class="hero__portrait">
 						<img src={sheet.portrait} alt="" width="128" height="128" />
-					{:else}
-						<span aria-hidden="true">?</span>
-					{/if}
-				</div>
+					</div>
+				{/if}
 				<div>
 					<h1>{sheet.name}</h1>
 					<p class="hero__meta">
