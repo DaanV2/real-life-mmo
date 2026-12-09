@@ -1,0 +1,38 @@
+# Labels used by release-drafter (categories + version resolver) and Dependabot.
+# Synced by .github/workflows/labels.yml (existing labels not listed here are kept).
+- name: breaking
+  color: 'b60205'
+  description: Breaking change (major version bump)
+- name: major
+  color: 'd93f0b'
+  description: 'Version: major bump'
+- name: minor
+  color: 'fbca04'
+  description: 'Version: minor bump'
+- name: patch
+  color: 'c2e0c6'
+  description: 'Version: patch bump'
+- name: feature
+  color: '0e8a16'
+  description: New feature
+- name: bug
+  color: 'd73a4a'
+  description: Something isn't working / bug fix
+- name: performance
+  color: '5319e7'
+  description: Performance improvement
+- name: documentation
+  color: '0075ca'
+  description: Documentation
+- name: refactor
+  color: 'bfdadc'
+  description: Code refactoring
+- name: maintenance
+  color: 'ededed'
+  description: Chores, CI, build, tests
+- name: dependencies
+  color: '0366d6'
+  description: Dependency updates
+- name: skip-changelog
+  color: 'ffffff'
+  description: Exclude from release notes

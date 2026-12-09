@@ -59,7 +59,7 @@ No rules validation; the GM can edit anything afterwards in admin.
 
 | Route          | Who                 | Content |
 | -------------- | ------------------- | ------- |
-| `/setup`       | first run           | Create GM account + first campaign (only when no users exist) |
+| `/setup`       | first run           | Create GM account (only when no users exist); first campaign once campaigns exist (M2) |
 | `/login`, `/signup` | all            | Auth + character creation wizard |
 | `/character`   | player              | Portrait, species/class/level, resource bars, attributes + modifiers, **status effects** (icon, name, rounds left, tooltip) |
 | `/combat`      | player              | Action cards (no dice — declare/reference), quick resource buttons (spend Hope, mark Stress, use slot), initiative strip, "your turn" alert |
@@ -102,18 +102,20 @@ TV = dedicated large-type layout.
 - Binds `0.0.0.0`; on start prints LAN URL(s) + terminal QR code (also shown in admin).
 - Optional mDNS name (`http://rlmmo.local`).
 - All state in `data/` (SQLite + uploads) — the only thing to back up.
-- **Node bundle:** download release zip → `start.bat` / `start.sh` (runs migrations, starts server).
+- **Node bundle:** download release zip → `start.bat` / `start.sh` (checks Node ≥ 22.17, loads `.env`, starts server). Migrations run automatically at app startup.
 - **Docker:** `docker compose up -d` with `./data` volume.
 - **Dev:** `npm install && npm run dev`.
-- Config via `.env` (`PORT`, `HOST`, `DATA_DIR`, `ORIGIN`, `MAX_UPLOAD_MB`).
+- Config via `.env` (`PORT`, `HOST`, `DATA_DIR`, `ORIGIN`, `MAX_UPLOAD_MB`, `BODY_SIZE_LIMIT`, `MIGRATIONS_DIR`).
 - Note: plain `http://<ip>` means no service worker/PWA offline mode; acceptable for local use.
 
 ## 9. CI/CD & releases
 
 - **PR checks (GitHub Actions):** prettier, eslint, `svelte-check`, Vitest, Playwright.
-- **Releases:** Conventional Commits + **release-please** (Release PR → changelog, version bump,
-  tag, GitHub Release).
-- **On release:** multi-arch Docker image (amd64 + arm64) → GHCR; Node bundle zip attached to
+- **Releases:** **release-drafter** — PR titles (Conventional Commits, linted) are auto-labelled;
+  labels drive changelog categories and the semver bump; a draft release accumulates on every
+  merge to main; publishing the draft creates the tag. Version is injected from the tag at build
+  time (no version-bump commits). See `docs/RELEASING.md`.
+- **On release published:** multi-arch Docker image (amd64 + arm64) → GHCR; Node bundle zip attached to
   the GitHub Release.
 - Dependabot for npm + GitHub Actions.
 

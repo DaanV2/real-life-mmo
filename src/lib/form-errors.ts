@@ -1,0 +1,26 @@
+import { m } from '#lib/paraglide/messages.js';
+
+/** Error codes returned by the auth form actions. */
+export type FormErrorCode =
+	| 'username_length'
+	| 'username_chars'
+	| 'password_length'
+	| 'password_mismatch'
+	| 'username_taken'
+	| 'invalid_credentials'
+	| 'setup_done';
+
+const messages: Record<FormErrorCode, () => string> = {
+	username_length: m.error_username_length,
+	username_chars: m.error_username_chars,
+	password_length: m.error_password_length,
+	password_mismatch: m.error_password_mismatch,
+	username_taken: m.error_username_taken,
+	invalid_credentials: m.error_invalid_credentials,
+	setup_done: m.error_setup_done
+};
+
+/** Translates an error code from a form action into a localized message. */
+export function formErrorMessage(code: FormErrorCode | undefined | null): string | null {
+	return code ? messages[code]() : null;
+}

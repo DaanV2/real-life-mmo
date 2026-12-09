@@ -1,0 +1,39 @@
+name: Release drafter
+
+on:
+  push:
+    branches: [main]
+  # pull_request_target so PRs from forks can be labelled too. Safe: no PR code is checked out.
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  # Keep the draft GitHub Release (notes + next version) up to date.
+  draft:
+    name: Update draft release
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release-drafter
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Update draft release notes
+        uses: release-drafter/release-drafter@v7
+
+  # Label PRs from their Conventional Commit title / branch name.
+  autolabel:
+    name: Autolabel PR
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Label PR from title and branch
+        uses: release-drafter/release-drafter/autolabeler@v7

@@ -1,0 +1,115 @@
+# Release Drafter v7 configuration (drafter + autolabeler).
+# Docs: https://github.com/release-drafter/release-drafter/tree/v7
+name-template: 'v$RESOLVED_VERSION'
+tag-template: 'v$RESOLVED_VERSION'
+
+categories:
+  # Leave PRs labelled skip-changelog out of notes and version resolution.
+  - type: pre-exclude
+    when:
+      label: skip-changelog
+
+  # Changelog sections (a PR appears only in the first matching one).
+  - title: '💥 Breaking changes'
+    exclusive: true
+    when:
+      label: breaking
+  - title: '🚀 Features'
+    exclusive: true
+    when:
+      label: feature
+  - title: '🐛 Fixes'
+    exclusive: true
+    when:
+      label: bug
+  - title: '⚡ Performance'
+    exclusive: true
+    when:
+      label: performance
+  - title: '📝 Docs'
+    exclusive: true
+    when:
+      label: documentation
+  - title: '⬆️ Dependencies'
+    exclusive: true
+    collapse-after: 5
+    when:
+      label: dependencies
+  - title: '🧰 Maintenance'
+    exclusive: true
+    when:
+      labels: [maintenance, refactor]
+  - title: '📦 Other changes'
+    # no `when`: receives uncategorised PRs
+
+  # Version resolution from labels (highest wins; default patch).
+  - type: version-resolver
+    semver-increment: major
+    when:
+      labels: [major, breaking]
+  - type: version-resolver
+    semver-increment: minor
+    when:
+      labels: [minor, feature]
+  - type: version-resolver
+    semver-increment: patch
+    when:
+      label: patch
+  - type: version-resolver
+    semver-increment: patch
+
+change-template: '- $TITLE (#$NUMBER) @$AUTHOR'
+change-title-escapes: '\<*_&' # stop markdown in titles from rendering
+no-changes-template: '- No changes'
+
+template: |
+  ## What's changed
+
+  $CHANGES
+
+  **Full changelog:** https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...v$RESOLVED_VERSION
+
+  ## Install
+
+  - **Docker:** `docker pull ghcr.io/$OWNER/$REPOSITORY:$RESOLVED_VERSION` (or use `docker-compose.yml`)
+  - **Node bundle:** download the zip for your platform below, unzip, run `start.bat` / `./start.sh` (Node.js 22+)
+
+# Autolabeler (release-drafter/release-drafter/autolabeler@v7): labels PRs from their
+# Conventional Commit title (enforced by pr-title.yml) and branch name. Labels are only
+# added, never removed, so manual label changes stick.
+autolabeler:
+  - labels: [breaking, major]
+    title:
+      - '/^[a-z]+(\([^)]*\))?!:/i'
+    body:
+      - '/BREAKING[ -]CHANGE/'
+  - labels: [feature, minor]
+    title:
+      - '/^feat(\([^)]*\))?!?:/i'
+    branch:
+      - '/^feat(ure)?[/-]/i'
+  - labels: [bug, patch]
+    title:
+      - '/^fix(\([^)]*\))?!?:/i'
+    branch:
+      - '/^(bug)?fix[/-]/i'
+  - labels: [performance, patch]
+    title:
+      - '/^perf(\([^)]*\))?!?:/i'
+  - labels: [documentation, patch]
+    title:
+      - '/^docs(\([^)]*\))?!?:/i'
+    branch:
+      - '/^docs?[/-]/i'
+  - labels: [refactor, patch]
+    title:
+      - '/^refactor(\([^)]*\))?!?:/i'
+  - labels: [dependencies, patch]
+    title:
+      - '/^(chore|fix|build)\(deps(-dev)?\)!?:/i'
+      - '/^deps(\([^)]*\))?!?:/i'
+  - labels: [maintenance, patch]
+    title:
+      - '/^(chore|ci|build|style|test|revert)(\((?!deps)[^)]*\))?!?:/i'
+    branch:
+      - '/^(chore|ci)[/-]/i'

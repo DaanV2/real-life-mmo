@@ -1,0 +1,58 @@
+// Pure route-guard logic, used by hooks.server.ts and unit tested separately.
+
+export type GuardRole = 'gm' | 'player' | 'display';
+
+export interface GuardInput {
+	pathname: string;
+	hasUsers: boolean;
+	role: GuardRole | null;
+}
+
+/** Routes reachable without a session. */
+const PUBLIC_ROUTES = ['/login', '/signup', '/setup', '/logout'];
+/** Routes restricted to specific roles (prefix match). */
+const ROLE_ROUTES: Array<{ prefix: string; roles: GuardRole[] }> = [
+	{ prefix: '/admin', roles: ['gm'] },
+	{ prefix: '/display', roles: ['gm', 'display'] }
+];
+
+function matches(pathname: string, prefix: string): boolean {
+	return pathname === prefix || pathname.startsWith(prefix + '/');
+}
+
+export function homeFor(role: GuardRole): string {
+	if (role === 'gm') return '/admin';
+	if (role === 'display') return '/display';
+	return '/character';
+}
+
+/** Redirect target path, or FORBIDDEN (respond 403). */
+export const FORBIDDEN = Symbol('forbidden');
+export type GuardResult = string | typeof FORBIDDEN | null;
+
+/**
+ * Returns a redirect target, FORBIDDEN, or null when the request may proceed.
+ */
+export function guard({ pathname, hasUsers, role }: GuardInput): GuardResult {
+	// First run: everything leads to /setup until the GM account exists.
+	if (!hasUsers) return matches(pathname, '/setup') ? null : '/setup';
+	if (matches(pathname, '/setup')) return role ? homeFor(role) : '/login';
+
+	if (!role) {
+		if (PUBLIC_ROUTES.some((p) => matches(pathname, p))) return null;
+		return '/login';
+	}
+
+	if (pathname === '/' || matches(pathname, '/login') || matches(pathname, '/signup')) {
+		return homeFor(role);
+	}
+
+	// The TV account only ever sees the display board.
+	if (role === 'display' && !matches(pathname, '/display') && !matches(pathname, '/logout')) {
+		return '/display';
+	}
+
+	const restricted = ROLE_ROUTES.find((r) => matches(pathname, r.prefix));
+	if (restricted && !restricted.roles.includes(role)) return FORBIDDEN;
+	return null;
+}

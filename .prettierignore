@@ -1,0 +1,26 @@
+# Package Managers
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb
+
+# Generated
+/drizzle/
+/build/
+/.svelte-kit/
+/src/lib/paraglide/
+/data/
+/test-results/
+/playwright-report/
+/.e2e-data/
+
+# Miscellaneous
+/static/
+
+# Project plan is kept verbatim
+/docs/PLAN.md
+
+# Release bundles
+/dist/
+CHANGELOG.md

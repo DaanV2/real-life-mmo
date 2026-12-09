@@ -1,0 +1,21 @@
+services:
+  app:
+    image: ghcr.io/daanv2/real-life-mmo:latest
+    # To build from source instead of pulling the published image:
+    # build: .
+    container_name: real-life-mmo
+    ports:
+      - '3000:3000'
+    volumes:
+      # All state (SQLite database + uploads). Must be writable by uid 1000 (the `node` user).
+      - ./data:/data
+    env_file:
+      - path: .env
+        required: false
+    # Pinned inside the container (override .env values meant for the Node bundle).
+    # Change the published port on the left side of `ports` instead.
+    environment:
+      PORT: '3000'
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+    restart: unless-stopped

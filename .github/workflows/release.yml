@@ -1,0 +1,191 @@
+name: Release
+
+# Runs when the maintainer publishes the release-drafter draft (which creates the tag).
+# workflow_dispatch allows re-running the artifacts for an existing release tag.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to (re)build, e.g. v0.2.0
+        required: true
+
+# Never cancel a running release: a half-pushed image or half-uploaded release is worse than waiting.
+concurrency:
+  group: release-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 24
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  meta:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      version: ${{ steps.v.outputs.version }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+      - name: Resolve version from tag
+        id: v
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag '$TAG' is not a semver version (expected vX.Y.Z)"; exit 1
+          fi
+          prerelease="${{ github.event.release.prerelease }}"
+          if [ -z "$prerelease" ]; then
+            prerelease=$(gh release view "$TAG" --repo "${{ github.repository }}" --json isPrerelease -q .isPrerelease)
+          fi
+          { echo "tag=$TAG"; echo "version=$version"; echo "prerelease=$prerelease"; } >> "$GITHUB_OUTPUT"
+          echo "Releasing $TAG (version $version, prerelease: $prerelease)"
+
+  build:
+    name: Build app
+    needs: meta
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ${{ needs.meta.outputs.tag }}
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.meta.outputs.tag }}
+
+      # Injects the release version into package.json without committing.
+      - name: Set up app
+        uses: ./.github/actions/setup-app
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          version: ${{ needs.meta.outputs.version }}
+
+      - name: Build app
+        run: npm run build
+
+      # build/ is plain JS (platform independent); bundles add native prod deps per platform.
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-build
+          path: build/
+          retention-days: 7
+          if-no-files-found: error
+
+  bundles:
+    name: Bundle (${{ matrix.name }})
+    needs: [meta, build]
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            runner: ubuntu-latest
+          - name: linux-arm64
+            runner: ubuntu-24.04-arm
+          - name: windows-x64
+            runner: windows-latest
+          - name: macos-arm64
+            runner: macos-latest
+    steps:
+      - name: Checkout ${{ needs.meta.outputs.tag }}
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.meta.outputs.tag }}
+
+      # package-bundle.mjs installs prod deps itself, so npm ci is skipped here.
+      - name: Set up app
+        uses: ./.github/actions/setup-app
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          version: ${{ needs.meta.outputs.version }}
+          install: 'false'
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: app-build
+          path: build
+
+      - name: Assemble bundle
+        shell: bash
+        run: node scripts/package-bundle.mjs --skip-build --platform "${{ matrix.name }}"
+
+      - name: Upload to GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ needs.meta.outputs.tag }}" dist/*.zip --clobber --repo "${{ github.repository }}"
+
+  docker:
+    name: Docker image (amd64 + arm64)
+    needs: meta
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout ${{ needs.meta.outputs.tag }}
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.meta.outputs.tag }}
+
+      # Injects the release version into the build context (package.json) without committing.
+      - name: Set up app
+        uses: ./.github/actions/setup-app
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          version: ${{ needs.meta.outputs.version }}
+          install: 'false'
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate image tags and labels
+        id: docker-meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          flavor: |
+            latest=false
+          tags: |
+            type=semver,pattern={{version}},value=${{ needs.meta.outputs.tag }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ needs.meta.outputs.tag }}
+            type=raw,value=latest,enable=${{ needs.meta.outputs.prerelease != 'true' }}
+          labels: |
+            org.opencontainers.image.title=real-life-mmo
+            org.opencontainers.image.description=Tabletop one-shot companion with an MMO-style interface
+
+      - name: Build and push image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.docker-meta.outputs.tags }}
+          labels: ${{ steps.docker-meta.outputs.labels }}
+          annotations: ${{ steps.docker-meta.outputs.annotations }}
+          build-args: |
+            VERSION=${{ needs.meta.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
