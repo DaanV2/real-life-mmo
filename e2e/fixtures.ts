@@ -38,3 +38,16 @@ export async function joinAsCharacter(page: Page, code: string, name: string, pa
 	await page.getByLabel('Confirm password').fill(password);
 	await page.getByRole('button', { name: 'Create character' }).click();
 }
+
+/** Goes through the creation wizard with minimal answers (the e2e campaign is Daggerheart). */
+export async function createCharacter(page: Page, species = 'Faun', className = 'Ranger') {
+	await expect(page).toHaveURL(/\/create$/);
+	await page.getByRole('button', { name: 'Skip' }).click();
+	await page.getByRole('combobox', { name: 'Ancestry' }).fill(species);
+	await page.getByRole('button', { name: 'Next' }).click();
+	await page.getByRole('combobox', { name: 'Class' }).fill(className);
+	// Attributes, vitals and abilities keep their defaults.
+	for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Next' }).click();
+	await page.getByRole('button', { name: 'Enter the world' }).click();
+	await expect(page).toHaveURL(/\/character$/);
+}

@@ -26,6 +26,8 @@ describe('route guards', () => {
 		expect(guard({ pathname: '/administrator', hasUsers: true, role: 'player' })).toBeNull();
 		expect(guard({ pathname: '/character', hasUsers: true, role: 'display' })).toBe('/display');
 		expect(guard({ pathname: '/display', hasUsers: true, role: 'player' })).toBe(FORBIDDEN);
+		expect(guard({ pathname: '/create', hasUsers: true, role: 'player' })).toBeNull();
+		expect(guard({ pathname: '/create', hasUsers: true, role: 'gm' })).toBe(FORBIDDEN);
 	});
 
 	it('sends signed-in users home from / and auth pages', () => {
