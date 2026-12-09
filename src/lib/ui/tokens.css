@@ -1,64 +1,70 @@
 /*
- * Design tokens — an original "ember & dusk" dark fantasy palette.
- * Pixel aesthetic: hard edges, stepped corners (box-shadow), no blur, no radius.
+ * Design tokens: a blue holographic "system window" floating in mist.
+ * Dark is the default (game tables and TVs are often dim); light follows the device setting
+ * or the theme toggle (<html data-theme="light|dark">, set server-side from a cookie).
  */
 :root {
-	/* Surfaces (deep dusk blues) */
-	--color-bg: #12101c;
-	--color-bg-raised: #1b1828;
-	--color-surface: #252137;
-	--color-surface-2: #302a47;
-	--color-surface-sunken: #0c0a14;
+	/* Backdrop */
+	--color-bg: #061229;
+	--color-mist-1: #0d2a55;
+	--color-mist-2: #123b73;
+	--color-sparkle: 255 255 255;
 
-	/* Borders */
-	--color-border: #5b4f7d;
-	--color-border-strong: #8a7bb3;
-	--color-border-dark: #07060c;
-	--color-highlight: #3d3560;
+	/* Glass surfaces */
+	--color-surface: rgb(18 48 94 / 0.55);
+	--color-surface-2: rgb(30 68 124 / 0.6);
+	--color-surface-sunken: rgb(3 12 30 / 0.55);
+	--color-surface-solid: #0c2347;
+	--glass-blur: 14px;
 
-	/* Text (parchment) */
-	--color-text: #ede3cc;
-	--color-text-muted: #a99fb9;
-	--color-text-dim: #6f6787;
-	--color-text-inverse: #12101c;
+	/* Edges */
+	--color-border: rgb(124 190 255 / 0.22);
+	--color-border-strong: rgb(124 190 255 / 0.5);
+	--color-edge-light: rgb(180 225 255 / 0.55);
 
-	/* Accents */
-	--color-accent: #f0a640; /* ember gold */
-	--color-accent-strong: #ffc766;
-	--color-accent-dark: #a2621a;
-	--color-focus: #7fe3d4;
+	/* Text */
+	--color-text: #eaf4ff;
+	--color-text-muted: #8eb2da;
+	--color-text-dim: #5f80a8;
+	--color-text-inverse: #04142e;
 
-	/* Resources */
-	--color-hp: #d8434a;
-	--color-hp-dark: #7c1d2a;
-	--color-mana: #4aa3df;
-	--color-mana-dark: #1f4e7a;
-	--color-stamina: #7cbf4e;
-	--color-stamina-dark: #3a6324;
-	--color-hope: #f2cc4d;
-	--color-hope-dark: #8c6c17;
-	--color-stress: #a46ce0;
-	--color-stress-dark: #4f2b78;
-	--color-armor: #9aa7b8;
-	--color-armor-dark: #4a5466;
+	/* Accent */
+	--color-accent: #5cc8ff;
+	--color-accent-strong: #a8e3ff;
+	--color-accent-dark: #1e78c8;
+	--color-glow: rgb(92 200 255 / 0.35);
+	--color-focus: #a8e3ff;
+
+	/* Resources (base / dim track) */
+	--color-hp: #ff5d73;
+	--color-hp-dark: rgb(255 93 115 / 0.18);
+	--color-mana: #4f9dff;
+	--color-mana-dark: rgb(79 157 255 / 0.18);
+	--color-stamina: #4fe0a8;
+	--color-stamina-dark: rgb(79 224 168 / 0.18);
+	--color-hope: #ffd25c;
+	--color-hope-dark: rgb(255 210 92 / 0.18);
+	--color-stress: #b490ff;
+	--color-stress-dark: rgb(180 144 255 / 0.18);
+	--color-armor: #b8cbe0;
+	--color-armor-dark: rgb(184 203 224 / 0.18);
 
 	/* Status */
-	--color-danger: #e0524f;
-	--color-success: #6fcf73;
-	--color-warning: #f0a640;
+	--color-danger: #ff6b7d;
+	--color-success: #5be3a4;
+	--color-warning: #ffc861;
 
 	/* Typography */
-	--font-pixel: 'Pixelify Sans', 'Courier New', monospace;
+	--font-display: 'Oxanium', 'Segoe UI', system-ui, sans-serif;
 	--font-body: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	--text-xs: 0.75rem;
 	--text-sm: 0.875rem;
 	--text-md: 1rem;
 	--text-lg: 1.25rem;
-	--text-xl: 1.6rem;
-	--text-2xl: 2.2rem;
+	--text-xl: 1.5rem;
+	--text-2xl: 2rem;
 
-	/* Spacing (4px grid) */
-	--px: 4px;
+	/* Spacing */
 	--space-1: 4px;
 	--space-2: 8px;
 	--space-3: 12px;
@@ -67,13 +73,84 @@
 	--space-6: 32px;
 	--space-8: 48px;
 
+	/* Shape: panels are windows, controls are keys */
+	--radius-panel: 14px;
+	--radius-control: 10px;
+	--radius-pill: 999px;
+	--shadow-panel: 0 18px 40px -18px rgb(0 8 30 / 0.7);
+
 	/* Layout */
 	--nav-height: 64px;
-	--sidebar-width: 220px;
+	--sidebar-width: 232px;
 	--content-max: 1100px;
 	--tap-target: 44px;
 
 	color-scheme: dark;
+}
+
+/* Light theme values: one block, used by the device setting and the explicit toggle. */
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme='dark']) {
+		--color-bg: #eaf3ff;
+		--color-mist-1: #cfe2fa;
+		--color-mist-2: #b4d3f6;
+		--color-sparkle: 255 255 255;
+		--color-surface: rgb(255 255 255 / 0.72);
+		--color-surface-2: rgb(232 242 255 / 0.85);
+		--color-surface-sunken: rgb(214 230 250 / 0.7);
+		--color-surface-solid: #ffffff;
+		--color-border: rgb(31 111 224 / 0.18);
+		--color-border-strong: rgb(31 111 224 / 0.45);
+		--color-edge-light: rgb(255 255 255 / 0.95);
+		--color-text: #0b2545;
+		--color-text-muted: #4c6b91;
+		--color-text-dim: #7d97b8;
+		--color-text-inverse: #ffffff;
+		--color-accent: #1f6fe0;
+		--color-accent-strong: #0b4fb3;
+		--color-accent-dark: #0b4fb3;
+		--color-glow: rgb(31 111 224 / 0.22);
+		--color-focus: #1f6fe0;
+		--color-hp: #e0344f;
+		--color-hope: #d9a21b;
+		--color-stress: #7c4ddb;
+		--color-armor: #5f7c9c;
+		--color-stamina: #1aa772;
+		--color-danger: #d42f48;
+		--shadow-panel: 0 18px 40px -22px rgb(20 60 120 / 0.35);
+		color-scheme: light;
+	}
+}
+
+:root[data-theme='light'] {
+	--color-bg: #eaf3ff;
+	--color-mist-1: #cfe2fa;
+	--color-mist-2: #b4d3f6;
+	--color-sparkle: 255 255 255;
+	--color-surface: rgb(255 255 255 / 0.72);
+	--color-surface-2: rgb(232 242 255 / 0.85);
+	--color-surface-sunken: rgb(214 230 250 / 0.7);
+	--color-surface-solid: #ffffff;
+	--color-border: rgb(31 111 224 / 0.18);
+	--color-border-strong: rgb(31 111 224 / 0.45);
+	--color-edge-light: rgb(255 255 255 / 0.95);
+	--color-text: #0b2545;
+	--color-text-muted: #4c6b91;
+	--color-text-dim: #7d97b8;
+	--color-text-inverse: #ffffff;
+	--color-accent: #1f6fe0;
+	--color-accent-strong: #0b4fb3;
+	--color-accent-dark: #0b4fb3;
+	--color-glow: rgb(31 111 224 / 0.22);
+	--color-focus: #1f6fe0;
+	--color-hp: #e0344f;
+	--color-hope: #d9a21b;
+	--color-stress: #7c4ddb;
+	--color-armor: #5f7c9c;
+	--color-stamina: #1aa772;
+	--color-danger: #d42f48;
+	--shadow-panel: 0 18px 40px -22px rgb(20 60 120 / 0.35);
+	color-scheme: light;
 }
 
 *,
@@ -86,7 +163,6 @@ html,
 body {
 	margin: 0;
 	min-height: 100%;
-	background: var(--color-bg);
 	color: var(--color-text);
 	font-family: var(--font-body);
 	font-size: var(--text-md);
@@ -94,32 +170,74 @@ body {
 	-webkit-text-size-adjust: 100%;
 }
 
+/* The mist: soft blue clouds drifting over the base colour, fixed behind every page. */
 body {
-	/* Subtle dithered backdrop, pure CSS. */
+	background-color: var(--color-bg);
 	background-image:
-		radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.025) 1px, transparent 0),
-		linear-gradient(180deg, var(--color-bg) 0%, #0e0c17 100%);
-	background-size:
-		4px 4px,
-		100% 100%;
+		radial-gradient(60vmax 45vmax at 12% 8%, var(--color-mist-2), transparent 70%),
+		radial-gradient(55vmax 40vmax at 92% 30%, var(--color-mist-1), transparent 70%),
+		radial-gradient(70vmax 50vmax at 40% 105%, var(--color-mist-2), transparent 72%);
 	background-attachment: fixed;
+}
+
+/*
+ * The sparkles: two tiles of tiny points with co-prime sizes, so the pattern never visibly
+ * repeats. One layer twinkles slowly; it stops for people who prefer reduced motion.
+ */
+body::before,
+body::after {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+}
+
+body::before {
+	background-image:
+		radial-gradient(1.5px 1.5px at 23px 41px, rgb(var(--color-sparkle) / 0.9), transparent),
+		radial-gradient(1px 1px at 157px 97px, rgb(var(--color-sparkle) / 0.7), transparent),
+		radial-gradient(1.5px 1.5px at 281px 213px, rgb(var(--color-sparkle) / 0.8), transparent),
+		radial-gradient(1px 1px at 89px 307px, rgb(var(--color-sparkle) / 0.6), transparent),
+		radial-gradient(2px 2px at 331px 59px, rgb(var(--color-sparkle) / 0.5), transparent);
+	background-size: 373px 373px;
+	opacity: 0.55;
+}
+
+body::after {
+	background-image:
+		radial-gradient(1.5px 1.5px at 61px 127px, rgb(var(--color-sparkle) / 0.9), transparent),
+		radial-gradient(1px 1px at 233px 19px, rgb(var(--color-sparkle) / 0.8), transparent),
+		radial-gradient(2px 2px at 419px 331px, rgb(var(--color-sparkle) / 0.7), transparent),
+		radial-gradient(1px 1px at 137px 449px, rgb(var(--color-sparkle) / 0.6), transparent);
+	background-size: 547px 547px;
+	animation: twinkle 7s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+	from {
+		opacity: 0.15;
+	}
+	to {
+		opacity: 0.85;
+	}
 }
 
 h1,
 h2,
 h3,
 h4 {
-	font-family: var(--font-pixel);
+	font-family: var(--font-display);
 	font-weight: 600;
 	line-height: 1.15;
-	letter-spacing: 0.02em;
+	letter-spacing: 0.01em;
 	margin: 0 0 var(--space-3);
 }
 
 h1 {
 	font-size: var(--text-2xl);
-	color: var(--color-accent);
-	text-shadow: 2px 2px 0 var(--color-border-dark);
+	color: var(--color-text);
+	text-shadow: 0 0 24px var(--color-glow);
 }
 
 h2 {
@@ -127,16 +245,13 @@ h2 {
 }
 
 a {
-	color: var(--color-accent-strong);
+	color: var(--color-accent);
+	text-underline-offset: 3px;
 }
 
 :focus-visible {
 	outline: 2px solid var(--color-focus);
 	outline-offset: 2px;
-}
-
-img {
-	image-rendering: pixelated;
 }
 
 .visually-hidden {
@@ -153,6 +268,7 @@ img {
 	*::before,
 	*::after {
 		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
 	}
 }

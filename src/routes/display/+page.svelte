@@ -38,7 +38,7 @@
 	}
 
 	.display__stage p {
-		font-family: var(--font-pixel);
+		font-family: var(--font-display);
 		font-size: clamp(1rem, 2.4vw, 2.4rem);
 		color: var(--color-text-muted);
 	}

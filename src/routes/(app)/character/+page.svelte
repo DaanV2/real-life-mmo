@@ -31,7 +31,8 @@
 				<div>
 					<h1>{sheet.name}</h1>
 					<p class="hero__meta">
-						{sheet.species} · {m.wizard_class_level({
+						{m.character_meta({
+							species: sheet.species,
 							className: sheet.className,
 							level: sheet.level
 						})}
@@ -95,11 +96,8 @@
 					{#each sheet.abilities as ability, i (i)}
 						<li>
 							<strong>{ability.name}</strong>
-							{#if ability.cost || ability.range}
-								<span class="abilities__meta">
-									{[ability.cost, ability.range].filter(Boolean).join(' · ')}
-								</span>
-							{/if}
+							{#if ability.cost}<span class="chip">{ability.cost}</span>{/if}
+							{#if ability.range}<span class="chip">{ability.range}</span>{/if}
 							{#if ability.description}<p>{ability.description}</p>{/if}
 						</li>
 					{/each}
@@ -148,8 +146,12 @@
 		flex: none;
 		width: 96px;
 		height: 96px;
+		overflow: hidden;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-panel);
 		background: var(--color-surface-sunken);
-		font-family: var(--font-pixel);
+		box-shadow: 0 0 28px -8px var(--color-glow);
+		font-family: var(--font-display);
 		font-size: var(--text-2xl);
 		color: var(--color-text-dim);
 	}
@@ -188,25 +190,29 @@
 	.attribute {
 		display: grid;
 		justify-items: center;
-		padding: var(--space-2);
+		padding: var(--space-2) var(--space-1);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-control);
 		background: var(--color-surface-sunken);
 	}
 
 	.attribute__label {
-		font-family: var(--font-pixel);
+		font-family: var(--font-display);
 		font-size: var(--text-xs);
-		text-transform: uppercase;
 		color: var(--color-text-muted);
 	}
 
 	.attribute__main {
-		font-family: var(--font-pixel);
-		font-size: var(--text-xl);
+		font-family: var(--font-display);
+		font-size: var(--text-2xl);
+		font-weight: 600;
+		line-height: 1.1;
 	}
 
 	.attribute__mod {
-		font-size: var(--text-sm);
-		color: var(--color-accent-strong);
+		font-family: var(--font-display);
+		font-weight: 600;
+		color: var(--color-accent);
 	}
 
 	.stats {
@@ -223,8 +229,9 @@
 
 	.stats dd {
 		margin: 0;
-		font-family: var(--font-pixel);
+		font-family: var(--font-display);
 		font-size: var(--text-lg);
+		font-weight: 600;
 	}
 
 	.abilities {
@@ -235,10 +242,15 @@
 		list-style: none;
 	}
 
-	.abilities__meta {
+	.chip {
+		display: inline-block;
 		margin-left: var(--space-2);
-		font-size: var(--text-sm);
+		padding: 0 var(--space-2);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-pill);
+		font-size: var(--text-xs);
 		color: var(--color-accent);
+		vertical-align: 2px;
 	}
 
 	.abilities p {

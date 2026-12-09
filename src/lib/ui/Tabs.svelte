@@ -65,46 +65,33 @@
 		display: flex;
 		gap: var(--space-1);
 		overflow-x: auto;
-		padding: var(--px) var(--px) 0;
+		padding: var(--space-1);
+		border-radius: var(--radius-control);
+		background: var(--color-surface-sunken);
 		scrollbar-width: none;
 	}
 
 	.tabs__tab {
-		flex: 0 0 auto;
+		flex: 1 0 auto;
 		min-height: var(--tap-target);
-		margin: var(--px) var(--px) 0;
 		padding: var(--space-2) var(--space-4);
 		border: 0;
-		background: var(--color-surface-sunken);
+		border-radius: calc(var(--radius-control) - 3px);
+		background: transparent;
 		color: var(--color-text-muted);
-		font-family: var(--font-pixel);
+		font-family: var(--font-display);
 		font-size: var(--text-md);
-		letter-spacing: 0.04em;
+		font-weight: 600;
 		cursor: pointer;
-		box-shadow:
-			calc(var(--px) * -1) 0 0 0 var(--color-border-dark),
-			var(--px) 0 0 0 var(--color-border-dark),
-			0 calc(var(--px) * -1) 0 0 var(--color-border-dark);
 	}
 
 	.tabs__tab--active {
-		background: var(--color-surface);
-		color: var(--color-accent);
-		box-shadow:
-			calc(var(--px) * -1) 0 0 0 var(--color-border),
-			var(--px) 0 0 0 var(--color-border),
-			0 calc(var(--px) * -1) 0 0 var(--color-border),
-			inset 0 var(--px) 0 0 var(--color-accent);
+		background: var(--color-surface-2);
+		color: var(--color-text);
+		box-shadow: inset 0 -2px 0 var(--color-accent);
 	}
 
 	.tabs__panel {
-		margin: 0 var(--px) var(--px);
-		padding: var(--space-4);
-		background: var(--color-surface);
-		box-shadow:
-			calc(var(--px) * -1) 0 0 0 var(--color-border),
-			var(--px) 0 0 0 var(--color-border),
-			0 var(--px) 0 0 var(--color-border),
-			0 calc(var(--px) * -1) 0 0 var(--color-border);
+		padding: var(--space-4) 0 0;
 	}
 </style>

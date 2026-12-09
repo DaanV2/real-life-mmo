@@ -26,46 +26,41 @@
 	.btn {
 		--btn-bg: var(--color-accent);
 		--btn-fg: var(--color-text-inverse);
-		--btn-light: var(--color-accent-strong);
-		--btn-dark: var(--color-accent-dark);
+		--btn-border: transparent;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		gap: var(--space-2);
 		min-height: var(--tap-target);
-		margin: var(--px);
-		padding: var(--space-2) var(--space-4);
-		border: 0;
+		padding: var(--space-2) var(--space-5);
+		border: 1px solid var(--btn-border);
+		border-radius: var(--radius-control);
 		background: var(--btn-bg);
 		color: var(--btn-fg);
-		font-family: var(--font-pixel);
+		font-family: var(--font-display);
 		font-size: var(--text-md);
 		font-weight: 600;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
+		letter-spacing: 0.02em;
 		cursor: pointer;
 		user-select: none;
-		box-shadow:
-			calc(var(--px) * -1) 0 0 0 var(--color-border-dark),
-			var(--px) 0 0 0 var(--color-border-dark),
-			0 calc(var(--px) * -1) 0 0 var(--color-border-dark),
-			0 var(--px) 0 0 var(--color-border-dark),
-			inset var(--px) var(--px) 0 0 var(--btn-light),
-			inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--btn-dark);
+		transition:
+			box-shadow 0.15s,
+			transform 0.1s,
+			background 0.15s;
 	}
 
-	.btn:hover:not(:disabled) {
-		filter: brightness(1.08);
+	.btn--primary {
+		box-shadow: 0 0 18px -4px var(--color-glow);
+	}
+
+	@media (hover: hover) {
+		.btn:hover:not(:disabled) {
+			box-shadow: 0 0 22px -2px var(--color-glow);
+		}
 	}
 
 	.btn:active:not(:disabled) {
-		transform: translateY(2px);
-		box-shadow:
-			calc(var(--px) * -1) 0 0 0 var(--color-border-dark),
-			var(--px) 0 0 0 var(--color-border-dark),
-			0 calc(var(--px) * -1) 0 0 var(--color-border-dark),
-			0 var(--px) 0 0 var(--color-border-dark),
-			inset var(--px) var(--px) 0 0 var(--btn-dark);
+		transform: translateY(1px);
 	}
 
 	.btn:disabled {
@@ -76,25 +71,27 @@
 	.btn--secondary {
 		--btn-bg: var(--color-surface-2);
 		--btn-fg: var(--color-text);
-		--btn-light: var(--color-border);
-		--btn-dark: var(--color-surface-sunken);
+		--btn-border: var(--color-border-strong);
 	}
 
 	.btn--danger {
-		--btn-bg: var(--color-hp);
-		--btn-fg: var(--color-text);
-		--btn-light: color-mix(in srgb, var(--color-hp) 60%, white);
-		--btn-dark: var(--color-hp-dark);
+		--btn-bg: var(--color-danger);
+		--btn-fg: #fff;
 	}
 
 	.btn--ghost {
 		--btn-bg: transparent;
-		--btn-fg: var(--color-text-muted);
-		box-shadow: none;
+		--btn-fg: var(--color-accent);
+	}
+
+	@media (hover: hover) {
+		.btn--ghost:hover:not(:disabled) {
+			background: var(--color-surface-sunken);
+			box-shadow: none;
+		}
 	}
 
 	.btn--block {
-		display: flex;
-		width: calc(100% - var(--px) * 2);
+		width: 100%;
 	}
 </style>

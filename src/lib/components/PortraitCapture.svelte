@@ -222,14 +222,13 @@
 		gap: var(--space-3);
 	}
 
+	/* The portrait sits in a glowing round-cornered frame, like a profile card in a game menu. */
 	.portrait__frame,
 	.portrait__crop {
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-panel);
 		background: var(--color-surface-sunken);
-		box-shadow:
-			calc(var(--px) * -1) 0 0 0 var(--color-border),
-			var(--px) 0 0 0 var(--color-border),
-			0 calc(var(--px) * -1) 0 0 var(--color-border),
-			0 var(--px) 0 0 var(--color-border);
+		box-shadow: 0 0 28px -8px var(--color-glow);
 	}
 
 	.portrait__frame {
@@ -237,6 +236,7 @@
 		place-items: center;
 		width: 160px;
 		height: 160px;
+		overflow: hidden;
 	}
 
 	.portrait__frame img {
@@ -246,7 +246,7 @@
 	}
 
 	.portrait__empty {
-		font-family: var(--font-pixel);
+		font-family: var(--font-display);
 		font-size: var(--text-2xl);
 		color: var(--color-text-dim);
 	}
@@ -269,7 +269,6 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
-		text-transform: none;
 	}
 
 	.portrait__actions {
@@ -284,25 +283,23 @@
 		display: inline-grid;
 		place-items: center;
 		min-height: var(--tap-target);
-		padding: var(--space-2) var(--space-4);
+		padding: var(--space-2) var(--space-5);
+		border: 1px solid transparent;
+		border-radius: var(--radius-control);
 		background: var(--color-accent);
 		color: var(--color-text-inverse);
-		font-family: var(--font-pixel);
-		font-size: var(--text-sm);
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
+		font-family: var(--font-display);
+		font-size: var(--text-md);
+		font-weight: 600;
 		cursor: pointer;
-		box-shadow:
-			inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--color-accent-dark),
-			0 var(--px) 0 0 var(--color-border-dark);
+		box-shadow: 0 0 18px -4px var(--color-glow);
 	}
 
 	.btn-like--secondary {
+		border-color: var(--color-border-strong);
 		background: var(--color-surface-2);
 		color: var(--color-text);
-		box-shadow:
-			inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--color-border-dark),
-			0 var(--px) 0 0 var(--color-border-dark);
+		box-shadow: none;
 	}
 
 	.btn-like:focus-within {

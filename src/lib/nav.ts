@@ -1,7 +1,7 @@
 import type { RouteId } from '$app/types';
 import { m } from '#lib/paraglide/messages.js';
 import type { GuardRole } from '#lib/guards.ts';
-import type { IconName } from '#lib/components/pixel-icons.ts';
+import type { IconName } from '#lib/components/icons.ts';
 
 export interface NavItem {
 	/** SvelteKit route ID without parameters, passed to `resolve()`. */
@@ -69,4 +69,19 @@ export function navItemsFor(role: GuardRole): NavItem[] {
 
 export function isActive(pathname: string, href: string): boolean {
 	return pathname === href || pathname.startsWith(href + '/');
+}
+
+/** Tabs that stay on the phone's bottom bar; everything else goes under "More". */
+const PHONE_TABS: Record<GuardRole, string[]> = {
+	player: ['/character', '/combat', '/inventory', '/chat'],
+	gm: ['/admin', '/initiative', '/scene', '/chat'],
+	display: []
+};
+
+export function splitForPhone(items: NavItem[], role: GuardRole) {
+	const tabs = PHONE_TABS[role];
+	return {
+		primary: items.filter((item) => tabs.includes(item.href)),
+		more: items.filter((item) => !tabs.includes(item.href))
+	};
 }

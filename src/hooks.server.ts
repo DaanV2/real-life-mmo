@@ -17,6 +17,7 @@ import {
 import { getActiveCampaign } from '#lib/server/campaigns.ts';
 import { isCrossSiteRequest } from '#lib/server/csrf.ts';
 import { logLanUrls } from '#lib/server/lan.ts';
+import { THEME_COOKIE, parseTheme, themeAttribute } from '#lib/theme.ts';
 
 export const init: ServerInit = async () => {
 	if (building) return;
@@ -41,6 +42,8 @@ const handleParaglide: Handle = ({ event, resolve }) =>
 					html
 						.replace('%paraglide.lang%', locale)
 						.replace('%paraglide.dir%', getTextDirection(locale))
+						// Light/dark preference, rendered on the server so the page never flashes.
+						.replace('%rlmmo.theme%', themeAttribute(parseTheme(event.cookies.get(THEME_COOKIE))))
 			}
 		);
 	});

@@ -42,18 +42,12 @@
 		place-items: center;
 		width: var(--slot-size, 56px);
 		aspect-ratio: 1;
-		margin: var(--px);
 		padding: 0;
-		border: 0;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-control);
 		background: var(--color-surface-sunken);
 		color: var(--color-text);
 		cursor: pointer;
-		box-shadow:
-			calc(var(--px) * -1) 0 0 0 var(--color-border),
-			var(--px) 0 0 0 var(--color-border),
-			0 calc(var(--px) * -1) 0 0 var(--color-border),
-			0 var(--px) 0 0 var(--color-border),
-			inset var(--px) var(--px) 0 0 var(--color-border-dark);
 	}
 
 	.slot:disabled {
@@ -61,18 +55,15 @@
 	}
 
 	.slot--empty {
-		background:
-			linear-gradient(45deg, transparent 46%, rgb(255 255 255 / 0.04) 46% 54%, transparent 54%),
-			var(--color-surface-sunken);
+		border-style: dashed;
+		background: transparent;
 	}
 
 	.slot--selected {
+		border-color: var(--color-accent);
 		box-shadow:
-			calc(var(--px) * -1) 0 0 0 var(--color-accent),
-			var(--px) 0 0 0 var(--color-accent),
-			0 calc(var(--px) * -1) 0 0 var(--color-accent),
-			0 var(--px) 0 0 var(--color-accent),
-			inset 0 0 0 var(--px) var(--color-accent-dark);
+			0 0 0 2px var(--color-glow),
+			0 0 16px -4px var(--color-glow);
 	}
 
 	.slot img {
@@ -82,19 +73,18 @@
 	}
 
 	.slot__initial {
-		font-family: var(--font-pixel);
+		font-family: var(--font-display);
 		font-size: var(--text-xl);
+		font-weight: 600;
 		color: var(--color-accent);
 	}
 
 	.slot__qty {
 		position: absolute;
-		right: 3px;
-		bottom: 1px;
-		font-family: var(--font-pixel);
+		right: 4px;
+		bottom: 2px;
+		font-family: var(--font-display);
 		font-size: var(--text-xs);
-		text-shadow:
-			1px 1px 0 var(--color-border-dark),
-			-1px -1px 0 var(--color-border-dark);
+		font-weight: 600;
 	}
 </style>

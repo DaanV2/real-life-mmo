@@ -32,39 +32,44 @@
 </section>
 
 <style>
-	/* Pixel border: four offset shadows leave the corners notched; inset shadows add a bevel. */
+	/* A floating glass window: blurred backdrop, hairline edge, light catching the top rim. */
 	.panel {
-		--panel-bg: var(--color-surface);
-		--panel-border: var(--color-border);
-		--panel-light: var(--color-highlight);
-		--panel-dark: var(--color-surface-sunken);
 		position: relative;
-		margin: var(--px);
 		padding: var(--space-4);
-		background: var(--panel-bg);
-		box-shadow:
-			calc(var(--px) * -1) 0 0 0 var(--panel-border),
-			var(--px) 0 0 0 var(--panel-border),
-			0 calc(var(--px) * -1) 0 0 var(--panel-border),
-			0 var(--px) 0 0 var(--panel-border),
-			inset var(--px) var(--px) 0 0 var(--panel-light),
-			inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--panel-dark),
-			0 calc(var(--px) * 3) 0 0 rgb(0 0 0 / 0.35);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-panel);
+		background: var(--color-surface);
+		backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+		-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+		box-shadow: var(--shadow-panel);
+	}
+
+	.panel::before {
+		content: '';
+		position: absolute;
+		top: -1px;
+		left: 12%;
+		right: 12%;
+		height: 1px;
+		background: linear-gradient(90deg, transparent, var(--color-edge-light), transparent);
+		pointer-events: none;
 	}
 
 	.panel--inset {
-		--panel-bg: var(--color-surface-sunken);
-		box-shadow:
-			calc(var(--px) * -1) 0 0 0 var(--panel-border),
-			var(--px) 0 0 0 var(--panel-border),
-			0 calc(var(--px) * -1) 0 0 var(--panel-border),
-			0 var(--px) 0 0 var(--panel-border),
-			inset var(--px) var(--px) 0 0 var(--color-border-dark);
+		background: var(--color-surface-sunken);
+		box-shadow: none;
+	}
+
+	.panel--inset::before {
+		display: none;
 	}
 
 	.panel--accent {
-		--panel-border: var(--color-accent-dark);
-		--panel-light: var(--color-surface-2);
+		border-color: var(--color-border-strong);
+		box-shadow:
+			var(--shadow-panel),
+			0 0 0 1px var(--color-glow),
+			0 0 32px -8px var(--color-glow);
 	}
 
 	.panel__header {
@@ -72,15 +77,12 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-3);
-		margin: calc(var(--space-4) * -1) calc(var(--space-4) * -1) var(--space-4);
-		padding: var(--space-2) var(--space-4);
-		background: var(--color-surface-2);
-		border-bottom: var(--px) solid var(--color-border-dark);
+		margin-bottom: var(--space-4);
 	}
 
 	.panel__title {
 		margin: 0;
 		font-size: var(--text-lg);
-		color: var(--color-accent);
+		color: var(--color-text);
 	}
 </style>

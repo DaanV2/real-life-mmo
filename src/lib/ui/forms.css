@@ -1,8 +1,8 @@
-/* Shared form styling. Add class="form" to a <form> to get the pixel look. */
+/* Shared form styling. Add class="form" to a <form>. */
 
 .form {
 	display: grid;
-	gap: var(--space-3);
+	gap: var(--space-4);
 }
 
 .form fieldset {
@@ -11,61 +11,73 @@
 	/* Fieldsets default to min-content width, which overflows narrow phones. */
 	min-inline-size: 0;
 	margin: 0;
-	padding: var(--space-3) 0 0;
+	padding: var(--space-4) 0 0;
 	border: 0;
-	border-top: var(--px) solid var(--color-border);
+	border-top: 1px solid var(--color-border);
 }
 
 .form legend {
 	padding: 0 var(--space-2) 0 0;
-	font-family: var(--font-pixel);
-	font-size: var(--text-sm);
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	font-family: var(--font-display);
+	font-size: var(--text-md);
+	font-weight: 600;
 	color: var(--color-accent);
 }
 
 .form label {
 	display: grid;
 	gap: var(--space-1);
-	font-family: var(--font-pixel);
 	font-size: var(--text-sm);
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
+	font-weight: 700;
 	color: var(--color-text-muted);
 }
 
-.form input,
+/* A label + control pair where the control can't sit inside the <label> (e.g. NumberInput). */
+.form .field {
+	display: grid;
+	gap: var(--space-1);
+	min-width: 0;
+}
+
+.form input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
 .form select,
 .form textarea {
 	/* Inputs have an intrinsic width (~20 characters); let them shrink inside grid columns. */
 	min-width: 0;
 	min-height: var(--tap-target);
-	margin: var(--px);
 	padding: var(--space-2) var(--space-3);
-	border: 0;
-	border-radius: 0;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-control);
 	background: var(--color-surface-sunken);
 	color: var(--color-text);
 	font: inherit;
-	font-family: var(--font-body);
 	font-size: var(--text-md);
-	letter-spacing: normal;
-	text-transform: none;
-	box-shadow:
-		calc(var(--px) * -1) 0 0 0 var(--color-border),
-		var(--px) 0 0 0 var(--color-border),
-		0 calc(var(--px) * -1) 0 0 var(--color-border),
-		0 var(--px) 0 0 var(--color-border),
-		inset var(--px) var(--px) 0 0 var(--color-border-dark);
+	font-weight: 400;
+	transition:
+		border-color 0.15s,
+		box-shadow 0.15s;
+}
+
+.form input:focus-visible,
+.form select:focus-visible,
+.form textarea:focus-visible {
+	outline: none;
+	border-color: var(--color-accent);
+	box-shadow: 0 0 0 3px var(--color-glow);
+}
+
+.form input[type='checkbox'],
+.form input[type='range'] {
+	accent-color: var(--color-accent);
 }
 
 .form-error {
 	margin: 0;
 	padding: var(--space-2) var(--space-3);
-	background: color-mix(in srgb, var(--color-danger) 18%, transparent);
+	border-radius: var(--radius-control);
+	background: color-mix(in srgb, var(--color-danger) 16%, transparent);
 	color: var(--color-text);
-	border-left: var(--px) solid var(--color-danger);
+	border-left: 3px solid var(--color-danger);
 }
 
 .form-alt {
@@ -76,17 +88,15 @@
 }
 
 .hint {
-	font-family: var(--font-body);
 	font-size: var(--text-xs);
-	letter-spacing: normal;
-	text-transform: none;
-	color: var(--color-text-dim);
+	font-weight: 400;
+	color: var(--color-text-muted);
 }
 
 /* "Campaign: <name>" line above auth forms. */
 .campaign {
 	margin: 0 0 var(--space-3);
-	font-family: var(--font-pixel);
+	font-family: var(--font-display);
 	font-size: var(--text-sm);
 	color: var(--color-accent);
 }

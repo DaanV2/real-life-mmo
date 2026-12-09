@@ -38,12 +38,15 @@ test('a new character goes through the wizard with a portrait', async ({
 	await page.getByRole('combobox', { name: 'Class' }).fill('Sky Pirate');
 	await page.getByRole('button', { name: 'Next' }).click();
 
-	// Attributes (Daggerheart traits are their own modifier).
-	await page.getByRole('spinbutton', { name: 'Agility' }).fill('2');
-	await page.getByRole('spinbutton', { name: 'Strength' }).fill('-1');
+	// Attributes (Daggerheart traits are their own modifier), with the +/− buttons.
+	await page.getByRole('button', { name: 'Increase Agility' }).click();
+	await page.getByRole('button', { name: 'Increase Agility' }).click();
+	await expect(page.getByRole('spinbutton', { name: 'Agility' })).toHaveValue('2');
+	await page.getByRole('button', { name: 'Decrease Strength' }).click();
+	await expect(page.getByRole('spinbutton', { name: 'Strength' })).toHaveValue('-1');
 	await page.getByRole('button', { name: 'Next' }).click();
 
-	// Vitals.
+	// Vitals: typing still works too.
 	await page.getByRole('spinbutton', { name: 'Max Hope' }).fill('2');
 	await page.getByRole('spinbutton', { name: 'Evasion' }).fill('12');
 	await page.getByRole('button', { name: 'Next' }).click();
@@ -63,7 +66,7 @@ test('a new character goes through the wizard with a portrait', async ({
 	// The character sheet shows what was entered.
 	await expect(page).toHaveURL(/\/character$/);
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
-	await expect(page.getByText('Clank · Sky Pirate, level 1')).toBeVisible();
+	await expect(page.getByText('Clank Sky Pirate, level 1')).toBeVisible();
 	await expect(page.getByText('Grappling Hook')).toBeVisible();
 	await expectNoHorizontalScroll(page);
 	await expect(page.locator('.hero__portrait img')).toHaveAttribute(

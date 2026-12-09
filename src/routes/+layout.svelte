@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Self-hosted fonts (bundled by Vite, no CDN).
-	import '@fontsource/pixelify-sans/400.css';
-	import '@fontsource/pixelify-sans/600.css';
+	import '@fontsource/oxanium/500.css';
+	import '@fontsource/oxanium/600.css';
 	import '@fontsource/atkinson-hyperlegible/400.css';
 	import '@fontsource/atkinson-hyperlegible/700.css';
 	import '#lib/ui/tokens.css';

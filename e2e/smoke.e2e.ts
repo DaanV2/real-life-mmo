@@ -1,16 +1,47 @@
 import { expect, test } from '@playwright/test';
-import { createCharacter, joinAsCharacter, logInAsGm, readInviteCode } from './fixtures';
+import {
+	createCharacter,
+	expectNoHorizontalScroll,
+	joinAsCharacter,
+	logInAsGm,
+	readInviteCode
+} from './fixtures';
 
 test('GM can log in and navigate the app shell', async ({ page }) => {
 	await page.goto('/character');
 	await expect(page).toHaveURL(/\/login$/);
 	await logInAsGm(page);
 
-	const nav = page.getByRole('navigation', { name: 'Main navigation' });
-	await expect(nav).toBeVisible();
-	await nav.getByRole('link', { name: 'Character' }).click();
+	// Phones show four tabs plus "More"; tablets and laptops a side nav with everything.
+	const more = page.getByRole('button', { name: 'More' });
+	const phone = await more.isVisible();
+	if (phone) {
+		await more.click();
+		await expect(more).toHaveAttribute('aria-expanded', 'true');
+	}
+	await page.getByRole('link', { name: 'Character' }).click();
 	await expect(page).toHaveURL(/\/character$/);
 	await expect(page.getByText('The Game Master has no character of their own')).toBeVisible();
+	// The More sheet closes after navigating.
+	if (phone) await expect(more).toHaveAttribute('aria-expanded', 'false');
+	await expectNoHorizontalScroll(page);
+});
+
+test('the theme toggle switches and remembers light and dark', async ({ page }) => {
+	await logInAsGm(page);
+	const more = page.getByRole('button', { name: 'More' });
+	if (await more.isVisible()) await more.click();
+
+	const toggle = page.getByRole('button', { name: /^Theme: / });
+	await expect(toggle).toHaveAccessibleName(/Device theme/);
+	await toggle.click();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+	await toggle.click();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+	// Rendered by the server on the next load, so there is no flash of the other theme.
+	await page.reload();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
 test('a player joins with the invite code and is kept out of admin', async ({
@@ -21,9 +52,7 @@ test('a player joins with the invite code and is kept out of admin', async ({
 	const name = `Hero ${testInfo.project.name} ${testInfo.retry}${testInfo.repeatEachIndex}`;
 	await joinAsCharacter(page, await readInviteCode(browser), name, 'secret-123');
 	await createCharacter(page);
-	await expect(page.getByRole('navigation', { name: 'Main navigation' })).toContainText(
-		`Signed in as ${name}`
-	);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
 
 	const response = await page.goto('/admin');
 	expect(response?.status()).toBe(403);
