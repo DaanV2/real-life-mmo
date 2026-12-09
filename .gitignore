@@ -4,9 +4,10 @@ node_modules
 /.svelte-kit
 /build
 
-# App data (SQLite database, uploads)
+# App data (SQLite database, uploads), including try-out folders (just try)
 /data/
 data/
+/data-*/
 
 # OS
 .DS_Store

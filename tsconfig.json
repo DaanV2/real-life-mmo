@@ -11,6 +11,7 @@
 		"eslint.config.js",
 		"playwright.config.ts",
 		"drizzle.config.ts",
-		"e2e"
+		"e2e",
+		"scripts/**/*.ts"
 	]
 }
