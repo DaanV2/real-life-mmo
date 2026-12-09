@@ -39,6 +39,17 @@ export async function joinAsCharacter(page: Page, code: string, name: string, pa
 	await page.getByRole('button', { name: 'Create character' }).click();
 }
 
+/**
+ * Fails when the page scrolls sideways. On phones that makes the browser zoom out, and taps
+ * then land on the wrong element.
+ */
+export async function expectNoHorizontalScroll(page: Page) {
+	const overflow = await page.evaluate(
+		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+	);
+	expect(overflow, 'page is wider than the viewport').toBeLessThanOrEqual(0);
+}
+
 /** Goes through the creation wizard with minimal answers (the e2e campaign is Daggerheart). */
 export async function createCharacter(page: Page, species = 'Faun', className = 'Ranger') {
 	await expect(page).toHaveURL(/\/create$/);

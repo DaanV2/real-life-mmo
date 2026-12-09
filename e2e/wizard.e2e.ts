@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { joinAsCharacter, readInviteCode } from './fixtures';
+import { expectNoHorizontalScroll, joinAsCharacter, readInviteCode } from './fixtures';
 
 // A 1×1 PNG, enough for the browser to decode, crop and re-encode.
 const PNG = Buffer.from(
@@ -54,6 +54,7 @@ test('a new character goes through the wizard with a portrait', async ({
 	await ability.getByRole('textbox', { name: 'Name' }).fill('Grappling Hook');
 	await ability.getByRole('textbox', { name: 'Cost' }).fill('1 Hope');
 	await ability.getByRole('textbox', { name: 'Range' }).fill('Far');
+	await expectNoHorizontalScroll(page);
 	await page.getByRole('button', { name: 'Next' }).click();
 
 	await expect(page.getByText('Sky Pirate, level 1')).toBeVisible();
@@ -64,6 +65,7 @@ test('a new character goes through the wizard with a portrait', async ({
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
 	await expect(page.getByText('Clank · Sky Pirate, level 1')).toBeVisible();
 	await expect(page.getByText('Grappling Hook')).toBeVisible();
+	await expectNoHorizontalScroll(page);
 	await expect(page.locator('.hero__portrait img')).toHaveAttribute(
 		'src',
 		/\/uploads\/portraits\//

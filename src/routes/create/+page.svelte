@@ -441,16 +441,7 @@
 		gap: var(--space-2);
 	}
 
-	.form textarea {
-		padding: var(--space-2) var(--space-3);
-		margin: var(--px);
-		border: 0;
-		background: var(--color-surface-sunken);
-		color: var(--color-text);
-		font: inherit;
-		font-family: var(--font-body);
-		text-transform: none;
-		letter-spacing: normal;
+	textarea {
 		resize: vertical;
 	}
 
