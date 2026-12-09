@@ -170,14 +170,100 @@ body {
 	-webkit-text-size-adjust: 100%;
 }
 
-/* The mist: soft blue clouds drifting over the base colour, fixed behind every page. */
+/* Registered so the browser can interpolate the cloud positions smoothly. */
+@property --mist-x1 {
+	syntax: '<percentage>';
+	inherits: false;
+	initial-value: 12%;
+}
+@property --mist-y1 {
+	syntax: '<percentage>';
+	inherits: false;
+	initial-value: 8%;
+}
+@property --mist-x2 {
+	syntax: '<percentage>';
+	inherits: false;
+	initial-value: 92%;
+}
+@property --mist-y2 {
+	syntax: '<percentage>';
+	inherits: false;
+	initial-value: 30%;
+}
+@property --mist-x3 {
+	syntax: '<percentage>';
+	inherits: false;
+	initial-value: 40%;
+}
+@property --mist-y3 {
+	syntax: '<percentage>';
+	inherits: false;
+	initial-value: 105%;
+}
+
 body {
 	background-color: var(--color-bg);
+}
+
+/*
+ * The mist: soft blue clouds that wander and slowly shift hue, fixed behind every page. The
+ * three clouds drift on co-prime periods so the motion never visibly loops.
+ */
+html::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
 	background-image:
-		radial-gradient(60vmax 45vmax at 12% 8%, var(--color-mist-2), transparent 70%),
-		radial-gradient(55vmax 40vmax at 92% 30%, var(--color-mist-1), transparent 70%),
-		radial-gradient(70vmax 50vmax at 40% 105%, var(--color-mist-2), transparent 72%);
-	background-attachment: fixed;
+		radial-gradient(
+			60vmax 45vmax at var(--mist-x1) var(--mist-y1),
+			var(--color-mist-2),
+			transparent 70%
+		),
+		radial-gradient(
+			55vmax 40vmax at var(--mist-x2) var(--mist-y2),
+			var(--color-mist-1),
+			transparent 70%
+		),
+		radial-gradient(
+			70vmax 50vmax at var(--mist-x3) var(--mist-y3),
+			var(--color-mist-2),
+			transparent 72%
+		);
+	animation:
+		mist-1 47s ease-in-out infinite alternate,
+		mist-2 61s ease-in-out infinite alternate,
+		mist-3 73s ease-in-out infinite alternate,
+		mist-hue 90s ease-in-out infinite alternate;
+}
+
+@keyframes mist-1 {
+	to {
+		--mist-x1: 30%;
+		--mist-y1: 22%;
+	}
+}
+@keyframes mist-2 {
+	to {
+		--mist-x2: 72%;
+		--mist-y2: 52%;
+	}
+}
+@keyframes mist-3 {
+	to {
+		--mist-x3: 62%;
+		--mist-y3: 88%;
+	}
+}
+@keyframes mist-hue {
+	from {
+		filter: hue-rotate(-18deg) saturate(1);
+	}
+	to {
+		filter: hue-rotate(22deg) saturate(1.25);
+	}
 }
 
 /*
@@ -202,6 +288,9 @@ body::before {
 		radial-gradient(2px 2px at 331px 59px, rgb(var(--color-sparkle) / 0.5), transparent);
 	background-size: 373px 373px;
 	opacity: 0.55;
+	animation:
+		dust-drift-a 140s linear infinite,
+		dust-breathe 11s ease-in-out infinite alternate;
 }
 
 body::after {
@@ -211,7 +300,9 @@ body::after {
 		radial-gradient(2px 2px at 419px 331px, rgb(var(--color-sparkle) / 0.7), transparent),
 		radial-gradient(1px 1px at 137px 449px, rgb(var(--color-sparkle) / 0.6), transparent);
 	background-size: 547px 547px;
-	animation: twinkle 7s ease-in-out infinite alternate;
+	animation:
+		twinkle 7s ease-in-out infinite alternate,
+		dust-drift-b 210s linear infinite;
 }
 
 @keyframes twinkle {
@@ -220,6 +311,26 @@ body::after {
 	}
 	to {
 		opacity: 0.85;
+	}
+}
+
+/* Dust floats upward and sideways by exactly one tile, so the loop is seamless. */
+@keyframes dust-drift-a {
+	to {
+		background-position: 373px -373px;
+	}
+}
+@keyframes dust-drift-b {
+	to {
+		background-position: -547px -547px;
+	}
+}
+@keyframes dust-breathe {
+	from {
+		opacity: 0.35;
+	}
+	to {
+		opacity: 0.65;
 	}
 }
 
