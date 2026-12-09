@@ -78,6 +78,9 @@ follow within a few minutes.
 
 ## Installing
 
+Step-by-step instructions for hosts are in [Hosting a game](guides/hosting-a-game.md); configuration
+is in [DEPLOYMENT.md](DEPLOYMENT.md). A summary:
+
 All state (SQLite database and uploads) lives in the data directory. Back that up and you're done.
 
 ### Node bundle

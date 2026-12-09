@@ -1,0 +1,85 @@
+# Hosting a game
+
+This guide is for the Game Master (GM) who runs the server on a laptop at the table. Everyone else
+connects from their phone over the same Wi-Fi. No internet is needed once the app is installed.
+
+## 1. Choose how to install
+
+| Option      | Good if                                          | You need                                     |
+| ----------- | ------------------------------------------------ | -------------------------------------------- |
+| Node bundle | You just want to play                            | Node.js 22.17+                               |
+| Docker      | You already use Docker, or host on a home server | Docker + Compose                             |
+| From source | You want to try the latest code                  | Node.js 22.17+, [just](https://just.systems) |
+
+### Option A: Node bundle
+
+1. Install Node.js 22.17 or newer (the LTS from <https://nodejs.org/>).
+2. Download `real-life-mmo-vX.Y.Z-<platform>.zip` for your OS from the
+   [GitHub Releases](https://github.com/DaanV2/real-life-mmo/releases) and unzip it. Pick the zip that
+   matches your OS and CPU (`windows-x64`, `macos-arm64`, `linux-x64`, `linux-arm64`).
+3. Optional: copy `.env.example` to `.env` to change the port or data folder.
+4. Start it: double-click `start.bat` (Windows), or run `./start.sh` (Linux/macOS).
+
+### Option B: Docker
+
+```sh
+curl -O https://raw.githubusercontent.com/DaanV2/real-life-mmo/main/docker-compose.yml
+mkdir -p data && sudo chown 1000:1000 data
+docker compose up -d
+```
+
+The container runs as uid 1000, so `data/` must be writable by it. Logs, including the address and QR
+code: `docker compose logs`.
+
+### Option C: From source
+
+```sh
+git clone https://github.com/DaanV2/real-life-mmo.git
+cd real-life-mmo
+just try
+```
+
+`just try` installs, builds and starts on `./data-try`, so a real `data/` folder is never touched.
+`just reset` deletes the try-out folder.
+
+## 2. Find the address
+
+On start the server prints the LAN URLs (for example `http://192.168.1.20:3000`) and a QR code.
+Phones must be on the same Wi-Fi as the laptop. If the laptop is on a different network than the
+phones, or Wi-Fi has "client isolation" turned on (common on guest networks), phones cannot connect.
+A phone hotspot or a home router works well.
+
+## 3. Allow it through the firewall
+
+The first time, Windows and macOS ask whether to allow Node.js to accept incoming connections. Allow
+it on **private networks**. If phones still cannot connect, check that the port (3000 by default) is
+not blocked by your firewall.
+
+## 4. First-time setup
+
+1. Open the address on any device. With no accounts yet you land on **`/setup`**.
+2. Create the Game Master account and your first campaign.
+3. In **Admin**, find the campaign's **invite code**. Players need it to sign up. You can generate a
+   new code at any time and choose whether an invite code is required.
+4. Put the code on the TV or read it out. Players follow
+   [Joining as a player](joining-as-a-player.md).
+5. For the party board, open `/display` on the TV's browser. It is a full-screen view without
+   navigation.
+
+## 5. Back up and upgrade
+
+Everything lives in the data folder (`data/` by default): the SQLite database and uploads. Copy that
+folder to keep your campaign. To upgrade, unzip the new bundle (or `docker compose pull`) and keep
+the same data folder. Migrations run automatically. Back up before upgrading.
+
+## Troubleshooting
+
+| Symptom                                | Likely cause and fix                                                 |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| "Node.js 22.17 or newer is required"   | Install the current LTS from <https://nodejs.org/> and start again   |
+| Phone cannot open the address          | Different Wi-Fi, guest-network isolation or firewall (steps 2 and 3) |
+| Port already in use                    | Set `PORT` in `.env` (for example `3001`) and restart                |
+| Docker: "unable to open database file" | `data/` is not writable by uid 1000: `sudo chown 1000:1000 data`     |
+| Want to start over                     | Stop the server and delete the data folder                           |
+
+More settings (port, upload size, reverse proxy) are in [DEPLOYMENT.md](../DEPLOYMENT.md).
