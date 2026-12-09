@@ -105,7 +105,9 @@
 					name="campaign_name"
 					required
 					maxlength="60"
-					value={form?.action === 'create' && 'campaignName' in form ? form.campaignName : ''}
+					defaultValue={form?.action === 'create' && 'campaignName' in form
+						? form.campaignName
+						: ''}
 				/>
 			</label>
 			<label>

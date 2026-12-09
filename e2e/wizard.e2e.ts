@@ -11,7 +11,7 @@ test('a new character goes through the wizard with a portrait', async ({
 	page,
 	browser
 }, testInfo) => {
-	const name = `Wizard ${testInfo.project.name} ${testInfo.retry}`;
+	const name = `Wizard ${testInfo.project.name} ${testInfo.retry}${testInfo.repeatEachIndex}`;
 	await joinAsCharacter(page, await readInviteCode(browser), name, 'secret-123');
 	await expect(page).toHaveURL(/\/create$/);
 

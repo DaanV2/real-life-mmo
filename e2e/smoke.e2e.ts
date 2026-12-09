@@ -18,7 +18,7 @@ test('a player joins with the invite code and is kept out of admin', async ({
 	browser
 }, testInfo) => {
 	// Unique per project and retry, since all projects share one database.
-	const name = `Hero ${testInfo.project.name} ${testInfo.retry}`;
+	const name = `Hero ${testInfo.project.name} ${testInfo.retry}${testInfo.repeatEachIndex}`;
 	await joinAsCharacter(page, await readInviteCode(browser), name, 'secret-123');
 	await createCharacter(page);
 	await expect(page.getByRole('navigation', { name: 'Main navigation' })).toContainText(
@@ -37,7 +37,7 @@ test('sign-up rejects a wrong invite code and a taken name', async ({
 	page,
 	browser
 }, testInfo) => {
-	const name = `Twin ${testInfo.project.name} ${testInfo.retry}`;
+	const name = `Twin ${testInfo.project.name} ${testInfo.retry}${testInfo.repeatEachIndex}`;
 	await joinAsCharacter(page, 'ZZZ-ZZZ', name, 'secret-123');
 	await expect(page.getByRole('alert')).toHaveText(/invite code is not valid/);
 

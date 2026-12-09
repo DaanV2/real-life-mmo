@@ -36,7 +36,7 @@
 					required
 					minlength="3"
 					maxlength="32"
-					value={form?.username ?? ''}
+					defaultValue={form?.username ?? ''}
 				/>
 			</label>
 			<label>
@@ -58,7 +58,12 @@
 			<legend>{m.setup_campaign_legend()}</legend>
 			<label>
 				{m.field_campaign_name()}
-				<input name="campaign_name" required maxlength="60" value={form?.campaignName ?? ''} />
+				<input
+					name="campaign_name"
+					required
+					maxlength="60"
+					defaultValue={form?.campaignName ?? ''}
+				/>
 			</label>
 			<label>
 				{m.field_template()}

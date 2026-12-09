@@ -80,6 +80,7 @@ repo. `docs/PLAN.md` is prettier-ignored on purpose; do not reformat it.
   Keep tap targets at 44px or more, keep things keyboard-accessible, and respect
   `prefers-reduced-motion`.
 - Svelte 5 runes only (`$state`, `$derived`, `$props`, snippets, `onclick=`); runes mode is forced.
+- Inputs pre-filled from a form action result use `defaultValue={form?.x}`, not `value=`: `value` is re-applied on hydration and wipes what a player already typed on a slow phone.
 - Put pure logic in plain `.ts` modules with a `*.spec.ts` next to them, and keep `.svelte` files
   thin. Keep `$app/*` imports out of unit-tested modules; pass values in as arguments.
 - Shared component prop types go in `src/lib/ui/types.ts`, not in `<script module>`, because ESLint's
