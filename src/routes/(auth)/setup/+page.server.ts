@@ -34,6 +34,7 @@ export const actions: Actions = {
 
 		// Hash first: better-sqlite3 transactions must be synchronous.
 		const passwordHash = await hashPassword(result.value.password);
+		const login = normalizeUsername(result.value.username);
 		const db = getDb();
 		const gm = db.transaction((tx) => {
 			// Re-check inside the transaction to avoid a race between two first-run submissions.
@@ -41,7 +42,7 @@ export const actions: Actions = {
 			if (existing > 0) return null;
 			const user = tx
 				.insert(users)
-				.values({ username: normalizeUsername(result.value.username), passwordHash, role: 'gm' })
+				.values({ username: login, displayName: login, passwordHash, role: 'gm' })
 				.returning()
 				.get();
 			insertCampaign(tx, { name, templateId, activate: true });

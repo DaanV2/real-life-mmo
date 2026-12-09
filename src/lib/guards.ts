@@ -9,7 +9,7 @@ export interface GuardInput {
 }
 
 /** Routes reachable without a session. */
-const PUBLIC_ROUTES = ['/login', '/signup', '/setup', '/logout'];
+const PUBLIC_ROUTES = ['/login', '/signup', '/join', '/setup', '/logout'];
 /** Routes restricted to specific roles (prefix match). */
 const ROLE_ROUTES: Array<{ prefix: string; roles: GuardRole[] }> = [
 	{ prefix: '/admin', roles: ['gm'] },
@@ -43,7 +43,8 @@ export function guard({ pathname, hasUsers, role }: GuardInput): GuardResult {
 		return '/login';
 	}
 
-	if (pathname === '/' || matches(pathname, '/login') || matches(pathname, '/signup')) {
+	const authPages = ['/login', '/signup', '/join'];
+	if (pathname === '/' || authPages.some((p) => matches(pathname, p))) {
 		return homeFor(role);
 	}
 

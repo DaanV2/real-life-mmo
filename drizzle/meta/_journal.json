@@ -15,6 +15,13 @@
       "when": 1796842778010,
       "tag": "0001_campaigns",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796844168863,
+      "tag": "0002_character_accounts",
+      "breakpoints": true
     }
   ]
 }

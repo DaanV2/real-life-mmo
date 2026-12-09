@@ -6,13 +6,14 @@
 	import { Button, Panel } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
-	let { form }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 	let pending = $state(false);
 </script>
 
 <svelte:head><title>{m.login_title()} · {m.app_name()}</title></svelte:head>
 
 <Panel title={m.login_title()}>
+	{#if data.campaign}<p class="campaign">{m.campaign_badge({ name: data.campaign.name })}</p>{/if}
 	<form
 		class="form"
 		method="POST"
@@ -25,14 +26,16 @@
 		}}
 	>
 		<label>
-			{m.field_username()}
+			{m.field_login_name()}
 			<input
-				name="username"
+				name="name"
 				autocomplete="username"
 				autocapitalize="none"
 				required
-				value={form?.username ?? ''}
+				aria-describedby="login-name-hint"
+				value={form?.name ?? ''}
 			/>
+			<span class="hint" id="login-name-hint">{m.login_name_hint()}</span>
 		</label>
 		<label>
 			{m.field_password()}

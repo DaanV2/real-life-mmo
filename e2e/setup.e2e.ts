@@ -1,16 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
-import { CAMPAIGN, GM } from './fixtures';
+import { expect, test } from '@playwright/test';
+import { CAMPAIGN, GM, joinAsCharacter, logIn, logInAsGm, readInviteCode } from './fixtures';
 
 // Runs once, serially, before the device projects. Tests that change the active campaign
 // live here so they cannot race with the parallel device projects sharing the database.
-
-async function logInAsGm(page: Page) {
-	await page.goto('/login');
-	await page.getByLabel('Username').fill(GM.username);
-	await page.getByLabel('Password').fill(GM.password);
-	await page.getByRole('button', { name: 'Log in' }).click();
-	await expect(page).toHaveURL(/\/admin$/);
-}
 
 test('first run redirects to /setup and creates the GM account and campaign', async ({ page }) => {
 	await page.goto('/');
@@ -59,4 +51,33 @@ test('GM can regenerate the invite code and switch campaigns', async ({ page }) 
 		.getByRole('button', { name: `Activate ${CAMPAIGN.name}` })
 		.click();
 	await expect(active).toContainText(CAMPAIGN.name);
+});
+
+test('switching campaigns signs out the other campaign’s players', async ({ page, browser }) => {
+	const hero = { name: 'Aria Dawnseeker', password: 'ember-blade-7' };
+	await joinAsCharacter(page, await readInviteCode(browser), hero.name, hero.password);
+	await expect(page).toHaveURL(/\/character$/);
+
+	const gmContext = await browser.newContext();
+	const gm = await gmContext.newPage();
+	await logInAsGm(gm);
+	const campaigns = gm.getByRole('region', { name: 'Campaigns' });
+	const active = gm.getByRole('region', { name: 'Active campaign' });
+
+	await campaigns.getByRole('button', { name: 'Activate Side Quest' }).click();
+	await expect(active).toContainText('Side Quest');
+
+	// The player's session no longer works, and the character can't log in to the other campaign.
+	await page.reload();
+	await expect(page).toHaveURL(/\/login$/);
+	await logIn(page, hero.name, hero.password);
+	await expect(page.getByRole('alert')).toHaveText(/Wrong name or password/);
+
+	await campaigns.getByRole('button', { name: `Activate ${CAMPAIGN.name}` }).click();
+	await expect(active).toContainText(CAMPAIGN.name);
+	await gmContext.close();
+
+	// Back in its campaign; the login name is case-insensitive.
+	await logIn(page, hero.name.toLowerCase(), hero.password);
+	await expect(page).toHaveURL(/\/character$/);
 });

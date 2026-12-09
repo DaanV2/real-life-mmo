@@ -49,7 +49,7 @@ const handleSession: Handle = ({ event, resolve }) => {
 	event.locals.user = null;
 	const token = event.cookies.get(SESSION_COOKIE);
 	if (token) {
-		const result = validateSessionToken(token);
+		const result = validateSessionToken(token, event.locals.campaign?.id ?? null);
 		if (result) {
 			event.locals.user = result.user;
 			if (result.renewed) setSessionCookie(event.cookies, token, result.expiresAt);
@@ -79,7 +79,7 @@ const handleGuards: Handle = ({ event, resolve }) => {
 export const handle: Handle = sequence(
 	handleCsrf,
 	handleParaglide,
-	handleSession,
 	handleCampaign,
+	handleSession,
 	handleGuards
 );

@@ -1,6 +1,6 @@
 import { hash, verify } from '@node-rs/argon2';
 import type { Cookies } from '@sveltejs/kit';
-import { count, eq } from 'drizzle-orm';
+import { and, count, eq, isNull } from 'drizzle-orm';
 import { getDb } from './db';
 import { sessions, users, type Role, type User } from './db/schema';
 import {
@@ -10,11 +10,16 @@ import {
 	sessionIdFromToken,
 	shouldRenew
 } from './session-token';
-import { normalizeUsername } from '#lib/auth-rules.ts';
+import {
+	canUseActiveCampaign,
+	cleanCharacterName,
+	normalizeCharacterName,
+	normalizeUsername
+} from '#lib/auth-rules.ts';
 
 export { SESSION_COOKIE };
 
-export type SessionUser = Pick<User, 'id' | 'username' | 'role'>;
+export type SessionUser = Pick<User, 'id' | 'username' | 'displayName' | 'role' | 'campaignId'>;
 
 const ARGON2_OPTIONS = {
 	memoryCost: 19456,
@@ -36,21 +41,74 @@ export function countUsers(): number {
 	return row?.n ?? 0;
 }
 
-export function findUserByUsername(username: string): User | undefined {
+/** Staff account (GM / display) by username. */
+export function findStaffUser(username: string): User | undefined {
 	return getDb()
 		.select()
 		.from(users)
-		.where(eq(users.username, normalizeUsername(username)))
+		.where(and(isNull(users.campaignId), eq(users.username, normalizeUsername(username))))
 		.get();
+}
+
+/** Character account by name within a campaign. */
+export function findCharacterUser(campaignId: string, name: string): User | undefined {
+	return getDb()
+		.select()
+		.from(users)
+		.where(and(eq(users.campaignId, campaignId), eq(users.username, normalizeCharacterName(name))))
+		.get();
+}
+
+/**
+ * Account for the login form's name field: staff first, then a character of the active campaign.
+ * Character names that match a staff username are refused at sign-up, so this is unambiguous.
+ */
+export function findLoginUser(name: string, activeCampaignId: string | null): User | undefined {
+	return (
+		findStaffUser(name) ??
+		(activeCampaignId ? findCharacterUser(activeCampaignId, name) : undefined)
+	);
 }
 
 export async function createUser(username: string, password: string, role: Role): Promise<User> {
 	const passwordHash = await hashPassword(password);
+	const login = normalizeUsername(username);
 	return getDb()
 		.insert(users)
-		.values({ username: normalizeUsername(username), passwordHash, role })
+		.values({ username: login, displayName: login, passwordHash, role })
 		.returning()
 		.get();
+}
+
+/** Thrown by createCharacterUser when the name is taken (also on a race between two sign-ups). */
+export class NameTakenError extends Error {}
+
+/** Creates a player account: the character itself, in the given campaign. */
+export async function createCharacterUser(
+	campaignId: string,
+	name: string,
+	password: string
+): Promise<User> {
+	if (findStaffUser(normalizeCharacterName(name)) || findCharacterUser(campaignId, name)) {
+		throw new NameTakenError();
+	}
+	const passwordHash = await hashPassword(password);
+	try {
+		return getDb()
+			.insert(users)
+			.values({
+				username: normalizeCharacterName(name),
+				displayName: cleanCharacterName(name),
+				passwordHash,
+				role: 'player',
+				campaignId
+			})
+			.returning()
+			.get();
+	} catch (err) {
+		if ((err as { code?: string }).code === 'SQLITE_CONSTRAINT_UNIQUE') throw new NameTakenError();
+		throw err;
+	}
 }
 
 /** Creates a session and returns the raw token for the cookie. */
@@ -64,9 +122,13 @@ export function createSession(userId: string): { token: string; expiresAt: Date 
 	return { token, expiresAt };
 }
 
-/** Looks up the session for a token; deletes expired ones and slides the expiry when needed. */
+/**
+ * Looks up the session for a token; deletes expired ones and slides the expiry when needed.
+ * Characters of a campaign that is not active get null (signed out until it is active again).
+ */
 export function validateSessionToken(
-	token: string
+	token: string,
+	activeCampaignId: string | null
 ): { user: SessionUser; expiresAt: Date; renewed: boolean } | null {
 	const db = getDb();
 	const id = sessionIdFromToken(token);
@@ -74,14 +136,16 @@ export function validateSessionToken(
 		.select({
 			userId: users.id,
 			username: users.username,
+			displayName: users.displayName,
 			role: users.role,
+			campaignId: users.campaignId,
 			expiresAt: sessions.expiresAt
 		})
 		.from(sessions)
 		.innerJoin(users, eq(sessions.userId, users.id))
 		.where(eq(sessions.id, id))
 		.get();
-	if (!row) return null;
+	if (!row || !canUseActiveCampaign(row, activeCampaignId)) return null;
 
 	if (row.expiresAt.getTime() <= Date.now()) {
 		db.delete(sessions).where(eq(sessions.id, id)).run();
@@ -96,7 +160,13 @@ export function validateSessionToken(
 		renewed = true;
 	}
 	return {
-		user: { id: row.userId, username: row.username, role: row.role },
+		user: {
+			id: row.userId,
+			username: row.username,
+			displayName: row.displayName,
+			role: row.role,
+			campaignId: row.campaignId
+		},
 		expiresAt,
 		renewed
 	};
