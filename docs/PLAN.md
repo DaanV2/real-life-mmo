@@ -1,0 +1,130 @@
+# Real-Life MMO — Project Plan
+
+A local web app that gives tabletop one-shot players (Daggerheart / D&D 5e / custom systems) an
+"in-game" MMO/RPG interface, as if they are controlling video game characters. Dice stay physical;
+the app tracks characters, combat, inventory, trade, chat and shows a party board on a TV.
+
+## 1. Tech stack
+
+| Concern  | Choice                                                                  | Notes                                                       |
+| -------- | ----------------------------------------------------------------------- | ----------------------------------------------------------- |
+| App      | **SvelteKit + Svelte 5**, `adapter-node`                                | One Node process serves UI + API                            |
+| Realtime | **Server-Sent Events** (server → client), form actions/fetch (client → server) | No custom server; auto-reconnect; fallback: socket.io  |
+| Database | **SQLite** (`better-sqlite3`) + **Drizzle ORM** + migrations            | Single file in `data/`                                      |
+| Auth     | Username + password, argon2 (`@node-rs/argon2`), DB-backed session cookie | No external services                                      |
+| i18n     | **Paraglide JS** (inlang, official SvelteKit add-on)                    | English only at launch; new language = add `messages/<lang>.json` + enable in config |
+| Styling  | Plain CSS, design tokens, CSS-drawn pixel panels; self-hosted pixel fonts | Fully offline                                             |
+| Testing  | Vitest + Playwright (phone / tablet / laptop viewports)                 |                                                             |
+| Delivery | Plain Node bundle (zip) **and** Docker image                            | Both first-class                                            |
+
+## 2. Roles
+
+- **GM (admin)** — full control.
+- **Player** — owns and acts as their character(s).
+- **Display** — read-only TV access via display token URL (no keyboard login needed).
+
+## 3. Rule systems
+
+Three built-in template types, selected per campaign:
+
+| Template       | Attributes                                                         | Modifier calc                 | Resources                                        |
+| -------------- | ------------------------------------------------------------------ | ----------------------------- | ------------------------------------------------ |
+| **D&D 5e**     | STR, DEX, CON, INT, WIS, CHA                                       | `floor((score - 10) / 2)`     | HP, temp HP, AC, spell slots, proficiency (by level) |
+| **Daggerheart**| Agility, Strength, Finesse, Instinct, Presence, Knowledge          | value *is* the modifier       | HP slots, Stress, Hope, Armor slots, Evasion, thresholds |
+| **Custom**     | GM-defined list                                                    | GM picks: none / D&D-style / flat | GM-defined resources (name, max, colour, bar or pips) |
+
+- Templates are JSON (built-ins shipped in code, custom ones stored in DB, edited in admin).
+- **Only attribute modifiers (and D&D proficiency by level) are calculated.** No item/weapon/magic
+  bonuses — everything else is free-entry numbers or text.
+- Species and class are **free text** with suggestions from the template.
+
+### Initiative modes
+
+- **Ordered** (D&D / custom): order list, round counter, next turn.
+- **Spotlight** (Daggerheart): who holds the spotlight, GM Fear tracker, simple action queue.
+
+## 4. Character creation (player sign-up)
+
+1. **Sign up** — username + password (GM can toggle open sign-up / invite code / require approval).
+2. **Name & portrait** — character name, optional portrait: upload a file **or take a selfie /
+   camera photo**, then square-crop before saving (see §5.1).
+3. **Species** — free text (suggestions shown).
+4. **Class** — free text (suggestions shown), level.
+5. **Stats** — enter attribute values; modifiers shown live. Enter resource maxima.
+6. **Abilities** — optional list of actions (name, cost, range, description) for the combat page.
+
+No rules validation; the GM can edit anything afterwards in admin.
+
+## 5. Pages / routes
+
+| Route          | Who                 | Content |
+| -------------- | ------------------- | ------- |
+| `/setup`       | first run           | Create GM account + first campaign (only when no users exist) |
+| `/login`, `/signup` | all            | Auth + character creation wizard |
+| `/character`   | player              | Portrait, species/class/level, resource bars, attributes + modifiers, **status effects** (icon, name, rounds left, tooltip) |
+| `/combat`      | player              | Action cards (no dice — declare/reference), quick resource buttons (spend Hope, mark Stress, use slot), initiative strip, "your turn" alert |
+| `/inventory`   | player              | Slot grid, item details, equipped, currency |
+| `/trade`       | player              | Two-sided trade: offer items/currency → both **lock** → both **accept** → atomic swap |
+| `/chat`        | player / GM         | 1-on-1 conversations, unread badges |
+| `/initiative`  | GM (players read-only) | Combatants (PCs + NPCs), reorder, next turn/round, effect durations tick per round |
+| `/scene`       | all                 | Current scene background, title, flavour text |
+| `/uploads`     | GM (players: portraits only) | Drag-and-drop multi-file upload by category: backgrounds, portraits, item icons, status icons. Files land in `data/uploads/<category>/` |
+| `/admin`       | GM                  | Users, characters (live edit), templates, item library, status effect library, scenes, give/take items, combat control, sign-up settings, LAN URL + QR |
+| `/display`     | TV                  | 16:9 full-screen party board: pixel-art scene background, party HP/resources + status icons, initiative/spotlight order, damage/heal flashes |
+
+### 5.1 Portrait capture (selfie / camera)
+
+- Primary: `<input type="file" accept="image/*" capture="user">` — opens the front camera on
+  phones/tablets and **works over plain `http://<lan-ip>`** (no secure context needed). Laptops
+  fall back to a normal file picker.
+- Enhanced: live camera preview via `getUserMedia` only when `window.isSecureContext` is true
+  (localhost or optional HTTPS); hidden otherwise.
+- After capture: client-side square crop + resize (e.g. 512×512 WebP) on a `<canvas>`, optional
+  "pixelate" filter for the game look, then upload to `data/uploads/portraits/`.
+
+**Layout:** phone = bottom tab bar; tablet/laptop = side nav + persistent character summary;
+TV = dedicated large-type layout.
+
+## 6. Data model (first pass)
+
+`users`, `sessions`, `settings`, `campaigns` (template ref, active scene, signup mode),
+`templates` (custom), `characters` (attributes/resources as JSON per template), `abilities`,
+`items`, `inventory_entries`, `status_effects`, `character_effects` (duration), `trades`,
+`trade_offers`, `messages`, `encounters`, `combatants`, `scenes`, `uploads`.
+
+## 7. Realtime events (SSE, filtered per role/user)
+
+`character.updated`, `effect.applied`, `effect.expired`, `chat.message`, `trade.updated`,
+`initiative.updated`, `scene.changed`, `toast`.
+
+## 8. Hosting & setup
+
+- Binds `0.0.0.0`; on start prints LAN URL(s) + terminal QR code (also shown in admin).
+- Optional mDNS name (`http://rlmmo.local`).
+- All state in `data/` (SQLite + uploads) — the only thing to back up.
+- **Node bundle:** download release zip → `start.bat` / `start.sh` (runs migrations, starts server).
+- **Docker:** `docker compose up -d` with `./data` volume.
+- **Dev:** `npm install && npm run dev`.
+- Config via `.env` (`PORT`, `HOST`, `DATA_DIR`, `ORIGIN`, `MAX_UPLOAD_MB`).
+- Note: plain `http://<ip>` means no service worker/PWA offline mode; acceptable for local use.
+
+## 9. CI/CD & releases
+
+- **PR checks (GitHub Actions):** prettier, eslint, `svelte-check`, Vitest, Playwright.
+- **Releases:** Conventional Commits + **release-please** (Release PR → changelog, version bump,
+  tag, GitHub Release).
+- **On release:** multi-arch Docker image (amd64 + arm64) → GHCR; Node bundle zip attached to
+  the GitHub Release.
+- Dependabot for npm + GitHub Actions.
+
+## 10. Milestones
+
+1. **Foundation** — scaffold, Paraglide, CI, Docker + bundle scripts, DB schema/migrations, auth,
+   `/setup`, pixel UI kit (panel, bar, pips, button, slot, tooltip, tabs), responsive shell.
+2. **Characters** — templates (D&D, Daggerheart, custom editor), sign-up wizard, character page,
+   status effects, GM live edit, SSE plumbing.
+3. **Uploads, scenes & TV** — upload page, scene management, `/scene`, `/display`.
+4. **Combat** — initiative (ordered + spotlight), combat page, effect countdowns, combat log.
+5. **Inventory & trade** — item library, inventory grid, trade window.
+6. **Chat** — 1-on-1 messaging, unread badges.
+7. **Polish & v1.0.0** — animations, optional sounds, LAN QR, docs, first release.
