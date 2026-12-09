@@ -45,7 +45,8 @@ npm run build          # output: build/
 npm run db:generate    # after editing src/lib/server/db/schema.ts
 ```
 
-Before you finish a change, run `lint`, `check`, `test:unit` and `build`. Run `test:e2e` when routes,
+Before you finish a change, update the docs (see [Documentation](#documentation)), then run `lint`,
+`check`, `test:unit` and `build`. Run `test:e2e` when routes,
 auth or layout change. CI uses the same npm script names, so do not rename them.
 
 Only format files you touched (`npx prettier --write <paths>`). `npm run format` rewrites the whole
@@ -85,6 +86,40 @@ repo. `docs/PLAN.md` is prettier-ignored on purpose; do not reformat it.
   thin. Keep `$app/*` imports out of unit-tested modules; pass values in as arguments.
 - Shared component prop types go in `src/lib/ui/types.ts`, not in `<script module>`, because ESLint's
   type-aware rules cannot see types exported from `.svelte` files.
+
+## Documentation
+
+Docs are part of the change, not a follow-up. Before you finish any task, ask "what would a host,
+player or contributor need to learn about this?" and update the docs in the same change.
+
+Map ([docs/README.md](docs/README.md) is the index):
+
+- `README.md`: short pitch, three ways to get running, links. Keep it brief; do not put
+  developer or deployment detail back into it.
+- `docs/guides/hosting-a-game.md`: install and run for GMs (bundle, Docker, source), firewall, first setup.
+- `docs/guides/joining-as-a-player.md`: what players do on their phone.
+- `docs/guides/development-setup.md`: contributor walkthrough, plus the "which doc do I update" table.
+- `docs/DEVELOPMENT.md`: scripts, layout, testing, DB workflow, adding a language.
+- `docs/DEPLOYMENT.md`: runtime files, env vars, LAN/CSRF/cookies, data, upgrading.
+- `docs/RELEASING.md`: CI, commit conventions, release flow.
+- `docs/PLAN.md`: scope, roles, routes, data model, milestones.
+
+Update when you:
+
+- add, remove or rename an npm script, just recipe or required tool: `docs/DEVELOPMENT.md`, the
+  development guide, and the command list above.
+- add or change an env var: `src/env.ts`, `.env.example`, the table in `docs/DEPLOYMENT.md`, and
+  the env list below.
+- change install, start, Docker or bundle behaviour: `docs/guides/hosting-a-game.md`,
+  `docs/DEPLOYMENT.md`, `docs/RELEASING.md`.
+- add or change a user-facing flow, route or role: the relevant guide, and `docs/PLAN.md` if scope or
+  routes changed (it is prettier-ignored; edit it by hand).
+- change a convention or the layout agents rely on: this file.
+
+Rules: write what is true now, never document features that are not built (mark planned work in
+`docs/PLAN.md` only). Use relative links and check they resolve. Run `npx prettier --check` on the
+docs you touched (not `docs/PLAN.md`). A docs-only PR uses a `docs:` title. If a change needs no doc
+update, say so in the PR description.
 
 ## Runtime and deployment facts
 
