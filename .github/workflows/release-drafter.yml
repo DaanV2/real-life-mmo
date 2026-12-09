@@ -24,7 +24,7 @@ jobs:
       pull-requests: read
     steps:
       - name: Update draft release notes
-        uses: release-drafter/release-drafter@v7
+        uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
 
   # Label PRs from their Conventional Commit title / branch name.
   autolabel:
@@ -36,4 +36,4 @@ jobs:
       pull-requests: write
     steps:
       - name: Label PR from title and branch
-        uses: release-drafter/release-drafter/autolabeler@v7
+        uses: release-drafter/release-drafter/autolabeler@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
