@@ -47,6 +47,6 @@ export const actions: Actions = {
 				return fail(409, { ...echo, error: 'name_taken' as const });
 			throw err;
 		}
-		redirect(303, '/character');
+		redirect(303, '/create');
 	}
 };

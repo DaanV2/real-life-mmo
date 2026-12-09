@@ -42,7 +42,7 @@
 						spellcheck="false"
 						required
 						maxlength="12"
-						value={form?.code ?? data.code}
+						defaultValue={form?.code ?? data.code}
 					/>
 				</label>
 			{/if}
@@ -54,7 +54,7 @@
 					required
 					minlength="2"
 					maxlength="32"
-					value={form?.name ?? ''}
+					defaultValue={form?.name ?? ''}
 				/>
 			</label>
 			<label>

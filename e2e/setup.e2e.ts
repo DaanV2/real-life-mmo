@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { CAMPAIGN, GM, joinAsCharacter, logIn, logInAsGm, readInviteCode } from './fixtures';
+import {
+	CAMPAIGN,
+	GM,
+	createCharacter,
+	joinAsCharacter,
+	logIn,
+	logInAsGm,
+	readInviteCode
+} from './fixtures';
 
 // Runs once, serially, before the device projects. Tests that change the active campaign
 // live here so they cannot race with the parallel device projects sharing the database.
@@ -56,7 +64,7 @@ test('GM can regenerate the invite code and switch campaigns', async ({ page }) 
 test('switching campaigns signs out the other campaign’s players', async ({ page, browser }) => {
 	const hero = { name: 'Aria Dawnseeker', password: 'ember-blade-7' };
 	await joinAsCharacter(page, await readInviteCode(browser), hero.name, hero.password);
-	await expect(page).toHaveURL(/\/character$/);
+	await createCharacter(page);
 
 	const gmContext = await browser.newContext();
 	const gm = await gmContext.newPage();

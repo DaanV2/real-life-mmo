@@ -8,6 +8,8 @@
 .form fieldset {
 	display: grid;
 	gap: var(--space-3);
+	/* Fieldsets default to min-content width, which overflows narrow phones. */
+	min-inline-size: 0;
 	margin: 0;
 	padding: var(--space-3) 0 0;
 	border: 0;
@@ -34,7 +36,10 @@
 }
 
 .form input,
-.form select {
+.form select,
+.form textarea {
+	/* Inputs have an intrinsic width (~20 characters); let them shrink inside grid columns. */
+	min-width: 0;
 	min-height: var(--tap-target);
 	margin: var(--px);
 	padding: var(--space-2) var(--space-3);

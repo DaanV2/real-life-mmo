@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import type { Ability, Resource } from '#lib/character.ts';
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 // After changing this file run `npm run db:generate` to create a new migration in ./drizzle.
@@ -77,6 +78,33 @@ export const sessions = sqliteTable(
 	(t) => [index('sessions_user_id_idx').on(t.userId)]
 );
 
+/** Character sheet of a player account (1:1). Sheet values follow the campaign's rule template. */
+export const characters = sqliteTable('characters', {
+	userId: text('user_id')
+		.primaryKey()
+		.references(() => users.id, { onDelete: 'cascade' }),
+	species: text('species').notNull().default(''),
+	className: text('class_name').notNull().default(''),
+	level: integer('level').notNull().default(1),
+	/** File name in `${DATA_DIR}/uploads/portraits`, or null. */
+	portrait: text('portrait'),
+	attributes: text('attributes', { mode: 'json' })
+		.$type<Record<string, number>>()
+		.notNull()
+		.default({}),
+	resources: text('resources', { mode: 'json' })
+		.$type<Record<string, Resource>>()
+		.notNull()
+		.default({}),
+	stats: text('stats', { mode: 'json' }).$type<Record<string, number>>().notNull().default({}),
+	abilities: text('abilities', { mode: 'json' }).$type<Ability[]>().notNull().default([]),
+	/** Set when the creation wizard is finished; until then players are sent to /create. */
+	completedAt: integer('completed_at', { mode: 'timestamp' }),
+	updatedAt: integer('updated_at', { mode: 'timestamp' })
+		.notNull()
+		.default(sql`(unixepoch())`)
+});
+
 /** Generic key/value store for app-wide settings (values are JSON-encoded). */
 export const settings = sqliteTable('settings', {
 	key: text('key').primaryKey(),
@@ -89,3 +117,4 @@ export const settings = sqliteTable('settings', {
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
 export type Campaign = typeof campaigns.$inferSelect;
+export type Character = typeof characters.$inferSelect;

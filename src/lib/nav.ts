@@ -4,8 +4,8 @@ import type { GuardRole } from '#lib/guards.ts';
 import type { IconName } from '#lib/components/pixel-icons.ts';
 
 export interface NavItem {
-	/** SvelteKit route ID, passed to `resolve()`. */
-	route: RouteId;
+	/** SvelteKit route ID without parameters, passed to `resolve()`. */
+	route: Exclude<RouteId, `${string}[${string}`>;
 	/** URL pathname, used for the active state. */
 	href: string;
 	label: () => string;

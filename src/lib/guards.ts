@@ -13,6 +13,7 @@ const PUBLIC_ROUTES = ['/login', '/signup', '/join', '/setup', '/logout'];
 /** Routes restricted to specific roles (prefix match). */
 const ROLE_ROUTES: Array<{ prefix: string; roles: GuardRole[] }> = [
 	{ prefix: '/admin', roles: ['gm'] },
+	{ prefix: '/create', roles: ['player'] },
 	{ prefix: '/display', roles: ['gm', 'display'] }
 ];
 

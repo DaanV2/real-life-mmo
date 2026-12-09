@@ -76,7 +76,14 @@ export const DAGGERHEART: RuleTemplate = {
 	],
 	resources: [
 		{ key: 'hp', label: k('res_hp'), display: 'pips', color: 'hp', defaultMax: 6 },
-		{ key: 'stress', label: k('res_stress'), display: 'pips', color: 'stress', defaultMax: 6 },
+		{
+			key: 'stress',
+			label: k('res_stress'),
+			display: 'pips',
+			color: 'stress',
+			defaultMax: 6,
+			startsEmpty: true
+		},
 		{ key: 'hope', label: k('res_hope'), display: 'pips', color: 'hope', defaultMax: 6 },
 		{ key: 'armor', label: k('res_armor'), display: 'pips', color: 'armor', defaultMax: 3 }
 	],

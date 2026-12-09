@@ -41,6 +41,8 @@ export interface ResourceDef {
 	display: 'bar' | 'pips';
 	color: ResourceColor;
 	defaultMax: number;
+	/** New characters start at 0 instead of full (counters that fill up, like Stress). */
+	startsEmpty?: boolean;
 }
 
 /** Free-entry numbers shown on the sheet (AC, Evasion, thresholds...). */

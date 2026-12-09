@@ -33,7 +33,7 @@
 				autocapitalize="none"
 				required
 				aria-describedby="login-name-hint"
-				value={form?.name ?? ''}
+				defaultValue={form?.name ?? ''}
 			/>
 			<span class="hint" id="login-name-hint">{m.login_name_hint()}</span>
 		</label>
