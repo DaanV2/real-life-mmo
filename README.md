@@ -12,6 +12,17 @@ and plain CSS with a pixel-art UI kit. It runs fully offline once installed.
 - Node.js **22.17 or newer** (SvelteKit 3 requires it)
 - npm 10+
 
+## Quick try-out (with [just](https://just.systems))
+
+```sh
+just try            # npm install + npm run build + start on ./data-try (your data/ stays untouched)
+just reset          # delete ./data-try to start over (asks first; refuses to touch data/)
+just                # list all recipes (start, dev, check, e2e, format)
+```
+
+`just try other-folder` uses a different try-out folder. The server prints the LAN address and a QR
+code for phones.
+
 ## Development
 
 ```sh
