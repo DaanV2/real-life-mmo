@@ -10,7 +10,7 @@
 		localize,
 		proficiencyBonus
 	} from '#lib/templates/index.ts';
-	import { Button, Panel } from '#lib/ui/index.ts';
+	import { Button, NumberInput, Panel } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -162,19 +162,21 @@
 					{#each template.suggestions.classes as option (option)}<option value={option}
 						></option>{/each}
 				</datalist>
-				<label>
-					{m.field_level()}
-					<input
+				<!-- Separate label: a wrapping <label> would forward taps on its text to the − button. -->
+				<div class="field">
+					<label for="level">{m.field_level()}</label>
+					<NumberInput
+						id="level"
 						name="level"
-						type="number"
-						inputmode="numeric"
 						required
-						min="1"
-						max="20"
+						min={1}
+						max={20}
 						bind:value={sheet.level}
+						decreaseLabel={m.stepper_decrease({ name: m.field_level() })}
+						increaseLabel={m.stepper_increase({ name: m.field_level() })}
 					/>
 					{#if errorFor('level')}<span class="field-error">{errorFor('level')}</span>{/if}
-				</label>
+				</div>
 				{#if proficiency !== null}
 					<p class="derived">{m.wizard_proficiency({ bonus: formatModifier(proficiency) })}</p>
 				{/if}
@@ -184,28 +186,30 @@
 				<h2 tabindex="-1">{m.wizard_step_attributes()}</h2>
 				<div class="grid">
 					{#each template.attributes as attr (attr.key)}
-						<label class="stat">
-							<span>{localize(attr.label)}</span>
-							<span class="stat__row">
-								<input
-									name="attr.{attr.key}"
-									type="number"
-									inputmode="numeric"
-									required
-									min={attr.min}
-									max={attr.max}
-									bind:value={sheet.attributes[attr.key]}
-								/>
+						{@const label = localize(attr.label)}
+						<div class="field">
+							<label for="attr-{attr.key}">
+								{label}
 								{#if modifier(attr.key) !== null && template.modifier !== 'flat'}
 									<output class="stat__mod" aria-label={m.wizard_modifier()}>
 										{modifier(attr.key)}
 									</output>
 								{/if}
-							</span>
+							</label>
+							<NumberInput
+								id="attr-{attr.key}"
+								name="attr.{attr.key}"
+								required
+								min={attr.min}
+								max={attr.max}
+								bind:value={sheet.attributes[attr.key]}
+								decreaseLabel={m.stepper_decrease({ name: label })}
+								increaseLabel={m.stepper_increase({ name: label })}
+							/>
 							{#if errorFor(`attr.${attr.key}`)}
 								<span class="field-error">{errorFor(`attr.${attr.key}`)}</span>
 							{/if}
-						</label>
+						</div>
 					{/each}
 				</div>
 			</section>
@@ -213,41 +217,44 @@
 			<section bind:this={sections[4]} hidden={step !== 4}>
 				<h2 tabindex="-1">{m.wizard_step_vitals()}</h2>
 				<p class="hint">{m.wizard_vitals_hint()}</p>
-
 				<div class="grid">
 					{#each template.resources as res (res.key)}
-						<label class="stat">
-							<span>{m.wizard_resource_max({ name: localize(res.label) })}</span>
-							<input
+						{@const label = m.wizard_resource_max({ name: localize(res.label) })}
+						<div class="field">
+							<label for="res-{res.key}">{label}</label>
+							<NumberInput
+								id="res-{res.key}"
 								name="res.{res.key}"
-								type="number"
-								inputmode="numeric"
 								required
-								min="0"
-								max="999"
+								min={0}
+								max={999}
 								bind:value={sheet.resources[res.key].max}
+								decreaseLabel={m.stepper_decrease({ name: label })}
+								increaseLabel={m.stepper_increase({ name: label })}
 							/>
 							{#if errorFor(`res.${res.key}`)}
 								<span class="field-error">{errorFor(`res.${res.key}`)}</span>
 							{/if}
-						</label>
+						</div>
 					{/each}
 					{#each template.stats as stat (stat.key)}
-						<label class="stat">
-							<span>{localize(stat.label)}</span>
-							<input
+						{@const label = localize(stat.label)}
+						<div class="field">
+							<label for="stat-{stat.key}">{label}</label>
+							<NumberInput
+								id="stat-{stat.key}"
 								name="stat.{stat.key}"
-								type="number"
-								inputmode="numeric"
 								required
-								min="-99"
-								max="999"
+								min={-99}
+								max={999}
 								bind:value={sheet.stats[stat.key]}
+								decreaseLabel={m.stepper_decrease({ name: label })}
+								increaseLabel={m.stepper_increase({ name: label })}
 							/>
 							{#if errorFor(`stat.${stat.key}`)}
 								<span class="field-error">{errorFor(`stat.${stat.key}`)}</span>
 							{/if}
-						</label>
+						</div>
 					{/each}
 				</div>
 			</section>
@@ -350,10 +357,8 @@
 
 	.wizard__brand {
 		margin: 0;
-		font-family: var(--font-pixel);
+		font-family: var(--font-display);
 		font-size: var(--text-lg);
-		letter-spacing: 0.2em;
-		text-transform: uppercase;
 		color: var(--color-text-muted);
 	}
 
@@ -384,16 +389,19 @@
 
 	.steps__item {
 		flex: 1;
-		height: 8px;
+		height: 4px;
+		border-radius: var(--radius-pill);
 		background: var(--color-surface-sunken);
+		transition: background 0.2s;
 	}
 
 	.steps__item--done {
-		background: var(--color-accent-dark);
+		background: color-mix(in srgb, var(--color-accent) 45%, transparent);
 	}
 
 	.steps__item--current {
 		background: var(--color-accent);
+		box-shadow: 0 0 10px var(--color-glow);
 	}
 
 	.steps__label {
@@ -404,25 +412,19 @@
 
 	.grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-		gap: var(--space-3);
-	}
-
-	.stat__row {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-	}
-
-	.stat__row input {
-		width: 5em;
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		gap: var(--space-4) var(--space-3);
 	}
 
 	.stat__mod,
 	.derived {
-		font-family: var(--font-pixel);
-		font-size: var(--text-lg);
-		color: var(--color-accent-strong);
+		font-family: var(--font-display);
+		font-weight: 600;
+		color: var(--color-accent);
+	}
+
+	.stat__mod {
+		margin-left: var(--space-2);
 	}
 
 	.derived {
@@ -469,8 +471,6 @@
 	.field-error {
 		font-family: var(--font-body);
 		font-size: var(--text-sm);
-		text-transform: none;
-		letter-spacing: normal;
 		color: var(--color-danger);
 	}
 

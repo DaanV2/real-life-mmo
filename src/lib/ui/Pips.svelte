@@ -57,14 +57,15 @@
 	}
 
 	.pips__label {
-		font-family: var(--font-pixel);
 		font-size: var(--text-sm);
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
+		font-weight: 700;
 		color: var(--color-text-muted);
 	}
 
 	.pips__count {
+		margin-left: var(--space-1);
+		font-family: var(--font-display);
+		font-weight: 600;
 		color: var(--color-text);
 	}
 
@@ -74,19 +75,20 @@
 		gap: var(--space-2);
 	}
 
+	/* Diamonds read as "slots" rather than generic dots. */
 	.pip {
 		position: relative;
-		width: 18px;
-		height: 18px;
-		margin: var(--px);
+		width: 16px;
+		height: 16px;
+		margin: 3px;
 		padding: 0;
-		border: 0;
-		background: var(--color-surface-sunken);
-		box-shadow:
-			calc(var(--px) * -1) 0 0 0 var(--color-border-dark),
-			var(--px) 0 0 0 var(--color-border-dark),
-			0 calc(var(--px) * -1) 0 0 var(--color-border-dark),
-			0 var(--px) 0 0 var(--color-border-dark);
+		border: 1.5px solid color-mix(in srgb, var(--pip-color) 55%, transparent);
+		border-radius: 3px;
+		background: transparent;
+		transform: rotate(45deg);
+		transition:
+			background 0.15s,
+			box-shadow 0.15s;
 	}
 
 	button.pip {
@@ -101,13 +103,8 @@
 	}
 
 	.pip--on {
+		border-color: var(--pip-color);
 		background: var(--pip-color);
-		box-shadow:
-			calc(var(--px) * -1) 0 0 0 var(--color-border-dark),
-			var(--px) 0 0 0 var(--color-border-dark),
-			0 calc(var(--px) * -1) 0 0 var(--color-border-dark),
-			0 var(--px) 0 0 var(--color-border-dark),
-			inset -3px -3px 0 0 var(--pip-dark),
-			inset 3px 3px 0 0 color-mix(in srgb, var(--pip-color) 60%, white);
+		box-shadow: 0 0 10px color-mix(in srgb, var(--pip-color) 65%, transparent);
 	}
 </style>

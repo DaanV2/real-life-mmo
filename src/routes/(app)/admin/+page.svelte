@@ -145,7 +145,7 @@
 
 	.active__name {
 		margin: 0;
-		font-family: var(--font-pixel);
+		font-family: var(--font-display);
 		font-size: var(--text-xl);
 		color: var(--color-accent-strong);
 	}
@@ -166,16 +166,14 @@
 	}
 
 	.invite__label {
-		font-family: var(--font-pixel);
+		font-family: var(--font-display);
 		font-size: var(--text-sm);
-		text-transform: uppercase;
 		color: var(--color-text-muted);
 	}
 
 	.invite__code {
-		font-family: var(--font-pixel);
+		font-family: var(--font-display);
 		font-size: var(--text-2xl);
-		letter-spacing: 0.15em;
 		color: var(--color-text);
 	}
 
@@ -198,7 +196,7 @@
 		align-items: center;
 		gap: 0 var(--space-3);
 		padding: var(--space-2) 0;
-		border-bottom: var(--px) solid var(--color-border-dark);
+		border-bottom: 1px solid var(--color-border);
 	}
 
 	.campaigns__name {
@@ -215,18 +213,19 @@
 	}
 
 	.badge {
-		padding: var(--space-1) var(--space-2);
+		padding: 2px var(--space-3);
+		border-radius: var(--radius-pill);
 		background: var(--color-accent);
+		box-shadow: 0 0 12px -2px var(--color-glow);
 		color: var(--color-text-inverse);
-		font-family: var(--font-pixel);
+		font-family: var(--font-display);
 		font-size: var(--text-xs);
-		text-transform: uppercase;
+		font-weight: 600;
 	}
 
 	.checkbox {
 		grid-template-columns: auto 1fr;
 		align-items: center;
-		text-transform: none;
 	}
 
 	.checkbox input {

@@ -24,10 +24,8 @@
 
 	.auth__brand {
 		margin: 0;
-		font-family: var(--font-pixel);
+		font-family: var(--font-display);
 		font-size: var(--text-lg);
-		letter-spacing: 0.2em;
-		text-transform: uppercase;
 		color: var(--color-text-muted);
 	}
 

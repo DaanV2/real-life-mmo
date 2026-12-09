@@ -32,28 +32,26 @@
 		width: max-content;
 		max-width: min(260px, 80vw);
 		padding: var(--space-2) var(--space-3);
-		background: var(--color-bg-raised);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-control);
+		background: var(--color-surface-solid);
 		color: var(--color-text);
 		font-size: var(--text-sm);
 		line-height: 1.35;
-		box-shadow:
-			calc(var(--px) * -1) 0 0 0 var(--color-border-strong),
-			var(--px) 0 0 0 var(--color-border-strong),
-			0 calc(var(--px) * -1) 0 0 var(--color-border-strong),
-			0 var(--px) 0 0 var(--color-border-strong);
+		box-shadow: var(--shadow-panel);
 		transform: translateX(-50%);
 		opacity: 0;
 		visibility: hidden;
 		pointer-events: none;
-		transition: opacity 120ms steps(3, end);
+		transition: opacity 120ms ease-out;
 	}
 
 	.tooltip--top .tooltip__bubble {
-		bottom: calc(100% + 10px);
+		bottom: calc(100% + 8px);
 	}
 
 	.tooltip--bottom .tooltip__bubble {
-		top: calc(100% + 10px);
+		top: calc(100% + 8px);
 	}
 
 	.tooltip:hover .tooltip__bubble,

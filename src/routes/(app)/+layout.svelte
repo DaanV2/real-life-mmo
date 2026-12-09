@@ -1,14 +1,20 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import PixelIcon from '#lib/components/PixelIcon.svelte';
-	import { isActive, navItemsFor } from '#lib/nav.ts';
+	import Icon from '#lib/components/Icon.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import { isActive, navItemsFor, splitForPhone } from '#lib/nav.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
 
 	const items = $derived(data.user ? navItemsFor(data.user.role) : []);
+	const phone = $derived(
+		data.user ? splitForPhone(items, data.user.role) : { primary: [], more: [] }
+	);
+	const moreActive = $derived(phone.more.some((item) => isActive(page.url.pathname, item.href)));
 	const roleLabel = $derived(
 		data.user?.role === 'gm'
 			? m.role_gm()
@@ -16,44 +22,116 @@
 				? m.role_display()
 				: m.role_player()
 	);
+
+	let moreOpen = $state(false);
+	afterNavigate(() => (moreOpen = false));
 </script>
 
+<svelte:window onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && (moreOpen = false)} />
+
 <div class="shell">
-	<nav class="nav" aria-label={m.nav_label()}>
-		<div class="nav__brand">
-			<span class="nav__title">{m.app_name()}</span>
+	<!-- Tablet / laptop: side nav with everything. -->
+	<nav class="side" aria-label={m.nav_label()}>
+		<div class="side__brand">
+			<span class="side__title">{m.app_name()}</span>
 			{#if data.user}
-				<span class="nav__user">
-					{m.signed_in_as({ name: data.user.displayName })}<br />
-					<span class="nav__role">{roleLabel}</span>
-				</span>
+				<span class="side__user">{data.user.displayName}</span>
+				<span class="side__role">{roleLabel}</span>
 			{/if}
 		</div>
-		<ul class="nav__list">
+		<ul class="side__list">
 			{#each items as item (item.href)}
 				{@const active = isActive(page.url.pathname, item.href)}
 				<li>
 					<a
-						class={['nav__link', active && 'nav__link--active']}
+						class={['link', active && 'link--active']}
 						href={resolve(item.route)}
 						aria-current={active ? 'page' : undefined}
 					>
-						<PixelIcon name={item.icon} />
-						<span class="nav__label">{item.label()}</span>
+						<Icon name={item.icon} />
+						<span>{item.label()}</span>
 					</a>
 				</li>
 			{/each}
 		</ul>
-		<a class="nav__logout" href={resolve('/logout')}>{m.nav_logout()}</a>
+		<div class="side__footer">
+			<ThemeToggle theme={data.theme} />
+			<a class="link link--quiet" href={resolve('/logout')}>
+				<Icon name="logout" size={20} />
+				<span>{m.nav_logout()}</span>
+			</a>
+		</div>
 	</nav>
 
 	<main class="content">
 		{@render children()}
 	</main>
+
+	<!-- Phone: four tabs and a "More" sheet. -->
+	<nav class="tabs" aria-label={m.nav_label_phone()}>
+		{#if moreOpen}
+			<div class="sheet" id="more-sheet">
+				{#if data.user}
+					<p class="sheet__user">
+						<strong>{data.user.displayName}</strong>
+						<span>{roleLabel}</span>
+					</p>
+				{/if}
+				<ul>
+					{#each phone.more as item (item.href)}
+						{@const active = isActive(page.url.pathname, item.href)}
+						<li>
+							<a
+								class={['link', active && 'link--active']}
+								href={resolve(item.route)}
+								aria-current={active ? 'page' : undefined}
+							>
+								<Icon name={item.icon} />
+								<span>{item.label()}</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
+				<div class="sheet__footer">
+					<ThemeToggle theme={data.theme} />
+					<a class="link link--quiet" href={resolve('/logout')}>
+						<Icon name="logout" size={20} />
+						<span>{m.nav_logout()}</span>
+					</a>
+				</div>
+			</div>
+		{/if}
+		<ul class="tabs__bar">
+			{#each phone.primary as item (item.href)}
+				{@const active = isActive(page.url.pathname, item.href)}
+				<li>
+					<a
+						class={['tab', active && 'tab--active']}
+						href={resolve(item.route)}
+						aria-current={active ? 'page' : undefined}
+					>
+						<Icon name={item.icon} />
+						<span>{item.label()}</span>
+					</a>
+				</li>
+			{/each}
+			<li>
+				<button
+					type="button"
+					class={['tab', (moreOpen || moreActive) && 'tab--active']}
+					aria-expanded={moreOpen}
+					aria-controls="more-sheet"
+					onclick={() => (moreOpen = !moreOpen)}
+				>
+					<Icon name="more" />
+					<span>{m.nav_more()}</span>
+				</button>
+			</li>
+		</ul>
+	</nav>
 </div>
 
 <style>
-	/* Phone: content + fixed bottom tab bar. */
 	.shell {
 		min-height: 100dvh;
 		padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
@@ -66,60 +144,125 @@
 		padding: var(--space-4);
 	}
 
-	.nav {
-		position: fixed;
-		inset: auto 0 0 0;
-		z-index: 20;
-		background: var(--color-bg-raised);
-		border-top: var(--px) solid var(--color-border);
-		box-shadow: 0 calc(var(--px) * -1) 0 0 var(--color-border-dark);
-		padding-bottom: env(safe-area-inset-bottom);
+	/* Shared link look (side nav and More sheet). */
+	.link {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		min-height: var(--tap-target);
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--radius-control);
+		color: var(--color-text-muted);
+		text-decoration: none;
+		font-weight: 700;
 	}
 
-	.nav__brand,
-	.nav__logout {
+	@media (hover: hover) {
+		.link:hover {
+			background: var(--color-surface-sunken);
+			color: var(--color-text);
+		}
+	}
+
+	.link--active {
+		background: var(--color-surface-2);
+		color: var(--color-text);
+		box-shadow: inset 3px 0 0 var(--color-accent);
+	}
+
+	.link--active :global(svg) {
+		color: var(--color-accent);
+		filter: drop-shadow(0 0 6px var(--color-glow));
+	}
+
+	.link--quiet {
+		font-weight: 400;
+		font-size: var(--text-sm);
+	}
+
+	/* Phone bottom bar */
+	.side {
 		display: none;
 	}
 
-	.nav__list {
-		display: flex;
+	.tabs {
+		position: fixed;
+		inset: auto 0 0 0;
+		z-index: 20;
+		padding-bottom: env(safe-area-inset-bottom);
+		border-top: 1px solid var(--color-border);
+		/* Nearly opaque: page text scrolling underneath must not show through the labels. */
+		background: color-mix(in srgb, var(--color-surface-solid) 92%, transparent);
+		backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+		-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+	}
+
+	.tabs ul {
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		overflow-x: auto;
-		scrollbar-width: none;
 	}
 
-	.nav__list li {
-		flex: 1 0 72px;
+	.tabs__bar {
+		display: grid;
+		grid-template-columns: repeat(5, 1fr);
 	}
 
-	.nav__link {
+	.tab {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
 		gap: 2px;
+		width: 100%;
 		height: var(--nav-height);
 		padding: var(--space-1);
+		border: 0;
+		background: transparent;
 		color: var(--color-text-muted);
-		font-family: var(--font-pixel);
+		font: inherit;
 		font-size: var(--text-xs);
-		letter-spacing: 0.04em;
+		font-weight: 700;
 		text-decoration: none;
+		cursor: pointer;
 	}
 
-	.nav__link:hover {
-		color: var(--color-text);
-	}
-
-	.nav__link--active {
+	.tab--active {
 		color: var(--color-accent);
-		background: var(--color-surface);
-		box-shadow: inset 0 var(--px) 0 0 var(--color-accent);
 	}
 
-	/* Tablet / laptop: persistent side nav. */
+	.tab--active :global(svg) {
+		filter: drop-shadow(0 0 6px var(--color-glow));
+	}
+
+	.sheet {
+		position: absolute;
+		inset: auto var(--space-3) calc(100% + var(--space-2)) var(--space-3);
+		display: grid;
+		gap: var(--space-2);
+		padding: var(--space-3);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-panel);
+		background: var(--color-surface-solid);
+		box-shadow: var(--shadow-panel);
+	}
+
+	.sheet__user {
+		display: grid;
+		margin: 0;
+		padding: 0 var(--space-3);
+		font-size: var(--text-sm);
+		color: var(--color-text-muted);
+	}
+
+	.sheet__footer {
+		display: flex;
+		justify-content: space-between;
+		border-top: 1px solid var(--color-border);
+		padding-top: var(--space-2);
+	}
+
+	/* Tablet / laptop: persistent glass side nav. */
 	@media (min-width: 768px) {
 		.shell {
 			display: grid;
@@ -127,75 +270,67 @@
 			padding-bottom: 0;
 		}
 
-		.nav {
+		.tabs {
+			display: none;
+		}
+
+		.side {
 			position: sticky;
-			inset: 0 auto auto 0;
+			top: 0;
 			display: flex;
 			flex-direction: column;
+			gap: var(--space-4);
 			height: 100dvh;
-			padding: var(--space-4) 0;
-			border-top: 0;
-			border-right: var(--px) solid var(--color-border);
-			box-shadow: var(--px) 0 0 0 var(--color-border-dark);
+			padding: var(--space-5) var(--space-3);
+			border-right: 1px solid var(--color-border);
+			background: var(--color-surface);
+			backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+			-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
 		}
 
-		.nav__brand {
+		.side__brand {
 			display: grid;
-			gap: var(--space-2);
-			padding: 0 var(--space-4) var(--space-4);
+			padding: 0 var(--space-3);
 		}
 
-		.nav__title {
-			font-family: var(--font-pixel);
+		.side__title {
+			margin-bottom: var(--space-3);
+			font-family: var(--font-display);
 			font-size: var(--text-lg);
+			font-weight: 600;
 			color: var(--color-accent);
-			text-shadow: 2px 2px 0 var(--color-border-dark);
+			text-shadow: 0 0 18px var(--color-glow);
 		}
 
-		.nav__user {
+		.side__user {
+			font-weight: 700;
+		}
+
+		.side__role {
 			font-size: var(--text-sm);
 			color: var(--color-text-muted);
 		}
 
-		.nav__role {
-			font-family: var(--font-pixel);
-			color: var(--color-text);
-		}
-
-		.nav__list {
-			flex-direction: column;
+		.side__list {
+			display: grid;
+			align-content: start;
+			gap: var(--space-1);
 			flex: 1;
-			overflow: visible auto;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+			overflow-y: auto;
 		}
 
-		.nav__list li {
-			flex: 0 0 auto;
-		}
-
-		.nav__link {
-			flex-direction: row;
-			justify-content: flex-start;
-			gap: var(--space-3);
-			height: auto;
-			min-height: var(--tap-target);
-			padding: var(--space-2) var(--space-4);
-			font-size: var(--text-md);
-		}
-
-		.nav__link--active {
-			box-shadow: inset var(--px) 0 0 0 var(--color-accent);
-		}
-
-		.nav__logout {
-			display: block;
-			padding: var(--space-3) var(--space-4) 0;
-			color: var(--color-text-muted);
-			font-family: var(--font-pixel);
-			font-size: var(--text-sm);
+		.side__footer {
+			display: grid;
+			gap: var(--space-1);
+			padding-top: var(--space-3);
+			border-top: 1px solid var(--color-border);
 		}
 
 		.content {
-			padding: var(--space-5);
+			padding: var(--space-6) var(--space-5);
 		}
 	}
 </style>
