@@ -1,2 +1,40 @@
+import { expect, type Browser, type Page } from '@playwright/test';
+
 export const GM = { username: 'gamemaster', password: 'dragon-hoard-42' };
 export const CAMPAIGN = { name: 'The Lost Server', template: 'Daggerheart' };
+
+export async function logIn(page: Page, name: string, password: string) {
+	await page.goto('/login');
+	await page.getByLabel('Name').fill(name);
+	await page.getByLabel('Password').fill(password);
+	await page.getByRole('button', { name: 'Log in' }).click();
+}
+
+export async function logInAsGm(page: Page) {
+	await logIn(page, GM.username, GM.password);
+	await expect(page).toHaveURL(/\/admin$/);
+}
+
+/** Reads the active campaign's invite code from the admin page, in a separate GM session. */
+export async function readInviteCode(browser: Browser): Promise<string> {
+	const context = await browser.newContext();
+	const page = await context.newPage();
+	await logInAsGm(page);
+	const code = await page
+		.getByRole('region', { name: 'Active campaign' })
+		.getByRole('status', { name: 'Invite code' })
+		.textContent();
+	await context.close();
+	return code!.trim();
+}
+
+/** Signs up a character through the TV QR link (/join?code=...). */
+export async function joinAsCharacter(page: Page, code: string, name: string, password: string) {
+	await page.goto(`/join?code=${code}`);
+	await expect(page).toHaveURL(/\/signup\?code=/);
+	await expect(page.getByLabel('Invite code')).toHaveValue(code.replace('-', ''));
+	await page.getByLabel('Character name').fill(name);
+	await page.getByLabel('Password', { exact: true }).fill(password);
+	await page.getByLabel('Confirm password').fill(password);
+	await page.getByRole('button', { name: 'Create character' }).click();
+}

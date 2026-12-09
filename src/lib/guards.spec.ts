@@ -17,6 +17,7 @@ describe('route guards', () => {
 		expect(guard({ pathname: '/character', hasUsers: true, role: null })).toBe('/login');
 		expect(guard({ pathname: '/login', hasUsers: true, role: null })).toBeNull();
 		expect(guard({ pathname: '/signup', hasUsers: true, role: null })).toBeNull();
+		expect(guard({ pathname: '/join', hasUsers: true, role: null })).toBeNull();
 	});
 
 	it('enforces roles', () => {
@@ -30,6 +31,7 @@ describe('route guards', () => {
 	it('sends signed-in users home from / and auth pages', () => {
 		expect(guard({ pathname: '/', hasUsers: true, role: 'player' })).toBe('/character');
 		expect(guard({ pathname: '/login', hasUsers: true, role: 'gm' })).toBe('/admin');
+		expect(guard({ pathname: '/join', hasUsers: true, role: 'player' })).toBe('/character');
 		expect(homeFor('display')).toBe('/display');
 	});
 });

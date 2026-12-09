@@ -1,19 +1,20 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { homeFor } from '#lib/guards.ts';
-import { findUserByUsername, signIn, verifyPassword } from '#lib/server/auth.ts';
+import { findLoginUser, signIn, verifyPassword } from '#lib/server/auth.ts';
 import { formString } from '#lib/server/credentials.ts';
 import type { Actions } from './$types';
 
+// One name field for everyone: players enter their character name, staff their username.
 export const actions: Actions = {
-	default: async ({ request, cookies }) => {
+	default: async ({ request, cookies, locals }) => {
 		const data = await request.formData();
-		const username = formString(data, 'username');
+		const name = formString(data, 'name');
 		const password = formString(data, 'password');
 
-		const user = username && password ? findUserByUsername(username) : undefined;
+		const user = name && password ? findLoginUser(name, locals.campaign?.id ?? null) : undefined;
 		const valid = user ? await verifyPassword(user.passwordHash, password) : false;
 		if (!user || !valid) {
-			return fail(400, { error: 'invalid_credentials' as const, username });
+			return fail(400, { error: 'invalid_credentials' as const, name });
 		}
 
 		signIn(cookies, user.id);

@@ -1,21 +1,52 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { createUser, findUserByUsername, signIn } from '#lib/server/auth.ts';
-import { readCredentials } from '#lib/server/credentials.ts';
-import type { Actions } from './$types';
+import { validateCharacterName, validatePassword } from '#lib/auth-rules.ts';
+import { normalizeInviteCode } from '#lib/invite-code.ts';
+import { NameTakenError, createCharacterUser, signIn } from '#lib/server/auth.ts';
+import { formString } from '#lib/server/credentials.ts';
+import type { Actions, PageServerLoad } from './$types';
 
-// Open player sign-up. Invite codes / approval and the character wizard come in milestone 2.
+// Players sign up as their character, in the active campaign. `?code=` comes from /join (TV QR).
+export const load: PageServerLoad = ({ locals, url }) => {
+	const campaign = locals.campaign;
+	return {
+		signupMode: campaign?.signupMode ?? null,
+		code: url.searchParams.get('code') ?? ''
+	};
+};
+
 export const actions: Actions = {
-	default: async ({ request, cookies }) => {
-		const result = readCredentials(await request.formData(), { confirm: true });
-		if (!result.ok) return fail(400, { error: result.error, username: result.username });
+	default: async ({ request, cookies, locals }) => {
+		const data = await request.formData();
+		const name = formString(data, 'name');
+		const password = formString(data, 'password');
+		const code = formString(data, 'code');
+		const echo = { name, code };
 
-		const { username, password } = result.value;
-		if (findUserByUsername(username)) {
-			return fail(409, { error: 'username_taken' as const, username });
+		const campaign = locals.campaign;
+		if (!campaign) return fail(409, { ...echo, error: 'no_campaign' as const });
+		if (campaign.signupMode === 'closed') {
+			return fail(403, { ...echo, error: 'signup_closed' as const });
+		}
+		if (campaign.signupMode === 'invite' && normalizeInviteCode(code) !== campaign.inviteCode) {
+			return fail(403, { ...echo, error: 'invite_invalid' as const });
 		}
 
-		const user = await createUser(username, password, 'player');
-		signIn(cookies, user.id);
+		const nameError = validateCharacterName(name);
+		if (nameError) return fail(400, { ...echo, error: nameError });
+		const passwordError = validatePassword(password);
+		if (passwordError) return fail(400, { ...echo, error: passwordError });
+		if (password !== formString(data, 'password_confirm')) {
+			return fail(400, { ...echo, error: 'password_mismatch' as const });
+		}
+
+		try {
+			const user = await createCharacterUser(campaign.id, name, password);
+			signIn(cookies, user.id);
+		} catch (err) {
+			if (err instanceof NameTakenError)
+				return fail(409, { ...echo, error: 'name_taken' as const });
+			throw err;
+		}
 		redirect(303, '/character');
 	}
 };

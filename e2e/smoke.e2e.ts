@@ -1,14 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { GM } from './fixtures';
+import { joinAsCharacter, logInAsGm, readInviteCode } from './fixtures';
 
 test('GM can log in and navigate the app shell', async ({ page }) => {
 	await page.goto('/character');
 	await expect(page).toHaveURL(/\/login$/);
-
-	await page.getByLabel('Username').fill(GM.username);
-	await page.getByLabel('Password').fill(GM.password);
-	await page.getByRole('button', { name: 'Log in' }).click();
-	await expect(page).toHaveURL(/\/admin$/);
+	await logInAsGm(page);
 
 	const nav = page.getByRole('navigation', { name: 'Main navigation' });
 	await expect(nav).toBeVisible();
@@ -17,15 +13,17 @@ test('GM can log in and navigate the app shell', async ({ page }) => {
 	await expect(page.getByRole('meter', { name: 'HP' })).toBeVisible();
 });
 
-test('a player can sign up and is kept out of admin', async ({ page }, testInfo) => {
+test('a player joins with the invite code and is kept out of admin', async ({
+	page,
+	browser
+}, testInfo) => {
 	// Unique per project and retry, since all projects share one database.
-	const username = `p-${testInfo.project.name}-${testInfo.retry}`;
-	await page.goto('/signup');
-	await page.getByLabel('Username').fill(username);
-	await page.getByLabel('Password', { exact: true }).fill('secret-123');
-	await page.getByLabel('Confirm password').fill('secret-123');
-	await page.getByRole('button', { name: 'Sign up' }).click();
+	const name = `Hero ${testInfo.project.name} ${testInfo.retry}`;
+	await joinAsCharacter(page, await readInviteCode(browser), name, 'secret-123');
 	await expect(page).toHaveURL(/\/character$/);
+	await expect(page.getByRole('navigation', { name: 'Main navigation' })).toContainText(
+		`Signed in as ${name}`
+	);
 
 	const response = await page.goto('/admin');
 	expect(response?.status()).toBe(403);
@@ -33,4 +31,22 @@ test('a player can sign up and is kept out of admin', async ({ page }, testInfo)
 	await page.goto('/logout');
 	await page.getByRole('button', { name: 'Log out' }).click();
 	await expect(page).toHaveURL(/\/login$/);
+});
+
+test('sign-up rejects a wrong invite code and a taken name', async ({
+	page,
+	browser
+}, testInfo) => {
+	const name = `Twin ${testInfo.project.name} ${testInfo.retry}`;
+	await joinAsCharacter(page, 'ZZZ-ZZZ', name, 'secret-123');
+	await expect(page.getByRole('alert')).toHaveText(/invite code is not valid/);
+
+	const code = await readInviteCode(browser);
+	await joinAsCharacter(page, code, name, 'secret-123');
+	await expect(page).toHaveURL(/\/character$/);
+
+	// Same name with different capitals and spacing is the same character.
+	await page.context().clearCookies();
+	await joinAsCharacter(page, code, `  ${name.toUpperCase()} `, 'secret-123');
+	await expect(page.getByRole('alert')).toHaveText(/already taken/);
 });

@@ -69,3 +69,19 @@
 	color: var(--color-text-muted);
 	text-align: center;
 }
+
+.hint {
+	font-family: var(--font-body);
+	font-size: var(--text-xs);
+	letter-spacing: normal;
+	text-transform: none;
+	color: var(--color-text-dim);
+}
+
+/* "Campaign: <name>" line above auth forms. */
+.campaign {
+	margin: 0 0 var(--space-3);
+	font-family: var(--font-pixel);
+	font-size: var(--text-sm);
+	color: var(--color-accent);
+}

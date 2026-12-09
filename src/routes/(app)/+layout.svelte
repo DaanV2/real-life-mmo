@@ -24,7 +24,7 @@
 			<span class="nav__title">{m.app_name()}</span>
 			{#if data.user}
 				<span class="nav__user">
-					{m.signed_in_as({ username: data.user.username })}<br />
+					{m.signed_in_as({ name: data.user.displayName })}<br />
 					<span class="nav__role">{roleLabel}</span>
 				</span>
 			{/if}
