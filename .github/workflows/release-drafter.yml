@@ -3,8 +3,8 @@ name: Release drafter
 on:
   push:
     branches: [main]
-  # pull_request_target so PRs from forks can be labelled too. Safe: no PR code is checked out.
-  pull_request_target:
+  # PRs from forks get a read-only token, so they are not auto-labelled (label them by hand).
+  pull_request:
     types: [opened, reopened, synchronize, edited]
 
 permissions:
@@ -29,7 +29,7 @@ jobs:
   # Label PRs from their Conventional Commit title / branch name.
   autolabel:
     name: Autolabel PR
-    if: github.event_name == 'pull_request_target'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read

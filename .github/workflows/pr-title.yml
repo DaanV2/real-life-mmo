@@ -4,7 +4,7 @@ name: PR title
 # derives labels (feature/bug/major/minor/patch...) from it, so it must be a Conventional Commit
 # (e.g. "feat(combat): add spotlight initiative").
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
