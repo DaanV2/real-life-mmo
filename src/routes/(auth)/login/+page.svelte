@@ -14,6 +14,7 @@
 
 <Panel title={m.login_title()}>
 	<form
+		class="form"
 		method="POST"
 		use:enhance={() => {
 			pending = true;

@@ -8,7 +8,11 @@ export type FormErrorCode =
 	| 'password_mismatch'
 	| 'username_taken'
 	| 'invalid_credentials'
-	| 'setup_done';
+	| 'setup_done'
+	| 'campaign_name'
+	| 'template_invalid'
+	| 'campaign_missing'
+	| 'signup_mode_invalid';
 
 const messages: Record<FormErrorCode, () => string> = {
 	username_length: m.error_username_length,
@@ -17,7 +21,11 @@ const messages: Record<FormErrorCode, () => string> = {
 	password_mismatch: m.error_password_mismatch,
 	username_taken: m.error_username_taken,
 	invalid_credentials: m.error_invalid_credentials,
-	setup_done: m.error_setup_done
+	setup_done: m.error_setup_done,
+	campaign_name: m.error_campaign_name,
+	template_invalid: m.error_template_invalid,
+	campaign_missing: m.error_campaign_missing,
+	signup_mode_invalid: m.error_signup_mode_invalid
 };
 
 /** Translates an error code from a form action into a localized message. */
