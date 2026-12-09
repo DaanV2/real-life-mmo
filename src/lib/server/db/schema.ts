@@ -36,6 +36,26 @@ export const sessions = sqliteTable(
 	(t) => [index('sessions_user_id_idx').on(t.userId)]
 );
 
+/** `invite`: code required to sign up. `open`: anyone on the LAN. `closed`: no new players. */
+export const SIGNUP_MODES = ['invite', 'open', 'closed'] as const;
+export type SignupMode = (typeof SIGNUP_MODES)[number];
+
+/** One campaign is active at a time (settings key `active_campaign_id`); the GM can switch. */
+export const campaigns = sqliteTable('campaigns', {
+	id: text('id')
+		.primaryKey()
+		.$defaultFn(() => crypto.randomUUID()),
+	name: text('name').notNull(),
+	/** Built-in template id (`dnd5e`, `daggerheart`) or a custom template id. */
+	templateId: text('template_id').notNull(),
+	/** Normalized (see #lib/invite-code.ts). */
+	inviteCode: text('invite_code').notNull(),
+	signupMode: text('signup_mode', { enum: SIGNUP_MODES }).notNull().default('invite'),
+	createdAt: integer('created_at', { mode: 'timestamp' })
+		.notNull()
+		.default(sql`(unixepoch())`)
+});
+
 /** Generic key/value store for app-wide settings (values are JSON-encoded). */
 export const settings = sqliteTable('settings', {
 	key: text('key').primaryKey(),
@@ -47,3 +67,4 @@ export const settings = sqliteTable('settings', {
 
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
+export type Campaign = typeof campaigns.$inferSelect;

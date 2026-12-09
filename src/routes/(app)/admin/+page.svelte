@@ -1,6 +1,235 @@
 <script lang="ts">
-	import Placeholder from '#lib/components/Placeholder.svelte';
+	import { enhance } from '$app/forms';
+	import { formErrorMessage } from '#lib/form-errors.ts';
+	import { formatInviteCode } from '#lib/invite-code.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { findBuiltinTemplate, localize } from '#lib/templates/index.ts';
+	import { Button, Panel } from '#lib/ui/index.ts';
+	import type { PageProps } from './$types';
+
+	let { data, form }: PageProps = $props();
+
+	const active = $derived(data.campaigns.find((c) => c.id === data.activeId));
+	const signupLabels = {
+		invite: m.signup_mode_invite,
+		open: m.signup_mode_open,
+		closed: m.signup_mode_closed
+	};
+
+	function templateName(id: string): string {
+		const template = findBuiltinTemplate(id);
+		return template ? localize(template.name) : id;
+	}
+
+	const errorFor = (action: string) =>
+		form && 'error' in form && form.action === action ? formErrorMessage(form.error) : null;
 </script>
 
-<Placeholder title={m.nav_admin()} />
+<svelte:head><title>{m.nav_admin()} · {m.app_name()}</title></svelte:head>
+
+<h1>{m.nav_admin()}</h1>
+
+<div class="admin">
+	<Panel title={m.admin_active_campaign()} variant="accent">
+		{#if active}
+			<p class="active__name">{active.name}</p>
+			<p class="active__meta">{templateName(active.templateId)}</p>
+
+			<div class="invite">
+				<span class="invite__label">{m.admin_invite_code()}</span>
+				<output class="invite__code" aria-label={m.admin_invite_code()}>
+					{formatInviteCode(active.inviteCode)}
+				</output>
+				<p class="invite__hint">{m.admin_invite_hint()}</p>
+				<form method="POST" action="?/regenerate" use:enhance>
+					<input type="hidden" name="campaign_id" value={active.id} />
+					<Button type="submit" variant="secondary">{m.admin_new_code()}</Button>
+				</form>
+			</div>
+
+			<form class="form inline-form" method="POST" action="?/signupMode" use:enhance>
+				<input type="hidden" name="campaign_id" value={active.id} />
+				<label>
+					{m.field_signup_mode()}
+					<select name="signup_mode">
+						{#each data.signupModes as mode (mode)}
+							<option value={mode} selected={active.signupMode === mode}>
+								{signupLabels[mode]()}
+							</option>
+						{/each}
+					</select>
+				</label>
+				<Button type="submit" variant="secondary">{m.admin_save()}</Button>
+			</form>
+			{#if errorFor('regenerate') || errorFor('signupMode')}
+				<p class="form-error" role="alert">{errorFor('regenerate') ?? errorFor('signupMode')}</p>
+			{/if}
+		{:else}
+			<p>{m.admin_no_campaign()}</p>
+		{/if}
+	</Panel>
+
+	{#if data.campaigns.length > 0}
+		<Panel title={m.admin_campaigns()}>
+			<ul class="campaigns">
+				{#each data.campaigns as campaign (campaign.id)}
+					<li class="campaigns__item">
+						<span class="campaigns__name">{campaign.name}</span>
+						<span class="campaigns__meta">{templateName(campaign.templateId)}</span>
+						{#if campaign.id === data.activeId}
+							<span class="badge">{m.admin_active_badge()}</span>
+						{:else}
+							<form method="POST" action="?/activate" use:enhance>
+								<input type="hidden" name="campaign_id" value={campaign.id} />
+								<Button
+									type="submit"
+									variant="ghost"
+									aria-label={m.admin_activate_campaign({ name: campaign.name })}
+								>
+									{m.admin_activate()}
+								</Button>
+							</form>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+			{#if errorFor('activate')}<p class="form-error" role="alert">{errorFor('activate')}</p>{/if}
+		</Panel>
+	{/if}
+
+	<Panel title={m.admin_create_campaign()}>
+		<form class="form" method="POST" action="?/create" use:enhance>
+			<label>
+				{m.field_campaign_name()}
+				<input
+					name="campaign_name"
+					required
+					maxlength="60"
+					value={form?.action === 'create' && 'campaignName' in form ? form.campaignName : ''}
+				/>
+			</label>
+			<label>
+				{m.field_template()}
+				<select name="template_id" required>
+					{#each data.templates as template (template.id)}
+						<option value={template.id}>{localize(template.name)}</option>
+					{/each}
+				</select>
+			</label>
+			{#if active}
+				<label class="checkbox">
+					<input type="checkbox" name="activate" />
+					{m.field_make_active()}
+				</label>
+			{/if}
+			{#if errorFor('create')}<p class="form-error" role="alert">{errorFor('create')}</p>{/if}
+			<Button type="submit">{m.admin_create_submit()}</Button>
+		</form>
+	</Panel>
+</div>
+
+<style>
+	.admin {
+		display: grid;
+		gap: var(--space-5);
+	}
+
+	@media (min-width: 1024px) {
+		.admin {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			align-items: start;
+		}
+	}
+
+	.active__name {
+		margin: 0;
+		font-family: var(--font-pixel);
+		font-size: var(--text-xl);
+		color: var(--color-accent-strong);
+	}
+
+	.active__meta,
+	.campaigns__meta,
+	.invite__hint {
+		margin: 0;
+		font-size: var(--text-sm);
+		color: var(--color-text-muted);
+	}
+
+	.invite {
+		display: grid;
+		justify-items: start;
+		gap: var(--space-2);
+		margin: var(--space-4) 0;
+	}
+
+	.invite__label {
+		font-family: var(--font-pixel);
+		font-size: var(--text-sm);
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+	}
+
+	.invite__code {
+		font-family: var(--font-pixel);
+		font-size: var(--text-2xl);
+		letter-spacing: 0.15em;
+		color: var(--color-text);
+	}
+
+	.inline-form {
+		grid-template-columns: 1fr auto;
+		align-items: end;
+	}
+
+	.campaigns {
+		display: grid;
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.campaigns__item {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: center;
+		gap: 0 var(--space-3);
+		padding: var(--space-2) 0;
+		border-bottom: var(--px) solid var(--color-border-dark);
+	}
+
+	.campaigns__name {
+		font-weight: 700;
+	}
+
+	.campaigns__meta {
+		grid-column: 1;
+	}
+
+	.campaigns__item > :is(form, .badge) {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+	}
+
+	.badge {
+		padding: var(--space-1) var(--space-2);
+		background: var(--color-accent);
+		color: var(--color-text-inverse);
+		font-family: var(--font-pixel);
+		font-size: var(--text-xs);
+		text-transform: uppercase;
+	}
+
+	.checkbox {
+		grid-template-columns: auto 1fr;
+		align-items: center;
+		text-transform: none;
+	}
+
+	.checkbox input {
+		min-height: 0;
+		width: 20px;
+		height: 20px;
+	}
+</style>

@@ -20,8 +20,19 @@ the app tracks characters, combat, inventory, trade, chat and shows a party boar
 ## 2. Roles
 
 - **GM (admin)** — full control.
-- **Player** — owns and acts as their character(s).
+- **Player** — the account *is* the character: one character per player per campaign. Players log in
+  with **character name + password** (no separate username). Character names are unique within a
+  campaign; login only matches characters of the active campaign.
 - **Display** — read-only TV access via display token URL (no keyboard login needed).
+
+### 2.1 Campaigns
+
+- One campaign is **active** at a time; the GM creates campaigns and switches between them in admin.
+- Switching the campaign signs out the previous campaign's players (their characters stay stored).
+- Each campaign has a template, an **invite code** (6 chars, no look-alike characters) and a
+  sign-up mode: `invite` (default) / `open` / `closed`.
+- **Joining:** the TV display shows a QR code for `/join?code=…` (code pre-filled); players can also
+  type the code on `/signup`. The GM can regenerate the code and hide the QR.
 
 ## 3. Rule systems
 
@@ -45,8 +56,8 @@ Three built-in template types, selected per campaign:
 
 ## 4. Character creation (player sign-up)
 
-1. **Sign up** — username + password (GM can toggle open sign-up / invite code / require approval).
-2. **Name & portrait** — character name, optional portrait: upload a file **or take a selfie /
+1. **Join** — scan the TV QR code or enter the invite code; choose **character name** + password.
+2. **Portrait** — optional: upload a file **or take a selfie /
    camera photo**, then square-crop before saving (see §5.1).
 3. **Species** — free text (suggestions shown).
 4. **Class** — free text (suggestions shown), level.
@@ -59,8 +70,8 @@ No rules validation; the GM can edit anything afterwards in admin.
 
 | Route          | Who                 | Content |
 | -------------- | ------------------- | ------- |
-| `/setup`       | first run           | Create GM account (only when no users exist); first campaign once campaigns exist (M2) |
-| `/login`, `/signup` | all            | Auth + character creation wizard |
+| `/setup`       | first run           | Create GM account + first campaign (only when no users exist) |
+| `/login`, `/signup`, `/join` | all  | Character name + password login; join via invite code / QR → character creation wizard |
 | `/character`   | player              | Portrait, species/class/level, resource bars, attributes + modifiers, **status effects** (icon, name, rounds left, tooltip) |
 | `/combat`      | player              | Action cards (no dice — declare/reference), quick resource buttons (spend Hope, mark Stress, use slot), initiative strip, "your turn" alert |
 | `/inventory`   | player              | Slot grid, item details, equipped, currency |

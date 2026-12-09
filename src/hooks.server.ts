@@ -14,6 +14,7 @@ import {
 	setSessionCookie,
 	validateSessionToken
 } from '#lib/server/auth.ts';
+import { getActiveCampaign } from '#lib/server/campaigns.ts';
 import { isCrossSiteRequest } from '#lib/server/csrf.ts';
 import { logLanUrls } from '#lib/server/lan.ts';
 
@@ -59,6 +60,11 @@ const handleSession: Handle = ({ event, resolve }) => {
 	return resolve(event);
 };
 
+const handleCampaign: Handle = ({ event, resolve }) => {
+	event.locals.campaign = getActiveCampaign() ?? null;
+	return resolve(event);
+};
+
 const handleGuards: Handle = ({ event, resolve }) => {
 	const target = guard({
 		pathname: event.url.pathname,
@@ -70,4 +76,10 @@ const handleGuards: Handle = ({ event, resolve }) => {
 	return resolve(event);
 };
 
-export const handle: Handle = sequence(handleCsrf, handleParaglide, handleSession, handleGuards);
+export const handle: Handle = sequence(
+	handleCsrf,
+	handleParaglide,
+	handleSession,
+	handleCampaign,
+	handleGuards
+);

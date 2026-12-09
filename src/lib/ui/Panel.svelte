@@ -10,12 +10,19 @@
 	}
 
 	let { title, variant = 'default', children, actions, class: cls, ...rest }: Props = $props();
+
+	// A titled panel is a named landmark region (getByRole('region', { name: title })).
+	const titleId = $props.id();
 </script>
 
-<section class={['panel', `panel--${variant}`, cls]} {...rest}>
+<section
+	class={['panel', `panel--${variant}`, cls]}
+	aria-labelledby={title ? titleId : undefined}
+	{...rest}
+>
 	{#if title || actions}
 		<header class="panel__header">
-			{#if title}<h2 class="panel__title">{title}</h2>{/if}
+			{#if title}<h2 class="panel__title" id={titleId}>{title}</h2>{/if}
 			{#if actions}<div class="panel__actions">{@render actions()}</div>{/if}
 		</header>
 	{/if}

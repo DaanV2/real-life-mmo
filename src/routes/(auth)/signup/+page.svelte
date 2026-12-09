@@ -15,6 +15,7 @@
 <Panel title={m.signup_title()}>
 	<p>{m.signup_intro()}</p>
 	<form
+		class="form"
 		method="POST"
 		use:enhance={() => {
 			pending = true;
