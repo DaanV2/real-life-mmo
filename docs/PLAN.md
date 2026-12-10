@@ -196,8 +196,10 @@ event. Delivery rules: `shouldDeliver` in `src/lib/events.ts`.
    recipient (not the GM or TV unless they are one of the two); the client invalidates
    `CHAT_DEPENDENCY` and the Chat nav item shows the unread total. Messages are plain text, max 1000
    characters, no editing or deleting.
-7. **Polish & v1.0.0** — animations, optional sounds, LAN QR, docs, first release. *Built so far
-   (part B):* the table address (LAN URL + QR) in `/admin`, the GM toggle to hide the join QR on the
-   TV, and a docs accuracy pass against the code. The startup banner with LAN URLs and a terminal QR
-   already shipped in M1. *Not built:* mDNS (see section 8). Animations and sounds are tracked
-   separately and are not part of this entry; the first release is not cut yet.
+7. **Polish & v1.0.0** — animations, optional sounds, LAN QR, docs, first release. *Built:* the table
+   address (LAN URL + QR) in `/admin`, the GM toggle to hide the join QR on the TV, a docs accuracy
+   pass against the code, stepped-easing animations (turn change, HP bar shake/glow, effects, chat,
+   trade done, scene change) that honour `prefers-reduced-motion`, and optional synthesised WebAudio
+   sounds, off by default, with a per-device toggle (localStorage) in the app shell and on the TV.
+   The startup banner with LAN URLs and a terminal QR already shipped in M1. *Not built:* mDNS (see
+   section 8); the first release is not cut yet.

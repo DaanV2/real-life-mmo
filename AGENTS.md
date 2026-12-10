@@ -90,6 +90,9 @@ repo. `docs/PLAN.md` is prettier-ignored on purpose; do not reformat it.
   `@fontsource`, never from a CDN. The palette is original; do not copy any specific game's look.
   Keep tap targets at 44px or more, keep things keyboard-accessible, and respect
   `prefers-reduced-motion`.
+- **Motion and sound**: animate with `pop` from `src/lib/ui/motion.ts` or CSS `steps()` keyframes
+  (tokens.css zeroes CSS animations under reduced motion). Sounds are named in `src/lib/feedback.ts`
+  and played with `play()` from `#lib/sound.svelte.ts`; they are off until the device opts in.
 - Svelte 5 runes only (`$state`, `$derived`, `$props`, snippets, `onclick=`); runes mode is forced.
 - Inputs pre-filled from a form action result use `defaultValue={form?.x}`, not `value=`: `value` is re-applied on hydration and wipes what a player already typed on a slow phone.
 - Put pure logic in plain `.ts` modules with a `*.spec.ts` next to them, and keep `.svelte` files

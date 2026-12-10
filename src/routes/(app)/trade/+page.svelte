@@ -1,8 +1,11 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { inventoryErrorMessage } from '#lib/inventory-errors.ts';
+	import { createChangeTracker } from '#lib/feedback.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { play } from '#lib/sound.svelte.ts';
 	import { Button, Panel, Slot } from '#lib/ui/index.ts';
+	import { pop } from '#lib/ui/motion.ts';
 	import type { TradeSideView } from '#lib/server/trades.ts';
 	import type { PageProps } from './$types';
 
@@ -10,6 +13,13 @@
 
 	const error = $derived(form && 'error' in form ? inventoryErrorMessage(form.error) : null);
 	const trade = $derived(data.active ? data.trade : null);
+
+	// A trade that just finished (not one already shown when the page loaded) gets a jingle.
+	const recentChanged = createChangeTracker<string | null>();
+	$effect(() => {
+		const status = data.active ? (data.recent?.status ?? null) : null;
+		if (recentChanged(status) && status === 'completed') play('trade');
+	});
 
 	function offeredQuantity(side: TradeSideView, itemId: string): number {
 		return side.items.find((item) => item.itemId === itemId)?.quantity ?? 0;
@@ -128,7 +138,7 @@
 	</div>
 {:else}
 	{#if data.recent}
-		<p class="notice" role="status">
+		<p class="notice" role="status" transition:pop>
 			{data.recent.status === 'completed'
 				? m.trade_completed({ name: data.recent.partnerName })
 				: m.trade_cancelled({ name: data.recent.partnerName })}

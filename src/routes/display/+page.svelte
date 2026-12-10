@@ -1,10 +1,13 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import LiveUpdates from '#lib/components/LiveUpdates.svelte';
+	import SoundToggle from '#lib/components/SoundToggle.svelte';
 	import { partyFlashes, type Flash } from '#lib/display.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localize } from '#lib/templates/index.ts';
+	import { watchTurn } from '#lib/turn-cue.svelte.ts';
 	import { Bar, Pips } from '#lib/ui/index.ts';
+	import { pop } from '#lib/ui/motion.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -33,6 +36,8 @@
 	});
 
 	$effect(() => () => clearTimeout(timer));
+
+	const turn = watchTurn(() => data.combat?.activeCombatantId ?? null);
 </script>
 
 <svelte:head><title>{m.nav_display()} · {m.app_name()}</title></svelte:head>
@@ -46,10 +51,13 @@
 			<img class="stage__background" src={data.scene.background} alt="" />
 		{/if}
 		<div class="stage__shade"></div>
+		<div class="stage__sound"><SoundToggle compact /></div>
 
 		<header class="scene">
 			{#if data.scene}
-				<h1 class="scene__title">{data.scene.title}</h1>
+				{#key data.scene.title}
+					<h1 class="scene__title" in:pop={{ duration: 500 }}>{data.scene.title}</h1>
+				{/key}
 				{#if data.scene.description}
 					<p class="scene__description">{data.scene.description}</p>
 				{/if}
@@ -86,7 +94,7 @@
 					{#each combat.combatants as c (c.id)}
 						{@const active = c.id === combat.activeCombatantId}
 						<li
-							class={['turn', active && 'turn--active']}
+							class={['turn', active && 'turn--active', turn.arrived === c.id && 'turn--arrived']}
 							aria-current={active ? 'true' : undefined}
 						>
 							<span class="turn__name">{c.name}</span>
@@ -129,6 +137,7 @@
 										value={value.current}
 										max={value.max}
 										color={res.color}
+										cue={res.key === template.resources[0].key}
 									/>
 								{:else}
 									<Pips
@@ -203,6 +212,20 @@
 		overflow: hidden;
 		background:
 			radial-gradient(ellipse at 50% 120%, var(--color-glow), transparent 60%), var(--color-bg);
+	}
+
+	/* Per-device sound switch: tucked into the corner, fully visible on hover or focus. */
+	.stage__sound {
+		position: absolute;
+		right: 0.8cqw;
+		bottom: 0.4cqw;
+		z-index: 5;
+		opacity: 0.55;
+	}
+
+	.stage__sound:hover,
+	.stage__sound:focus-within {
+		opacity: 1;
 	}
 
 	.stage__background {
@@ -291,6 +314,17 @@
 		color: var(--color-text-inverse);
 	}
 
+	.turn--arrived {
+		animation: turn-arrive 0.6s steps(6);
+	}
+
+	@keyframes turn-arrive {
+		from {
+			transform: scale(1.12);
+			box-shadow: 0 0 0 6px var(--color-accent-strong);
+		}
+	}
+
 	.turn__value {
 		font-family: var(--font-pixel);
 	}
@@ -342,7 +376,8 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.member--damage,
-		.member--heal {
+		.member--heal,
+		.turn--arrived {
 			animation: none;
 		}
 	}

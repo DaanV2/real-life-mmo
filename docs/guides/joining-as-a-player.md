@@ -64,6 +64,18 @@ Open **Chat** to message the GM or another player privately. Pick a name, type a
 Send. New messages appear on their own, and a number on the Chat tab shows how many you have not
 read yet. Only you and the person you are talking to can see a conversation.
 
+## Animations and sound
+
+The app animates what happens at the table: the turn order highlights whoever is up, resource
+bars shake when you take damage and glow when you heal, status effects and chat messages pop in,
+and finished trades and new scenes get a short flourish. If your device is set to reduce motion,
+these animations are skipped.
+
+Sound effects (small synthesised blips, no downloads) are **off by default**. Turn them on with
+the **Sound effects** button in the side menu, or under **More** on a phone. It is remembered per
+device, so each player chooses for themselves. Some browsers need one tap on the page before they
+allow sound, and if your browser blocks storage the choice lasts until you close the tab.
+
 ## Coming back later
 
 Open the same address and log in at `/login` with your character name and password.

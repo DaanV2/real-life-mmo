@@ -229,6 +229,8 @@
 	"theme_system": "Device theme",
 	"theme_light": "Light",
 	"theme_dark": "Dark",
+	"sound_on": "Sound effects: on",
+	"sound_off": "Sound effects: off",
 	"theme_toggle": "Theme: {theme}. Change theme",
 	"stepper_decrease": "Decrease {name}",
 	"stepper_increase": "Increase {name}",

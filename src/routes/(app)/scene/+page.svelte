@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { m } from '#lib/paraglide/messages.js';
 	import { Panel } from '#lib/ui/index.ts';
+	import { pop } from '#lib/ui/motion.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -12,17 +13,19 @@
 <h1 class="visually-hidden">{m.nav_scene()}</h1>
 
 {#if data.scene}
-	<article class="scene">
-		{#if data.scene.background}
-			<img class="scene__image" src={data.scene.background} alt="" />
-		{/if}
-		<Panel variant="accent" class="scene__text">
-			<h2 class="scene__title">{data.scene.title}</h2>
-			{#if data.scene.description}
-				<p class="scene__description">{data.scene.description}</p>
+	{#key data.scene.title + (data.scene.background ?? '')}
+		<article class="scene" in:pop={{ duration: 400 }}>
+			{#if data.scene.background}
+				<img class="scene__image" src={data.scene.background} alt="" />
 			{/if}
-		</Panel>
-	</article>
+			<Panel variant="accent" class="scene__text">
+				<h2 class="scene__title">{data.scene.title}</h2>
+				{#if data.scene.description}
+					<p class="scene__description">{data.scene.description}</p>
+				{/if}
+			</Panel>
+		</article>
+	{/key}
 {:else}
 	<Panel variant="inset">
 		<p>{m.scene_none()}</p>

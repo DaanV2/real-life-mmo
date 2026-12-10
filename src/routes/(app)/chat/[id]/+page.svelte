@@ -5,6 +5,7 @@
 	import { CHAT_MESSAGE_MAX } from '#lib/chat.ts';
 	import { CHAT_DEPENDENCY } from '#lib/events.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { pop } from '#lib/ui/motion.ts';
 	import { Button, Panel } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
@@ -46,7 +47,7 @@
 	{:else}
 		<ol class="log" aria-label={m.chat_messages()} bind:this={log}>
 			{#each data.messages as msg (msg.id)}
-				<li class={['msg', msg.mine && 'msg--mine']}>
+				<li class={['msg', msg.mine && 'msg--mine']} in:pop>
 					<span class="msg__who">{msg.mine ? m.chat_from_me() : data.contact.name}</span>
 					<span class="msg__body">{msg.body}</span>
 				</li>

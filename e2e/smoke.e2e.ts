@@ -44,6 +44,25 @@ test('the theme toggle switches and remembers light and dark', async ({ page }) 
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
+test('sound effects are off by default and the choice is remembered on this device', async ({
+	page
+}) => {
+	await logInAsGm(page);
+	const more = page.getByRole('button', { name: 'More' });
+	const open = async () => {
+		if (await more.isVisible()) await more.click();
+	};
+
+	await open();
+	await expect(page.getByRole('button', { name: 'Sound effects: off' })).toBeVisible();
+	await page.getByRole('button', { name: 'Sound effects: off' }).click();
+	await expect(page.getByRole('button', { name: 'Sound effects: on' })).toBeVisible();
+
+	await page.reload();
+	await open();
+	await expect(page.getByRole('button', { name: 'Sound effects: on' })).toBeVisible();
+});
+
 test('a player joins with the invite code and is kept out of admin', async ({
 	page,
 	browser
