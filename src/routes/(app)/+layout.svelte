@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import Icon from '#lib/components/Icon.svelte';
 	import LiveUpdates from '#lib/components/LiveUpdates.svelte';
+	import SoundToggle from '#lib/components/SoundToggle.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import { badgeLabel } from '#lib/chat.ts';
 	import { isActive, navItemsFor, splitForPhone } from '#lib/nav.ts';
@@ -29,7 +30,7 @@
 	afterNavigate(() => (moreOpen = false));
 </script>
 
-<LiveUpdates />
+<LiveUpdates selfId={data.user?.id ?? null} />
 
 {#snippet unread(href: string)}
 	{#if href === '/chat' && data.unreadChat > 0}
@@ -70,6 +71,7 @@
 		</ul>
 		<div class="side__footer">
 			<ThemeToggle theme={data.theme} />
+			<SoundToggle />
 			<a class="link link--quiet" href={resolve('/logout')}>
 				<Icon name="logout" size={20} />
 				<span>{m.nav_logout()}</span>
@@ -108,6 +110,7 @@
 				</ul>
 				<div class="sheet__footer">
 					<ThemeToggle theme={data.theme} />
+					<SoundToggle />
 					<a class="link link--quiet" href={resolve('/logout')}>
 						<Icon name="logout" size={20} />
 						<span>{m.nav_logout()}</span>
@@ -304,6 +307,7 @@
 
 	.sheet__footer {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: space-between;
 		border-top: 1px solid var(--color-border);
 		padding-top: var(--space-2);

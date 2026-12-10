@@ -72,6 +72,9 @@ src/
   lib/server/scenes.ts   scenes + the active scene (emits `scene.changed`)
   lib/initiative.ts      combat rules (turn order, rounds, effect countdown; unit tested)
   lib/server/combat.ts   encounter, combatants and combat log (emits `initiative.updated`)
+lib/feedback.ts        animation/sound rules: sound table, event-to-sound mapping (unit tested)
+  lib/sound.svelte.ts    WebAudio blips + per-device preference (localStorage, off by default)
+  lib/ui/motion.ts       stepped pixel easing and the `pop` transition (honours reduced motion)
 messages/en.json         UI strings (Paraglide)
 drizzle/                 generated migrations (commit them, never edit old ones)
 e2e/                     Playwright tests

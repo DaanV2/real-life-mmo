@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import type { CombatantView } from '#lib/initiative.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { watchTurn } from '#lib/turn-cue.svelte.ts';
 
 	interface Props {
 		combatants: CombatantView[];
@@ -13,6 +14,8 @@
 	}
 
 	let { combatants, activeId, showInitiative = true, controls }: Props = $props();
+
+	const turn = watchTurn(() => activeId);
 </script>
 
 {#if combatants.length === 0}
@@ -21,7 +24,10 @@
 	<ol class="order" aria-label={m.initiative_order()}>
 		{#each combatants as combatant (combatant.id)}
 			{@const active = combatant.id === activeId}
-			<li class={['row', active && 'row--active']} aria-current={active ? 'true' : undefined}>
+			<li
+				class={['row', active && 'row--active', turn.arrived === combatant.id && 'row--arrived']}
+				aria-current={active ? 'true' : undefined}
+			>
 				<div class="who">
 					{#if combatant.portrait}
 						<img class="portrait" src={combatant.portrait} alt="" width="40" height="40" />
@@ -71,6 +77,18 @@
 	.row--active {
 		border-color: var(--color-accent);
 		box-shadow: 0 0 18px -6px var(--color-glow);
+	}
+
+	/* The new active combatant snaps in with a bright edge; reduced motion zeroes it (tokens.css). */
+	.row--arrived {
+		animation: row-arrive 0.6s steps(6);
+	}
+
+	@keyframes row-arrive {
+		from {
+			transform: scale(1.04);
+			box-shadow: 0 0 28px 2px var(--color-accent);
+		}
 	}
 
 	.who {

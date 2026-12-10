@@ -8,6 +8,7 @@
 		proficiencyBonus
 	} from '#lib/templates/index.ts';
 	import { Bar, Panel, Pips, Tooltip } from '#lib/ui/index.ts';
+	import { pop } from '#lib/ui/motion.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -49,6 +50,7 @@
 							value={value.current}
 							max={value.max}
 							color={res.color}
+							cue={res.key === template.resources[0].key}
 						/>
 					{:else}
 						<Pips
@@ -68,7 +70,7 @@
 			{:else}
 				<ul class="effects">
 					{#each sheet.effects as effect (effect.id)}
-						<li>
+						<li transition:pop>
 							<Tooltip
 								text={[
 									effect.description,
