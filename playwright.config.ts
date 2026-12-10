@@ -1,19 +1,21 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const CI = process.env.CI === "true" || false;
 const PORT = 4173;
 
-export default defineConfig({
+const config = defineConfig({
 	testDir: 'e2e',
 	testMatch: '**/*.e2e.ts',
 	forbidOnly: !!process.env.CI,
-	retries: process.env.CI ? 1 : 0,
+	retries: process.env.CI ? 2 : 0,
 	// Specs share one database and campaign (active scene, sign-up mode, active campaign), so they
 	// must not run in parallel.
 	workers: 1,
-	reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+	reporter: [["html", {}], ["list"]],
 	use: {
 		baseURL: `http://localhost:${PORT}`,
-		trace: 'on-first-retry'
+		trace: "retain-on-failure",
+		screenshot: "only-on-failure",
 	},
 	// Runs the real production build against a throw-away data directory.
 	webServer: {
@@ -54,3 +56,12 @@ export default defineConfig({
 		}
 	]
 });
+
+
+if (CI) {
+  if (Array.isArray(config.reporter)) {
+    config.reporter.push(["github"]);
+  }
+}
+
+export default config;
