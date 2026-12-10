@@ -270,3 +270,34 @@ export const tradeOffers = sqliteTable(
 export type Item = typeof items.$inferSelect;
 export type InventoryEntry = typeof inventoryEntries.$inferSelect;
 export type Trade = typeof trades.$inferSelect;
+
+/** A 1-on-1 chat message between two users of the active campaign (players and the GM). */
+export const chatMessages = sqliteTable(
+	'chat_messages',
+	{
+		id: text('id')
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		campaignId: text('campaign_id')
+			.notNull()
+			.references(() => campaigns.id, { onDelete: 'cascade' }),
+		fromUserId: text('from_user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		toUserId: text('to_user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		body: text('body').notNull(),
+		createdAt: integer('created_at', { mode: 'timestamp_ms' })
+			.notNull()
+			.default(sql`(unixepoch() * 1000)`),
+		/** Set when the recipient opened the conversation; null while unread. */
+		readAt: integer('read_at', { mode: 'timestamp_ms' })
+	},
+	(t) => [
+		index('chat_messages_to_read_idx').on(t.toUserId, t.readAt),
+		index('chat_messages_pair_idx').on(t.fromUserId, t.toUserId)
+	]
+);
+
+export type ChatMessage = typeof chatMessages.$inferSelect;

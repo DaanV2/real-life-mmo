@@ -5,6 +5,7 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import LiveUpdates from '#lib/components/LiveUpdates.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import { badgeLabel } from '#lib/chat.ts';
 	import { isActive, navItemsFor, splitForPhone } from '#lib/nav.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { LayoutProps } from './$types';
@@ -30,6 +31,15 @@
 
 <LiveUpdates />
 
+{#snippet unread(href: string)}
+	{#if href === '/chat' && data.unreadChat > 0}
+		<span class="unread">
+			<span aria-hidden="true">{badgeLabel(data.unreadChat)}</span>
+			<span class="sr-only">{m.chat_unread({ count: data.unreadChat })}</span>
+		</span>
+	{/if}
+{/snippet}
+
 <svelte:window onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && (moreOpen = false)} />
 
 <div class="shell">
@@ -53,6 +63,7 @@
 					>
 						<Icon name={item.icon} />
 						<span>{item.label()}</span>
+						{@render unread(item.href)}
 					</a>
 				</li>
 			{/each}
@@ -115,6 +126,7 @@
 					>
 						<Icon name={item.icon} />
 						<span>{item.label()}</span>
+						{@render unread(item.href)}
 					</a>
 				</li>
 			{/each}
@@ -181,6 +193,38 @@
 	.link--quiet {
 		font-weight: 400;
 		font-size: var(--text-sm);
+	}
+
+	/* Unread chat badge on the Chat link/tab. */
+	.unread {
+		min-width: 1.25rem;
+		padding: 0 var(--space-1);
+		border-radius: var(--radius-control);
+		background: var(--color-accent);
+		color: var(--color-text-inverse);
+		font-size: var(--text-xs);
+		font-weight: 700;
+		line-height: 1.25rem;
+		text-align: center;
+	}
+
+	.tab {
+		position: relative;
+	}
+
+	.tab .unread {
+		position: absolute;
+		top: var(--space-1);
+		left: calc(50% + 6px);
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 
 	/* Phone bottom bar */

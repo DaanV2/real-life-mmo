@@ -5,7 +5,8 @@ export const EVENT_TYPES = [
 	'character.updated',
 	'effect.applied',
 	'effect.expired',
-	'trade.updated'
+	'trade.updated',
+	'chat.message'
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
@@ -14,6 +15,8 @@ export interface AppEvent {
 	campaignId: string;
 	/** Character (player user id) the event is about; trades emit one event per participant. */
 	userId: string;
+	/** `chat.message` only: the sender. `userId` is then the recipient. */
+	fromUserId?: string;
 }
 
 export interface Subscriber {
@@ -33,6 +36,10 @@ export function shouldDeliver(
 	activeCampaignId: string | null
 ): boolean {
 	if (event.campaignId !== activeCampaignId) return false;
+	// Chat is private: only the two people in the conversation hear about it, the GM included.
+	if (event.type === 'chat.message') {
+		return subscriber.userId === event.userId || subscriber.userId === event.fromUserId;
+	}
 	if (subscriber.role === 'gm') return true;
 	if (subscriber.campaignId !== event.campaignId) return false;
 	// Players only hear about their own character; the TV shows the whole party.
@@ -41,3 +48,6 @@ export function shouldDeliver(
 
 /** `invalidate()` key that character-related loads depend on. */
 export const CHARACTER_DEPENDENCY = 'app:character';
+
+/** `invalidate()` key that chat loads (conversation list, messages, unread badge) depend on. */
+export const CHAT_DEPENDENCY = 'app:chat';

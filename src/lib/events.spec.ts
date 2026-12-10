@@ -39,4 +39,32 @@ describe('shouldDeliver', () => {
 	it('drops events for players who joined from another campaign', () => {
 		expect(shouldDeliver(event, player('u1', 'c0'), 'c1')).toBe(false);
 	});
+
+	describe('chat.message', () => {
+		const chat: AppEvent = {
+			type: 'chat.message',
+			campaignId: 'c1',
+			userId: 'bob',
+			fromUserId: 'amy'
+		};
+		const gm: Subscriber = { userId: 'gm', role: 'gm', campaignId: null };
+
+		it('goes to the recipient and the sender only', () => {
+			expect(shouldDeliver(chat, player('bob'), 'c1')).toBe(true);
+			expect(shouldDeliver(chat, player('amy'), 'c1')).toBe(true);
+			expect(shouldDeliver(chat, player('eve'), 'c1')).toBe(false);
+		});
+
+		it('does not leak to the GM or the TV unless they are in the conversation', () => {
+			expect(shouldDeliver(chat, gm, 'c1')).toBe(false);
+			const tv: Subscriber = { userId: 'tv', role: 'display', campaignId: 'c1' };
+			expect(shouldDeliver(chat, tv, 'c1')).toBe(false);
+			expect(shouldDeliver({ ...chat, userId: 'gm' }, gm, 'c1')).toBe(true);
+			expect(shouldDeliver({ ...chat, fromUserId: 'gm' }, gm, 'c1')).toBe(true);
+		});
+
+		it('drops messages of an inactive campaign', () => {
+			expect(shouldDeliver(chat, player('bob'), 'c2')).toBe(false);
+		});
+	});
 });

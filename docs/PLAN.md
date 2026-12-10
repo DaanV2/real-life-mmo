@@ -151,5 +151,11 @@ TV = dedicated large-type layout.
    so a GM taking an item mid-trade cannot cause a double spend; each player can be in one open trade
    at a time. Emits `trade.updated` (once per participant) and `character.updated`. *Not built yet:*
    equipped slots, item icons (arrive with uploads), per-item stack limits beyond 9999.
-6. **Chat** — 1-on-1 messaging, unread badges.
+6. **Chat** — 1-on-1 messaging, unread badges. *Built:* `/chat` (contact list with last message and
+   unread count) and `/chat/[id]` (conversation + send form). Players can message the GM and each
+   other, the GM can message any player of the active campaign, the TV account cannot chat. Table
+   `chat_messages`; opening a conversation marks it read. `chat.message` goes only to the sender and
+   recipient (not the GM or TV unless they are one of the two); the client invalidates
+   `CHAT_DEPENDENCY` and the Chat nav item shows the unread total. Messages are plain text, max 1000
+   characters, no editing or deleting.
 7. **Polish & v1.0.0** — animations, optional sounds, LAN QR, docs, first release.
