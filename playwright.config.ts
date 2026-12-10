@@ -7,6 +7,9 @@ export default defineConfig({
 	testMatch: '**/*.e2e.ts',
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 1 : 0,
+	// Specs share one database and campaign (active scene, sign-up mode, active campaign), so they
+	// must not run in parallel.
+	workers: 1,
 	reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
 	use: {
 		baseURL: `http://localhost:${PORT}`,
