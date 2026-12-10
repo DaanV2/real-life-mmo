@@ -7,7 +7,7 @@
 		localize,
 		proficiencyBonus
 	} from '#lib/templates/index.ts';
-	import { Bar, Panel, Pips } from '#lib/ui/index.ts';
+	import { Bar, Panel, Pips, Tooltip } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -60,6 +60,43 @@
 					{/if}
 				{/each}
 			</div>
+		</Panel>
+
+		<Panel title={m.effects_title()}>
+			{#if sheet.effects.length === 0}
+				<p class="effects__empty">{m.effects_none()}</p>
+			{:else}
+				<ul class="effects">
+					{#each sheet.effects as effect (effect.id)}
+						<li>
+							<Tooltip
+								text={[
+									effect.description,
+									effect.roundsLeft === null
+										? m.effects_until_removed()
+										: m.effects_rounds({ rounds: effect.roundsLeft })
+								]
+									.filter(Boolean)
+									.join(' · ')}
+							>
+								<button
+									type="button"
+									class="effect"
+									aria-label={m.effects_icon_fallback({ name: effect.name })}
+								>
+									<span class="effect__glyph" aria-hidden="true">
+										{effect.name.charAt(0).toUpperCase()}
+									</span>
+									<span class="effect__name">{effect.name}</span>
+									{#if effect.roundsLeft !== null}
+										<span class="effect__rounds">{effect.roundsLeft}</span>
+									{/if}
+								</button>
+							</Tooltip>
+						</li>
+					{/each}
+				</ul>
+			{/if}
 		</Panel>
 
 		<Panel title={m.wizard_step_attributes()}>
@@ -230,6 +267,52 @@
 		font-family: var(--font-display);
 		font-size: var(--text-lg);
 		font-weight: 600;
+	}
+
+	.effects {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.effects__empty {
+		margin: 0;
+		color: var(--color-text-muted);
+	}
+
+	.effect {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-height: var(--tap-target);
+		padding: 0 var(--space-3);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-pill);
+		background: var(--color-surface-sunken);
+		color: var(--color-text);
+		font: inherit;
+		cursor: help;
+	}
+
+	.effect__glyph {
+		display: grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
+		border-radius: var(--radius-pill);
+		background: var(--color-accent);
+		color: var(--color-text-inverse);
+		font-family: var(--font-display);
+		font-size: var(--text-xs);
+		font-weight: 600;
+	}
+
+	.effect__rounds {
+		font-family: var(--font-display);
+		color: var(--color-accent);
 	}
 
 	.abilities {

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { defaultSheet, parseSheet, type FormReader } from './character';
+import {
+	adjustResource,
+	defaultSheet,
+	parseEffect,
+	parseSheet,
+	parseSheetEdit,
+	type FormReader
+} from './character';
 import { DAGGERHEART, DND5E } from './templates/builtin';
 
 /** FormReader over a plain object; arrays become repeated fields. */
@@ -98,5 +105,73 @@ describe('parseSheet', () => {
 		const result = parseSheet(DAGGERHEART, form({ ...validDaggerheart, 'ability.name': names }));
 		expect(result.ok).toBe(false);
 		if (!result.ok) expect(result.errors.abilities).toBe('too_many');
+	});
+});
+
+describe('adjustResource', () => {
+	it('stays within 0 and max', () => {
+		expect(adjustResource({ current: 5, max: 8 }, 5)).toEqual({ current: 8, max: 8 });
+		expect(adjustResource({ current: 2, max: 8 }, -5)).toEqual({ current: 0, max: 8 });
+		expect(adjustResource({ current: 2, max: 8 }, 1)).toEqual({ current: 3, max: 8 });
+	});
+});
+
+describe('parseSheetEdit', () => {
+	const template = DND5E;
+	const base = () => {
+		const sheet = defaultSheet(template);
+		const fields: Record<string, string> = { species: 'Elf', class: 'Rogue', level: '3' };
+		for (const a of template.attributes) fields[`attr.${a.key}`] = String(a.default);
+		for (const s of template.stats) fields[`stat.${s.key}`] = String(s.default);
+		for (const r of template.resources) {
+			fields[`res.${r.key}`] = String(sheet.resources[r.key].max);
+			fields[`res.${r.key}.current`] = '1';
+		}
+		return fields;
+	};
+
+	it('keeps current values instead of resetting them', () => {
+		const result = parseSheetEdit(template, form(base()));
+		expect(result.ok).toBe(true);
+		if (result.ok) {
+			for (const r of template.resources) expect(result.value.resources[r.key].current).toBe(1);
+		}
+	});
+
+	it('clamps current to a lowered max', () => {
+		const fields = base();
+		const key = template.resources[0].key;
+		fields[`res.${key}`] = '0';
+		const result = parseSheetEdit(template, form(fields));
+		expect(result.ok && result.value.resources[key]).toEqual({ current: 0, max: 0 });
+	});
+
+	it('reports a bad current value', () => {
+		const fields = base();
+		const key = template.resources[0].key;
+		fields[`res.${key}.current`] = 'x';
+		const result = parseSheetEdit(template, form(fields));
+		expect(!result.ok && result.errors[`res.${key}.current`]).toBe('not_a_number');
+	});
+});
+
+describe('parseEffect', () => {
+	it('accepts a name with optional rounds', () => {
+		expect(parseEffect(form({ effect_name: ' Poisoned ', effect_rounds: '3' }))).toEqual({
+			ok: true,
+			value: { name: 'Poisoned', description: '', rounds: 3 }
+		});
+		expect(parseEffect(form({ effect_name: 'Blessed' }))).toMatchObject({
+			ok: true,
+			value: { rounds: null }
+		});
+	});
+
+	it('rejects a missing name and bad rounds', () => {
+		expect(parseEffect(form({}))).toEqual({ ok: false, error: 'required' });
+		expect(parseEffect(form({ effect_name: 'x', effect_rounds: '0' }))).toEqual({
+			ok: false,
+			error: 'out_of_range'
+		});
 	});
 });

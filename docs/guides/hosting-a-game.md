@@ -63,7 +63,11 @@ not blocked by your firewall.
    new code at any time and choose whether an invite code is required.
 4. Put the code on the TV or read it out. Players follow
    [Joining as a player](joining-as-a-player.md).
-5. For the party board, open `/display` on the TV's browser. It is a full-screen view without
+5. To change a character during play, open **Admin**, pick the character and use **Edit**. The
+   quick **+/-** buttons change a resource by one, the form edits the whole sheet, and you can
+   apply or remove status effects (with optional rounds left). Players see changes on their phone
+   straight away, without reloading.
+6. For the party board, open `/display` on the TV's browser. It is a full-screen view without
    navigation.
 
 ## 5. Back up and upgrade

@@ -60,6 +60,9 @@ src/
   lib/nav.ts             navigation items
   lib/server/db/         Drizzle schema + connection + migrator
   lib/server/auth.ts     argon2 hashing, DB-backed sessions, cookies
+  lib/events.ts          realtime event types and the pure `shouldDeliver` rules (unit tested)
+  lib/server/events.ts   in-process event bus; `emit()` after a write, SSE streams subscribe
+  routes/api/events/     the Server-Sent Events stream, opened once by the (app) layout
   lib/ui/                pixel UI kit (Panel, Bar, Pips, Button, Slot, Tooltip, Tabs, tokens.css)
   routes/(auth)/         /setup, /login, /signup
   routes/(app)/          app shell (bottom tabs on phones, side nav on tablet+) and pages

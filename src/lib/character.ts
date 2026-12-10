@@ -144,3 +144,60 @@ export function parseSheet(
 
 	return Object.keys(errors).length > 0 ? { ok: false, errors } : { ok: true, value: sheet };
 }
+
+/** Moves a resource's current value by `delta`, staying within 0..max. */
+export function adjustResource(resource: Resource, delta: number): Resource {
+	return { ...resource, current: Math.min(Math.max(resource.current + delta, 0), resource.max) };
+}
+
+/**
+ * Parses the GM's edit form: the wizard fields plus `res.<key>.current`. Unlike the wizard, current
+ * values are kept (not reset to full), and clamped to the new maximum.
+ */
+export function parseSheetEdit(
+	template: RuleTemplate,
+	form: FormReader
+): { ok: true; value: CharacterSheet } | { ok: false; errors: Record<string, SheetError> } {
+	const parsed = parseSheet(template, form);
+	const errors = parsed.ok ? {} : { ...parsed.errors };
+	const sheet = parsed.ok ? parsed.value : defaultSheet(template);
+
+	for (const res of template.resources) {
+		const max = sheet.resources[res.key].max;
+		const current = int(text(form.get(`res.${res.key}.current`)), 0, RESOURCE_MAX);
+		if (typeof current === 'number') {
+			sheet.resources[res.key] = { current: Math.min(current, max), max };
+		} else {
+			errors[`res.${res.key}.current`] = current;
+		}
+	}
+
+	return Object.keys(errors).length > 0 ? { ok: false, errors } : { ok: true, value: sheet };
+}
+
+export const EFFECT_NAME_MAX = 30;
+export const EFFECT_ROUNDS_MAX = 99;
+
+export type EffectError = 'required' | 'too_long' | 'out_of_range';
+
+/** Status effect form: name, optional description and optional rounds (blank = until removed). */
+export function parseEffect(
+	form: FormReader
+):
+	| { ok: true; value: { name: string; description: string; rounds: number | null } }
+	| { ok: false; error: EffectError } {
+	const name = text(form.get('effect_name'));
+	const description = text(form.get('effect_description'));
+	const rawRounds = text(form.get('effect_rounds'));
+	if (!name) return { ok: false, error: 'required' };
+	if (name.length > EFFECT_NAME_MAX || description.length > DESCRIPTION_MAX) {
+		return { ok: false, error: 'too_long' };
+	}
+	let rounds: number | null = null;
+	if (rawRounds) {
+		const value = int(rawRounds, 1, EFFECT_ROUNDS_MAX);
+		if (typeof value !== 'number') return { ok: false, error: 'out_of_range' };
+		rounds = value;
+	}
+	return { ok: true, value: { name, description, rounds } };
+}

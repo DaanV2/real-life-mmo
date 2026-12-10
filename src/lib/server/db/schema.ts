@@ -118,3 +118,48 @@ export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
 export type Campaign = typeof campaigns.$inferSelect;
 export type Character = typeof characters.$inferSelect;
+
+/** Per-campaign library of status effects (Poisoned, Blessed...), reused when applying them. */
+export const statusEffects = sqliteTable(
+	'status_effects',
+	{
+		id: text('id')
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		campaignId: text('campaign_id')
+			.notNull()
+			.references(() => campaigns.id, { onDelete: 'cascade' }),
+		name: text('name').notNull(),
+		description: text('description').notNull().default(''),
+		/** File name in `${DATA_DIR}/uploads/status-icons`; null until icon uploads exist. */
+		icon: text('icon'),
+		createdAt: integer('created_at', { mode: 'timestamp' })
+			.notNull()
+			.default(sql`(unixepoch())`)
+	},
+	(t) => [uniqueIndex('status_effects_campaign_name_unique').on(t.campaignId, t.name)]
+);
+
+/** An effect currently on a character. `roundsLeft` null means it lasts until removed. */
+export const characterEffects = sqliteTable(
+	'character_effects',
+	{
+		id: text('id')
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		userId: text('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		effectId: text('effect_id')
+			.notNull()
+			.references(() => statusEffects.id, { onDelete: 'cascade' }),
+		roundsLeft: integer('rounds_left'),
+		createdAt: integer('created_at', { mode: 'timestamp' })
+			.notNull()
+			.default(sql`(unixepoch())`)
+	},
+	(t) => [index('character_effects_user_id_idx').on(t.userId)]
+);
+
+export type StatusEffect = typeof statusEffects.$inferSelect;
+export type CharacterEffect = typeof characterEffects.$inferSelect;

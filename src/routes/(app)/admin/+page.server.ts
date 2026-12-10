@@ -10,6 +10,7 @@ import {
 	setActiveCampaign,
 	setSignupMode
 } from '#lib/server/campaigns.ts';
+import { listCampaignCharacters } from '#lib/server/characters.ts';
 import { formString } from '#lib/server/credentials.ts';
 import { SIGNUP_MODES, type SignupMode } from '#lib/server/db/schema.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -18,6 +19,7 @@ import type { Actions, PageServerLoad } from './$types';
 export const load: PageServerLoad = ({ locals }) => ({
 	activeId: locals.campaign?.id ?? null,
 	campaigns: listCampaigns(),
+	characters: locals.campaign ? listCampaignCharacters(locals.campaign.id) : [],
 	templates: BUILTIN_TEMPLATES.map((t) => ({ id: t.id, name: t.name })),
 	signupModes: SIGNUP_MODES
 });
