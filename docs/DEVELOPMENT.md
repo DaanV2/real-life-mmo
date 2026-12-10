@@ -69,6 +69,8 @@ src/
   routes/display/        full-screen TV board (no nav); subscribes to the same SSE stream
   routes/api/upload/     one-file-per-request image upload (rules in lib/upload-rules.ts)
   lib/server/scenes.ts   scenes + the active scene (emits `scene.changed`)
+  lib/initiative.ts      combat rules (turn order, rounds, effect countdown; unit tested)
+  lib/server/combat.ts   encounter, combatants and combat log (emits `initiative.updated`)
 messages/en.json         UI strings (Paraglide)
 drizzle/                 generated migrations (commit them, never edit old ones)
 e2e/                     Playwright tests

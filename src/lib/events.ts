@@ -7,7 +7,8 @@ export const EVENT_TYPES = [
 	'effect.expired',
 	'trade.updated',
 	'chat.message',
-	'scene.changed'
+	'scene.changed',
+	'initiative.updated'
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
@@ -43,8 +44,8 @@ export function shouldDeliver(
 	}
 	if (subscriber.role === 'gm') return true;
 	if (subscriber.campaignId !== event.campaignId) return false;
-	// The scene is shared by the whole table (`userId` is empty for these events).
-	if (event.type === 'scene.changed') return true;
+	// The scene and the initiative order are shared by the whole table (`userId` is empty).
+	if (event.type === 'scene.changed' || event.type === 'initiative.updated') return true;
 	// Players only hear about their own character; the TV shows the whole party.
 	return subscriber.role === 'display' || subscriber.userId === event.userId;
 }

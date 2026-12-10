@@ -73,8 +73,17 @@ not blocked by your firewall.
    a status icon is attached to an effect with **Use as icon**.
 7. **TV:** in **Admin**, create a **TV account** and log in with it once on the TV's browser. It
    only ever shows `/display`, a full-screen party board (scene, characters with their resources and
-   status effects, damage/heal flashes) that follows the game live. As GM you can also open
-   `/display` yourself.
+   status effects, damage/heal flashes, and the initiative order while a fight runs) that follows
+   the game live. As GM you can also open `/display` yourself.
+8. **Fights:** open **Initiative** and start an **ordered** fight (D&D style) or a **spotlight**
+   fight (Daggerheart style); the first button matches the campaign's rules. Every finished
+   character joins automatically; add NPCs with a name and initiative number. In an ordered fight set
+   each initiative (the list sorts itself; use the arrows to break ties) and press **Next turn**. In a
+   spotlight fight give the spotlight to anyone, or to the first player who raised a hand, track
+   Fear, and press **End the round**. When a round ends, every status effect with rounds left on a
+   character in the fight loses one round and disappears at zero. Players see the order, a "your
+   turn" alert and the combat log on **Combat**, and the TV shows the same order. **End the fight**
+   when it is over; NPCs are removed, the log stays.
 
 ## 5. Back up and upgrade
 

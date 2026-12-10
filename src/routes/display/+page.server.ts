@@ -1,5 +1,6 @@
 import { CHARACTER_DEPENDENCY } from '#lib/events.ts';
 import { findTemplate } from '#lib/server/campaigns.ts';
+import { getCombatState } from '#lib/server/combat.ts';
 import { listParty } from '#lib/server/party.ts';
 import { getActiveScene } from '#lib/server/scenes.ts';
 import { uploadUrl } from '#lib/server/uploads.ts';
@@ -14,6 +15,7 @@ export const load: PageServerLoad = ({ locals, depends }) => {
 		campaignName: campaign?.name ?? null,
 		template: campaign ? (findTemplate(campaign.templateId) ?? null) : null,
 		party: campaign ? listParty(campaign.id) : [],
+		combat: campaign ? getCombatState(campaign.id) : null,
 		scene: scene
 			? {
 					title: scene.title,

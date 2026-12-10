@@ -59,6 +59,31 @@
 			{/if}
 		</header>
 
+		{#if data.combat?.active}
+			{@const combat = data.combat}
+			<section class="initiative" aria-label={m.display_initiative()}>
+				<span class="initiative__round">{m.display_round({ round: combat.round })}</span>
+				{#if combat.mode === 'spotlight'}
+					<span class="initiative__fear">{m.display_fear({ fear: combat.fear })}</span>
+				{/if}
+				<ol class="initiative__order">
+					{#each combat.combatants as c (c.id)}
+						{@const active = c.id === combat.activeCombatantId}
+						<li
+							class={['turn', active && 'turn--active']}
+							aria-current={active ? 'true' : undefined}
+						>
+							<span class="turn__name">{c.name}</span>
+							{#if combat.mode === 'ordered'}<span class="turn__value">{c.initiative}</span>{/if}
+							{#if active && combat.mode === 'spotlight'}
+								<span class="turn__value">{m.display_spotlight()}</span>
+							{/if}
+						</li>
+					{/each}
+				</ol>
+			</section>
+		{/if}
+
 		{#if data.template && data.party.length > 0}
 			{@const template = data.template}
 			<ul class="party" aria-label={m.display_party()}>
@@ -140,7 +165,7 @@
 		position: relative;
 		container-type: inline-size;
 		display: grid;
-		grid-template-rows: auto 1fr;
+		grid-template-rows: auto auto 1fr;
 		width: min(100vw, calc(100vh * 16 / 9));
 		aspect-ratio: 16 / 9;
 		overflow: hidden;
@@ -169,6 +194,7 @@
 	}
 
 	.scene {
+		grid-row: 1;
 		padding: 2.5cqw 3cqw 0;
 		text-shadow: 0 2px 8px rgb(0 0 0 / 0.8);
 	}
@@ -187,7 +213,58 @@
 		color: var(--color-text);
 	}
 
+	.initiative {
+		position: relative;
+		grid-row: 2;
+		display: flex;
+		align-items: center;
+		gap: 1.5cqw;
+		padding: 1cqw 3cqw 0;
+		font-size: 1.5cqw;
+	}
+
+	.initiative__round,
+	.initiative__fear {
+		padding: 0.5cqw 1cqw;
+		background: var(--color-surface-solid);
+		box-shadow: 0 0 0 2px var(--color-border-strong);
+		font-family: var(--font-pixel);
+	}
+
+	.initiative__fear {
+		color: var(--color-hp);
+	}
+
+	.initiative__order {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.8cqw;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.turn {
+		display: flex;
+		align-items: center;
+		gap: 0.8cqw;
+		padding: 0.5cqw 1cqw;
+		background: var(--color-surface-solid);
+		box-shadow: 0 0 0 2px var(--color-border-strong);
+	}
+
+	.turn--active {
+		background: var(--color-accent);
+		box-shadow: 0 0 0 3px var(--color-text);
+		color: var(--color-text-inverse);
+	}
+
+	.turn__value {
+		font-family: var(--font-pixel);
+	}
+
 	.party {
+		grid-row: 3;
 		align-self: end;
 		display: grid;
 		grid-auto-flow: column;

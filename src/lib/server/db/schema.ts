@@ -325,3 +325,69 @@ export const chatMessages = sqliteTable(
 );
 
 export type ChatMessage = typeof chatMessages.$inferSelect;
+
+export const INITIATIVE_MODE_VALUES = ['ordered', 'spotlight'] as const;
+
+/**
+ * The campaign's combat. One row per campaign, reused for every fight: `active` says whether one
+ * is running. `activeCombatantId` is whose turn it is (ordered) or who holds the spotlight.
+ */
+export const encounters = sqliteTable(
+	'encounters',
+	{
+		id: text('id')
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		campaignId: text('campaign_id')
+			.notNull()
+			.references(() => campaigns.id, { onDelete: 'cascade' }),
+		mode: text('mode', { enum: INITIATIVE_MODE_VALUES }).notNull().default('ordered'),
+		active: integer('active', { mode: 'boolean' }).notNull().default(false),
+		round: integer('round').notNull().default(1),
+		activeCombatantId: text('active_combatant_id'),
+		/** GM Fear tracker (spotlight mode). Kept between fights. */
+		fear: integer('fear').notNull().default(0)
+	},
+	(t) => [uniqueIndex('encounters_campaign_unique').on(t.campaignId)]
+);
+
+/** A PC (`userId` set) or NPC in the encounter. `position` is the turn order, 0 first. */
+export const combatants = sqliteTable(
+	'combatants',
+	{
+		id: text('id')
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		encounterId: text('encounter_id')
+			.notNull()
+			.references(() => encounters.id, { onDelete: 'cascade' }),
+		userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
+		/** NPC name; PCs show their character name instead. */
+		name: text('name').notNull().default(''),
+		initiative: integer('initiative').notNull().default(0),
+		position: integer('position').notNull().default(0),
+		/** When the player asked for the spotlight (ms since epoch), or null. */
+		queuedAt: integer('queued_at')
+	},
+	(t) => [index('combatants_encounter_idx').on(t.encounterId)]
+);
+
+/** Combat log. `kind` + `data` are rendered with translated messages (see #lib/combat-log.ts). */
+export const combatLog = sqliteTable(
+	'combat_log',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		campaignId: text('campaign_id')
+			.notNull()
+			.references(() => campaigns.id, { onDelete: 'cascade' }),
+		kind: text('kind').notNull(),
+		data: text('data', { mode: 'json' })
+			.$type<Record<string, string | number>>()
+			.notNull()
+			.default({}),
+		createdAt: integer('created_at', { mode: 'timestamp' })
+			.notNull()
+			.default(sql`(unixepoch())`)
+	},
+	(t) => [index('combat_log_campaign_idx').on(t.campaignId)]
+);

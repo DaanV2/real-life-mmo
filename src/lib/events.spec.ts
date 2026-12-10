@@ -37,6 +37,14 @@ describe('shouldDeliver', () => {
 		expect(shouldDeliver(scene, player('u2'), 'c2')).toBe(false);
 	});
 
+	it('sends initiative updates to everyone in the campaign', () => {
+		const initiative: AppEvent = { type: 'initiative.updated', campaignId: 'c1', userId: '' };
+		const tv: Subscriber = { userId: 'tv', role: 'display', campaignId: 'c1' };
+		expect(shouldDeliver(initiative, player('u2'), 'c1')).toBe(true);
+		expect(shouldDeliver(initiative, tv, 'c1')).toBe(true);
+		expect(shouldDeliver(initiative, player('u2', 'c0'), 'c1')).toBe(false);
+	});
+
 	it('drops events of a campaign that is no longer active', () => {
 		expect(shouldDeliver(event, player('u1'), 'c2')).toBe(false);
 		const gm: Subscriber = { userId: 'gm', role: 'gm', campaignId: null };
