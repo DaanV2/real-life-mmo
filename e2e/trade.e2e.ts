@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { createCharacter, joinAsCharacter, logInAsGm, readInviteCode } from './fixtures';
+import {
+	createCharacter,
+	giveItem,
+	joinAsCharacter,
+	logInAsGm,
+	openDesktop,
+	readInviteCode
+} from './fixtures';
 
 test('GM gives an item and two players trade it', async ({ page, browser }, testInfo) => {
 	const tag = `${testInfo.project.name} ${testInfo.retry}${testInfo.repeatEachIndex}`;
@@ -8,61 +15,68 @@ test('GM gives an item and two players trade it', async ({ page, browser }, test
 	const item = `Moon Blade ${tag}`;
 	const code = await readInviteCode(browser);
 
-	await joinAsCharacter(page, code, alice, 'secret-123');
-	await createCharacter(page);
 	const bobContext = await browser.newContext();
 	const bobPage = await bobContext.newPage();
-	await joinAsCharacter(bobPage, code, bob, 'secret-123');
-	await createCharacter(bobPage);
+	const { context: gmContext, page: gm } = await openDesktop(browser);
 
-	await page.goto('/inventory');
-	await expect(page.getByText('Your backpack is empty.')).toBeVisible();
+	await test.step("Alice and Bob join and create characters; Alice's backpack is empty", async () => {
+		await joinAsCharacter(page, code, alice, 'secret-123');
+		await createCharacter(page);
+		await joinAsCharacter(bobPage, code, bob, 'secret-123');
+		await createCharacter(bobPage);
 
-	// GM: add the item to the library and give it to Alice.
-	const gmContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-	const gm = await gmContext.newPage();
-	await logInAsGm(gm);
-	await gm.goto('/admin/items');
-	await gm.getByLabel('Item name').fill(item);
-	await gm.getByRole('button', { name: 'Add item' }).click();
-	await expect(gm.getByLabel(`Edit ${item}`)).toBeVisible();
-	await gm.goto('/admin');
-	await gm.getByRole('link', { name: `Edit ${alice}` }).click();
-	await gm.getByRole('link', { name: `Inventory of ${alice}` }).click();
-	await gm.locator('select[name="item_id"]').selectOption({ label: item });
-	await gm.getByRole('button', { name: 'Give', exact: true }).click();
+		await page.goto('/inventory');
+		await expect(page.getByText('Your backpack is empty.')).toBeVisible();
+	});
 
-	// The grant shows up live in Alice's open inventory.
-	await expect(page.getByRole('button', { name: item })).toBeVisible();
-	await page.getByRole('button', { name: item }).click();
-	await expect(page.getByRole('heading', { name: item })).toBeVisible();
+	await test.step('the GM adds the item to the library and gives it to Alice', async () => {
+		await logInAsGm(gm);
+		await gm.goto('/admin/items');
+		await gm.getByLabel('Item name').fill(item);
+		await gm.getByRole('button', { name: 'Add item' }).click();
+		await expect(gm.getByLabel(`Edit ${item}`)).toBeVisible();
+		await giveItem(gm, alice, item);
+	});
 
-	// Alice opens a trade; Bob sees it appear without reloading.
-	await bobPage.goto('/trade');
-	await page.goto('/trade');
-	await page.getByRole('button', { name: `Trade with ${bob}` }).click();
-	await expect(page.getByRole('heading', { name: `Trade with ${bob}` })).toBeVisible();
-	await expect(bobPage.getByRole('heading', { name: `Trade with ${alice}` })).toBeVisible();
+	await test.step("the grant shows up live in Alice's open inventory", async () => {
+		await expect(page.getByRole('button', { name: item })).toBeVisible();
+		await page.getByRole('button', { name: item }).click();
+		await expect(page.getByRole('heading', { name: item })).toBeVisible();
+	});
 
-	await page.getByLabel(`How many of ${item} to offer`).fill('1');
-	await page
-		.getByRole('listitem')
-		.filter({ hasText: item })
-		.getByRole('button', { name: 'Offer' })
-		.click();
-	await expect(bobPage.getByRole('button', { name: item })).toBeVisible();
+	await test.step('Alice opens a trade and Bob sees it appear without reloading', async () => {
+		await bobPage.goto('/trade');
+		await page.goto('/trade');
+		await page.getByRole('button', { name: `Trade with ${bob}` }).click();
+		await expect(page.getByRole('heading', { name: `Trade with ${bob}` })).toBeVisible();
+		await expect(bobPage.getByRole('heading', { name: `Trade with ${alice}` })).toBeVisible();
+	});
 
-	await page.getByRole('button', { name: 'Lock my offer' }).click();
-	await bobPage.getByRole('button', { name: 'Lock my offer' }).click();
-	await page.getByRole('button', { name: 'Accept trade' }).click();
-	await expect(bobPage.getByTestId('their-status')).toHaveText('Accepted');
-	await bobPage.getByRole('button', { name: 'Accept trade' }).click();
+	await test.step('Alice offers the item', async () => {
+		await page.getByLabel(`How many of ${item} to offer`).fill('1');
+		await page
+			.getByRole('listitem')
+			.filter({ hasText: item })
+			.getByRole('button', { name: 'Offer' })
+			.click();
+		await expect(bobPage.getByRole('button', { name: item })).toBeVisible();
+	});
 
-	await expect(page.getByText(`Trade with ${bob} completed.`)).toBeVisible();
-	await bobPage.goto('/inventory');
-	await expect(bobPage.getByRole('button', { name: item })).toBeVisible();
-	await page.goto('/inventory');
-	await expect(page.getByText('Your backpack is empty.')).toBeVisible();
+	await test.step('both lock their offers and accept the trade', async () => {
+		await page.getByRole('button', { name: 'Lock my offer' }).click();
+		await bobPage.getByRole('button', { name: 'Lock my offer' }).click();
+		await page.getByRole('button', { name: 'Accept trade' }).click();
+		await expect(bobPage.getByTestId('their-status')).toHaveText('Accepted');
+		await bobPage.getByRole('button', { name: 'Accept trade' }).click();
+	});
+
+	await test.step("the item moves from Alice's backpack to Bob's", async () => {
+		await expect(page.getByText(`Trade with ${bob} completed.`)).toBeVisible();
+		await bobPage.goto('/inventory');
+		await expect(bobPage.getByRole('button', { name: item })).toBeVisible();
+		await page.goto('/inventory');
+		await expect(page.getByText('Your backpack is empty.')).toBeVisible();
+	});
 
 	await bobContext.close();
 	await gmContext.close();

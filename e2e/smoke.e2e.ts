@@ -71,16 +71,23 @@ test('a player joins with the invite code and is kept out of admin', async ({
 }, testInfo) => {
 	// Unique per project and retry, since all projects share one database.
 	const name = `Hero ${testInfo.project.name} ${testInfo.retry}${testInfo.repeatEachIndex}`;
-	await joinAsCharacter(page, await readInviteCode(browser), name, 'secret-123');
-	await createCharacter(page);
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
 
-	const response = await page.goto('/admin');
-	expect(response?.status()).toBe(403);
+	await test.step('the player joins with the invite code and creates a character', async () => {
+		await joinAsCharacter(page, await readInviteCode(browser), name, 'secret-123');
+		await createCharacter(page);
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+	});
 
-	await page.goto('/logout');
-	await page.getByRole('button', { name: 'Log out' }).click();
-	await expect(page).toHaveURL(/\/login$/);
+	await test.step('admin is closed to players', async () => {
+		const response = await page.goto('/admin');
+		expect(response?.status()).toBe(403);
+	});
+
+	await test.step('the player logs out', async () => {
+		await page.goto('/logout');
+		await page.getByRole('button', { name: 'Log out' }).click();
+		await expect(page).toHaveURL(/\/login$/);
+	});
 });
 
 test('sign-up rejects a wrong invite code and a taken name', async ({
@@ -88,15 +95,21 @@ test('sign-up rejects a wrong invite code and a taken name', async ({
 	browser
 }, testInfo) => {
 	const name = `Twin ${testInfo.project.name} ${testInfo.retry}${testInfo.repeatEachIndex}`;
-	await joinAsCharacter(page, 'ZZZ-ZZZ', name, 'secret-123');
-	await expect(page.getByRole('alert')).toHaveText(/invite code is not valid/);
-
 	const code = await readInviteCode(browser);
-	await joinAsCharacter(page, code, name, 'secret-123');
-	await expect(page).toHaveURL(/\/create$/);
 
-	// Same name with different capitals and spacing is the same character.
-	await page.context().clearCookies();
-	await joinAsCharacter(page, code, `  ${name.toUpperCase()} `, 'secret-123');
-	await expect(page.getByRole('alert')).toHaveText(/already taken/);
+	await test.step('a wrong invite code is rejected', async () => {
+		await joinAsCharacter(page, 'ZZZ-ZZZ', name, 'secret-123');
+		await expect(page.getByRole('alert')).toHaveText(/invite code is not valid/);
+	});
+
+	await test.step('the right code creates the character', async () => {
+		await joinAsCharacter(page, code, name, 'secret-123');
+		await expect(page).toHaveURL(/\/create$/);
+	});
+
+	await test.step('the same name with different capitals and spacing is taken', async () => {
+		await page.context().clearCookies();
+		await joinAsCharacter(page, code, `  ${name.toUpperCase()} `, 'secret-123');
+		await expect(page.getByRole('alert')).toHaveText(/already taken/);
+	});
 });
