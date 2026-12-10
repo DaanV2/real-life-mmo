@@ -3,7 +3,7 @@ import {
 	ITEM_DESCRIPTION_MAX,
 	ITEM_NAME_MAX,
 	QUANTITY_MAX,
-	parseGold,
+	canPlayerEditItem,
 	parseItem,
 	parseItemIcon,
 	parseQuantity
@@ -27,19 +27,16 @@ describe('parseItem', () => {
 	});
 });
 
-describe('parseQuantity / parseGold', () => {
+describe('parseQuantity', () => {
 	it('accepts whole numbers in range', () => {
 		expect(parseQuantity('3')).toEqual({ ok: true, value: 3 });
 		expect(parseQuantity('0', 0)).toEqual({ ok: true, value: 0 });
-		expect(parseGold('0')).toEqual({ ok: true, value: 0 });
 	});
 
 	it('rejects zero (when min is 1), negatives, decimals, junk and huge numbers', () => {
 		for (const raw of ['0', '-1', '1.5', 'abc', '', '1e3', String(QUANTITY_MAX + 1)]) {
 			expect(parseQuantity(raw).ok).toBe(false);
 		}
-		expect(parseGold('-5').ok).toBe(false);
-		expect(parseGold('99999999999').ok).toBe(false);
 	});
 });
 
@@ -55,5 +52,15 @@ describe('parseItemIcon', () => {
 		expect(parseItemIcon(' u-abc.png ', files)).toEqual({ ok: true, value: 'u-abc.png' });
 		expect(parseItemIcon('../etc/passwd', files)).toEqual({ ok: false, error: 'item_icon' });
 		expect(parseItemIcon('u-zzz.png', files)).toEqual({ ok: false, error: 'item_icon' });
+	});
+});
+
+describe('canPlayerEditItem', () => {
+	it('needs the creator and no other holder', () => {
+		expect(canPlayerEditItem({ createdBy: 'a' }, 'a', [])).toBe(true);
+		expect(canPlayerEditItem({ createdBy: 'a' }, 'a', ['a'])).toBe(true);
+		expect(canPlayerEditItem({ createdBy: 'a' }, 'a', ['a', 'b'])).toBe(false);
+		expect(canPlayerEditItem({ createdBy: 'a' }, 'b', [])).toBe(false);
+		expect(canPlayerEditItem({ createdBy: null }, 'a', [])).toBe(false);
 	});
 });

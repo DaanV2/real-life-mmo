@@ -7,13 +7,15 @@
 	import SoundToggle from '#lib/components/SoundToggle.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import { badgeLabel } from '#lib/chat.ts';
-	import { isActive, navItemsFor, splitForPhone } from '#lib/nav.ts';
+	import { isActive, navItemsFor, splitForPhone, type NavItem } from '#lib/nav.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
 
 	const items = $derived(data.user ? navItemsFor(data.user.role) : []);
+	const mainItems = $derived(items.filter((item) => !item.admin));
+	const adminItems = $derived(items.filter((item) => item.admin));
 	const phone = $derived(
 		data.user ? splitForPhone(items, data.user.role) : { primary: [], more: [] }
 	);
@@ -41,6 +43,21 @@
 	{/if}
 {/snippet}
 
+{#snippet sideLink(item: NavItem)}
+	{@const active = isActive(page.url.pathname, item.href)}
+	<li>
+		<a
+			class={['link', active && 'link--active', item.admin && 'link--admin']}
+			href={resolve(item.route)}
+			aria-current={active ? 'page' : undefined}
+		>
+			<Icon name={item.icon} />
+			<span>{item.label()}</span>
+			{@render unread(item.href)}
+		</a>
+	</li>
+{/snippet}
+
 <svelte:window onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && (moreOpen = false)} />
 
 <div class="shell">
@@ -53,22 +70,21 @@
 				<span class="side__role">{roleLabel}</span>
 			{/if}
 		</div>
-		<ul class="side__list">
-			{#each items as item (item.href)}
-				{@const active = isActive(page.url.pathname, item.href)}
-				<li>
-					<a
-						class={['link', active && 'link--active']}
-						href={resolve(item.route)}
-						aria-current={active ? 'page' : undefined}
-					>
-						<Icon name={item.icon} />
-						<span>{item.label()}</span>
-						{@render unread(item.href)}
-					</a>
-				</li>
-			{/each}
-		</ul>
+		<div class="side__list">
+			<ul>
+				{#each mainItems as item (item.href)}
+					{@render sideLink(item)}
+				{/each}
+			</ul>
+			{#if adminItems.length > 0}
+				<h2 class="side__group">{m.nav_group_admin()}</h2>
+				<ul>
+					{#each adminItems as item (item.href)}
+						{@render sideLink(item)}
+					{/each}
+				</ul>
+			{/if}
+		</div>
 		<div class="side__footer">
 			<ThemeToggle theme={data.theme} />
 			<SoundToggle />
@@ -83,7 +99,7 @@
 		{@render children()}
 	</main>
 
-	<!-- Phone: four tabs and a "More" sheet. -->
+	<!-- Phone: a bottom bar (side rail when the screen is short, e.g. landscape) and a "More" sheet. -->
 	<nav class="tabs" aria-label={m.nav_label_phone()}>
 		{#if moreOpen}
 			<div class="sheet" id="more-sheet">
@@ -98,7 +114,7 @@
 						{@const active = isActive(page.url.pathname, item.href)}
 						<li>
 							<a
-								class={['link', active && 'link--active']}
+								class={['link', active && 'link--active', item.admin && 'link--admin']}
 								href={resolve(item.route)}
 								aria-current={active ? 'page' : undefined}
 							>
@@ -123,7 +139,7 @@
 				{@const active = isActive(page.url.pathname, item.href)}
 				<li>
 					<a
-						class={['tab', active && 'tab--active']}
+						class={['tab', active && 'tab--active', item.admin && 'tab--admin']}
 						href={resolve(item.route)}
 						aria-current={active ? 'page' : undefined}
 					>
@@ -150,6 +166,12 @@
 </div>
 
 <style>
+	/*
+	 * Three shells, chosen by screen size and shape:
+	 *   side nav  - wide and tall enough (tablet, laptop)
+	 *   bottom bar - narrow screens (phone, portrait)
+	 *   side rail - short screens (phone in landscape), so the bar does not eat the height
+	 */
 	.shell {
 		min-height: 100dvh;
 		padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
@@ -193,6 +215,20 @@
 		filter: drop-shadow(0 0 6px var(--color-glow));
 	}
 
+	/* GM-only tools wear the admin colour, so they read as a different kind of action. */
+	.link--admin :global(svg) {
+		color: var(--color-admin);
+	}
+
+	.link--admin.link--active {
+		background: var(--color-admin-dark);
+		box-shadow: inset 3px 0 0 var(--color-admin);
+	}
+
+	.link--admin.link--active :global(svg) {
+		filter: drop-shadow(0 0 6px var(--color-admin-dark));
+	}
+
 	.link--quiet {
 		font-weight: 400;
 		font-size: var(--text-sm);
@@ -230,11 +266,11 @@
 		white-space: nowrap;
 	}
 
-	/* Phone bottom bar */
 	.side {
 		display: none;
 	}
 
+	/* Bottom bar */
 	.tabs {
 		position: fixed;
 		inset: auto 0 0 0;
@@ -255,7 +291,8 @@
 
 	.tabs__bar {
 		display: grid;
-		grid-template-columns: repeat(5, 1fr);
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
 	}
 
 	.tab {
@@ -266,15 +303,23 @@
 		gap: 2px;
 		width: 100%;
 		height: var(--nav-height);
-		padding: var(--space-1);
+		padding: var(--space-1) 2px;
 		border: 0;
 		background: transparent;
 		color: var(--color-text-muted);
 		font: inherit;
-		font-size: var(--text-xs);
+		font-family: var(--font-body);
+		font-size: 0.6875rem;
 		font-weight: 700;
 		text-decoration: none;
 		cursor: pointer;
+	}
+
+	.tab span:not(.unread) {
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.tab--active {
@@ -285,16 +330,31 @@
 		filter: drop-shadow(0 0 6px var(--color-glow));
 	}
 
+	.tab--admin :global(svg) {
+		color: var(--color-admin);
+	}
+
+	.tab--admin.tab--active {
+		color: var(--color-admin);
+	}
+
 	.sheet {
 		position: absolute;
 		inset: auto var(--space-3) calc(100% + var(--space-2)) var(--space-3);
 		display: grid;
 		gap: var(--space-2);
+		max-height: calc(100dvh - var(--nav-height) - var(--space-5));
+		overflow-y: auto;
 		padding: var(--space-3);
 		border: 1px solid var(--color-border-strong);
 		border-radius: var(--radius-panel);
 		background: var(--color-surface-solid);
 		box-shadow: var(--shadow-panel);
+	}
+
+	.sheet ul {
+		display: grid;
+		gap: var(--space-1);
 	}
 
 	.sheet__user {
@@ -313,12 +373,55 @@
 		padding-top: var(--space-2);
 	}
 
-	/* Tablet / laptop: persistent glass side nav. */
-	@media (min-width: 768px) {
+	/* Side rail: short screens, such as a phone held sideways. The bar moves to the left edge. */
+	@media (orientation: landscape) and (max-height: 520px) {
+		.shell {
+			padding-bottom: 0;
+			padding-left: calc(var(--rail-width) + env(safe-area-inset-left));
+		}
+
+		.side {
+			display: none;
+		}
+
+		.tabs {
+			display: block;
+			inset: 0 auto 0 0;
+			width: calc(var(--rail-width) + env(safe-area-inset-left));
+			padding: 0 0 0 env(safe-area-inset-left);
+			overflow-y: auto;
+			border-top: 0;
+			border-right: 1px solid var(--color-border);
+		}
+
+		.tabs__bar {
+			grid-auto-flow: row;
+			grid-auto-rows: minmax(var(--tap-target), 1fr);
+			min-height: 100%;
+		}
+
+		.tab {
+			height: auto;
+			min-height: 52px;
+		}
+
+		.sheet {
+			inset: auto auto var(--space-2) calc(100% + var(--space-2));
+			width: min(22rem, calc(100vw - var(--rail-width) - var(--space-5)));
+			max-height: calc(100dvh - var(--space-4));
+		}
+
+		.content {
+			padding: var(--space-3) var(--space-4);
+		}
+	}
+
+	/* Tablet / laptop: persistent glass side nav (needs room: tall enough for its items). */
+	@media (min-width: 768px) and (min-height: 521px) {
 		.shell {
 			display: grid;
 			grid-template-columns: var(--sidebar-width) 1fr;
-			padding-bottom: 0;
+			padding: 0;
 		}
 
 		.tabs {
@@ -330,9 +433,9 @@
 			top: 0;
 			display: flex;
 			flex-direction: column;
-			gap: var(--space-4);
+			gap: var(--space-3);
 			height: 100dvh;
-			padding: var(--space-5) var(--space-3);
+			padding: var(--space-4) var(--space-3);
 			border-right: 1px solid var(--color-border);
 			background: var(--color-surface);
 			backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
@@ -345,7 +448,7 @@
 		}
 
 		.side__title {
-			margin-bottom: var(--space-3);
+			margin-bottom: var(--space-2);
 			font-family: var(--font-display);
 			font-size: var(--text-lg);
 			font-weight: 600;
@@ -367,16 +470,35 @@
 			align-content: start;
 			gap: var(--space-1);
 			flex: 1;
+			min-height: 0;
+			overflow-y: auto;
+		}
+
+		.side__list ul {
+			display: grid;
+			gap: var(--space-1);
 			margin: 0;
 			padding: 0;
 			list-style: none;
-			overflow-y: auto;
+		}
+
+		/* The labelled divider before the GM-only tools. */
+		.side__group {
+			margin: var(--space-3) 0 var(--space-1);
+			padding: var(--space-2) var(--space-3) 0;
+			border-top: 1px solid var(--color-admin-dark);
+			font-family: var(--font-display);
+			font-size: var(--text-xs);
+			font-weight: 600;
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
+			color: var(--color-admin);
 		}
 
 		.side__footer {
 			display: grid;
 			gap: var(--space-1);
-			padding-top: var(--space-3);
+			padding-top: var(--space-2);
 			border-top: 1px solid var(--color-border);
 		}
 

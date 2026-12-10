@@ -31,6 +31,8 @@ replace your portrait later with a new photo.
 
 Your sheet updates by itself when the GM changes your resources or applies a status effect. Status
 effects show on your character page; tap or focus one to see its description and rounds left.
+You can add your own with **Add a status effect** (name, optional description, optional rounds) and
+remove one with its **×**.
 
 ### Combat
 
@@ -43,14 +45,20 @@ number of rounds tick down by themselves at the end of each round.
 
 ### Inventory and trading
 
-**Inventory** shows your items as a grid of slots plus your gold. Tap an item to read its
+**Inventory** shows your items as a grid of slots and your purse. Tap an item to read its
 description and use **Equip** to mark it as worn or wielded (an **E** appears on its slot and it
-shows on the TV). Equipping is only a label. The GM hands out and takes away items.
+shows on the TV). Equipping is only a label.
 
-**Trade** lets you swap items and gold with another player:
+You manage your own backpack. Under **Add items** pick something from the shared library, or make
+a new item (name, description, icon, how many); it joins the library for everyone. Select an item
+and change **How many** (0 puts it away). You can edit or delete an item you made yourself, but
+only while nobody else holds it. The **Purse** has one box per coin the GM set up (for example
+copper, silver and gold). The GM can still hand out or take away items and coins.
+
+**Trade** lets you swap items and coins with another player:
 
 1. Pick a player to start a trade. Both of you see the same trade table and update live.
-2. Choose how many of each item (and how much gold) you offer. Changing an offer unlocks both sides.
+2. Choose how many of each item (and how many of each coin) you offer. Changing an offer unlocks both sides.
 3. When you are happy, press **Lock my offer**. Once both offers are locked, each of you presses
    **Accept trade**. The swap happens only when both have accepted.
 4. Either of you can **Cancel trade** at any time; nothing moves.

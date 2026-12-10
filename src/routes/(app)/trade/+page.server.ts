@@ -1,15 +1,17 @@
 import { error, fail } from '@sveltejs/kit';
 import { CHARACTER_DEPENDENCY } from '#lib/events.ts';
-import { parseGold, parseQuantity, type InventoryError } from '#lib/inventory.ts';
+import { parseAmount } from '#lib/currency.ts';
+import { parseQuantity, type InventoryError } from '#lib/inventory.ts';
+import { getCoins, listCurrencies } from '#lib/server/currencies.ts';
 import { formString } from '#lib/server/credentials.ts';
-import { getGold, listInventory } from '#lib/server/items.ts';
+import { listInventory } from '#lib/server/items.ts';
 import {
 	acceptTrade,
 	cancelTrade,
 	getRecentTrade,
 	getTradeView,
 	listTradePartners,
-	setGoldOffer,
+	setCoinOffer,
 	setItemOffer,
 	setLocked,
 	startTrade
@@ -28,7 +30,8 @@ export const load: PageServerLoad = ({ locals, depends }) => {
 		partners: trade ? [] : listTradePartners(locals.campaign.id, user.id),
 		recent: trade ? null : getRecentTrade(user.id),
 		inventory: listInventory(user.id),
-		gold: getGold(user.id)
+		coins: getCoins(user.id),
+		currencies: listCurrencies(locals.campaign.id)
 	};
 };
 
@@ -57,11 +60,12 @@ export const actions: Actions = {
 		return done('offer', setItemOffer(userId, formString(data, 'item_id'), quantity.value));
 	},
 
-	offerGold: async ({ request, locals }) => {
+	offerCoin: async ({ request, locals }) => {
 		const { userId } = player(locals);
-		const gold = parseGold(formString(await request.formData(), 'gold'));
-		if (!gold.ok) return fail(400, { action: 'offerGold', error: gold.error });
-		return done('offerGold', setGoldOffer(userId, gold.value));
+		const data = await request.formData();
+		const amount = parseAmount(formString(data, 'amount'));
+		if (!amount.ok) return fail(400, { action: 'offerCoin', error: amount.error });
+		return done('offerCoin', setCoinOffer(userId, formString(data, 'currency_id'), amount.value));
 	},
 
 	lock: ({ locals }) => done('lock', setLocked(player(locals).userId, true)),

@@ -1,15 +1,19 @@
+import { isEmptyCoins, pruneCoins, type Coins } from './currency';
+
 // Pure trade rules. The server runs `settleTrade` inside one write transaction on freshly read
 // holdings, so a trade can never hand out something a character no longer has.
 
 export interface Holdings {
 	/** item id -> quantity owned. */
 	items: Record<string, number>;
-	gold: number;
+	/** currency id -> amount. */
+	coins: Coins;
 }
 
 export interface Offer {
 	items: Record<string, number>;
-	gold: number;
+	/** currency id -> amount. */
+	coins: Coins;
 }
 
 export type SettleError = 'not_enough' | 'trade_empty';
@@ -18,39 +22,48 @@ export type Settlement = { ok: true; a: Holdings; b: Holdings } | { ok: false; e
 
 /** Whether an offer puts nothing on the table. */
 export function isEmptyOffer(offer: Offer): boolean {
-	return offer.gold === 0 && Object.values(offer.items).every((q) => q <= 0);
+	return isEmptyCoins(offer.coins) && Object.values(offer.items).every((q) => q <= 0);
 }
 
 /** Whether `holdings` can pay for `offer`. */
 export function covers(holdings: Holdings, offer: Offer): boolean {
-	if (offer.gold > holdings.gold) return false;
+	if (!Object.entries(offer.coins).every(([id, amount]) => (holdings.coins[id] ?? 0) >= amount)) {
+		return false;
+	}
 	return Object.entries(offer.items).every(([id, qty]) => (holdings.items[id] ?? 0) >= qty);
 }
 
 function move(from: Holdings, to: Holdings, offer: Offer): { from: Holdings; to: Holdings } {
 	const fromItems = { ...from.items };
 	const toItems = { ...to.items };
+	const fromCoins = { ...from.coins };
+	const toCoins = { ...to.coins };
+	for (const [id, amount] of Object.entries(offer.coins)) {
+		if (amount <= 0) continue;
+		fromCoins[id] = (fromCoins[id] ?? 0) - amount;
+		toCoins[id] = (toCoins[id] ?? 0) + amount;
+	}
 	for (const [id, qty] of Object.entries(offer.items)) {
 		if (qty <= 0) continue;
 		fromItems[id] = (fromItems[id] ?? 0) - qty;
 		toItems[id] = (toItems[id] ?? 0) + qty;
 	}
 	return {
-		from: { items: fromItems, gold: from.gold - offer.gold },
-		to: { items: toItems, gold: to.gold + offer.gold }
+		from: { items: fromItems, coins: fromCoins },
+		to: { items: toItems, coins: toCoins }
 	};
 }
 
 function prune(holdings: Holdings): Holdings {
 	return {
-		gold: holdings.gold,
+		coins: pruneCoins(holdings.coins),
 		items: Object.fromEntries(Object.entries(holdings.items).filter(([, qty]) => qty > 0))
 	};
 }
 
 /**
  * Swaps the two offers. Fails (changing nothing) when either side no longer owns what it
- * offered, or when both offers are empty. Returned holdings have zero-quantity items removed.
+ * offered, or when both offers are empty. Returned holdings have zero-quantity items and empty coins removed.
  */
 export function settleTrade(a: Holdings, b: Holdings, offerA: Offer, offerB: Offer): Settlement {
 	if (isEmptyOffer(offerA) && isEmptyOffer(offerB)) return { ok: false, error: 'trade_empty' };

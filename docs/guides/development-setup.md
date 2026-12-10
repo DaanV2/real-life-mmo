@@ -52,6 +52,11 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
+Changed a layout? `npm run screenshots` builds the app, seeds a demo table (GM, five players, items,
+coins, a scene, a fight, chat, a trade) and saves a PNG of every page on phone, tablet, laptop and TV
+sizes (portrait and landscape, light and dark) to `screenshots/<device>-<theme>/`. It fails when a
+page scrolls sideways. Open the PNGs and look at them; the folder is git-ignored.
+
 ## 5. Make a change
 
 1. Create a branch: `git switch -c feat/my-change`.

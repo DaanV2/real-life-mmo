@@ -12,16 +12,18 @@ test('GM can log in and navigate the app shell', async ({ page }) => {
 	await expect(page).toHaveURL(/\/login$/);
 	await logInAsGm(page);
 
-	// Phones show four tabs plus "More"; tablets and laptops a side nav with everything.
+	// Phones show a tab bar plus "More"; tablets and laptops a side nav with everything.
 	const more = page.getByRole('button', { name: 'More' });
 	const phone = await more.isVisible();
 	if (phone) {
 		await more.click();
 		await expect(more).toHaveAttribute('aria-expanded', 'true');
 	}
-	await page.getByRole('link', { name: 'Character' }).click();
-	await expect(page).toHaveURL(/\/character$/);
-	await expect(page.getByText('The Game Master has no character of their own')).toBeVisible();
+	// The GM has no character pages in the nav; Uploads sits under More on a phone.
+	await expect(page.getByRole('link', { name: 'Character', exact: true })).toHaveCount(0);
+	await page.getByRole('link', { name: 'Uploads', exact: true }).click();
+	await expect(page).toHaveURL(/\/uploads$/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Uploads');
 	// The More sheet closes after navigating.
 	if (phone) await expect(more).toHaveAttribute('aria-expanded', 'false');
 	await expectNoHorizontalScroll(page);

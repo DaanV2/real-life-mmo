@@ -3,6 +3,7 @@ import {
 	activeAfterRemoval,
 	clampFear,
 	cleanCombatantName,
+	latestFight,
 	moveInOrder,
 	nextTurn,
 	parseInitiative,
@@ -112,5 +113,23 @@ describe('clampFear', () => {
 		expect(clampFear(-2)).toBe(0);
 		expect(clampFear(5.9)).toBe(5);
 		expect(clampFear(99)).toBe(24);
+	});
+});
+
+describe('latestFight', () => {
+	it('keeps entries up to the most recent start, newest first', () => {
+		const log = [
+			{ kind: 'turn' },
+			{ kind: 'started' },
+			{ kind: 'ended' },
+			{ kind: 'turn' },
+			{ kind: 'started' }
+		];
+		expect(latestFight(log)).toEqual([{ kind: 'turn' }, { kind: 'started' }]);
+	});
+
+	it('returns everything when no fight start is left in the log', () => {
+		expect(latestFight([{ kind: 'turn' }, { kind: 'round' }])).toHaveLength(2);
+		expect(latestFight([])).toEqual([]);
 	});
 });

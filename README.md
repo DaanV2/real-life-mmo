@@ -37,4 +37,4 @@ The full index is in [docs/README.md](docs/README.md). AI coding agents should s
 ## Built with
 
 SvelteKit (Svelte 5, `adapter-node`), SQLite (better-sqlite3 + Drizzle), Paraglide JS i18n and plain
-CSS with a pixel-art UI kit.
+CSS with a frosted-glass UI kit.

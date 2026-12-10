@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const CI = process.env.CI === "true" || false;
+const CI = process.env.CI === 'true' || false;
 const PORT = 4173;
 
 const config = defineConfig({
@@ -11,11 +11,11 @@ const config = defineConfig({
 	// Specs share one database and campaign (active scene, sign-up mode, active campaign), so they
 	// must not run in parallel.
 	workers: 1,
-	reporter: [["html", {}], ["list"]],
+	reporter: [['html', {}], ['list']],
 	use: {
 		baseURL: `http://localhost:${PORT}`,
-		trace: "retain-on-failure",
-		screenshot: "only-on-failure",
+		trace: 'retain-on-failure',
+		screenshot: 'only-on-failure'
 	},
 	// Runs the real production build against a throw-away data directory.
 	webServer: {
@@ -57,11 +57,10 @@ const config = defineConfig({
 	]
 });
 
-
 if (CI) {
-  if (Array.isArray(config.reporter)) {
-    config.reporter.push(["github"]);
-  }
+	if (Array.isArray(config.reporter)) {
+		config.reporter.push(['github']);
+	}
 }
 
 export default config;

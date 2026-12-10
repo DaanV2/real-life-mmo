@@ -67,12 +67,16 @@ not blocked by your firewall.
 5. To change a character during play, open **Admin**, pick the character and use **Edit**. The
    quick **+/-** buttons change a resource by one, the form edits the whole sheet, and you can
    apply or remove status effects (with optional rounds left). Players see changes on their phone
-   straight away, without reloading.
+   straight away, without reloading. Players can also add and remove status effects on their own
+   character, and manage their own backpack, purse and the items they make.
 6. **Scenes:** upload background images on **Uploads** (drag and drop, several at once), then open
    **Admin > Scenes** to create scenes (title, flavour text, background) and put one **on screen**.
    Everyone sees it on **Scene**, and the TV shows it live. Uploads also hold item and status icons;
    a status icon is attached to an effect with **Use as icon**, an item icon is picked when you
-   add or edit the item in **Admin > Item library**.
+   add or edit the item in **Admin > Item library**. Items made by players show up there too.
+   **Admin > Currency and coins** sets the coin types of the campaign (one "Gold" coin to start;
+   load a D&D or Daggerheart preset or add your own). Each coin has a worth in the smallest coin,
+   which only orders and totals the coins; trades never convert between them.
 7. **TV:** in **Admin**, create a **TV account** and log in with it once on the TV's browser. It
    only ever shows `/display`, a full-screen party board (scene, characters with their resources and
    status effects, equipped items, damage/heal flashes, and the initiative order while a fight runs) that follows the game live. A QR code in

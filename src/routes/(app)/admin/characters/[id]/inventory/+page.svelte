@@ -76,15 +76,33 @@
 		{/if}
 	</Panel>
 
-	<Panel title={m.inventory_gold()}>
-		<form class="form" method="POST" action="?/gold" use:enhance>
-			<label>
-				{m.inventory_gold()}
-				<input name="gold" type="number" min="0" max="1000000" defaultValue={data.gold} required />
-			</label>
-			{#if errorFor('gold')}<p class="form-error" role="alert">{errorFor('gold')}</p>{/if}
-			<Button type="submit" variant="secondary">{m.gm_inventory_gold_set()}</Button>
-		</form>
+	<Panel title={m.inventory_purse()}>
+		{#if data.currencies.length === 0}
+			<p class="muted">{m.inventory_no_currencies()}</p>
+			<a href={resolve('/(app)/admin/currencies')}>{m.currencies_link()}</a>
+		{:else}
+			<ul class="list">
+				{#each data.currencies as coin (coin.id)}
+					<li>
+						<form class="row" method="POST" action="?/coin" use:enhance>
+							<input type="hidden" name="currency_id" value={coin.id} />
+							<span class="row__name">{coin.name}</span>
+							<input
+								class="row__input"
+								name="amount"
+								type="number"
+								min="0"
+								max="1000000"
+								defaultValue={data.coins[coin.id] ?? 0}
+								aria-label={m.inventory_coin_amount({ name: coin.name })}
+							/>
+							<Button type="submit" variant="secondary">{m.gm_inventory_coin_set()}</Button>
+						</form>
+					</li>
+				{/each}
+			</ul>
+			{#if errorFor('coin')}<p class="form-error" role="alert">{errorFor('coin')}</p>{/if}
+		{/if}
 	</Panel>
 </div>
 

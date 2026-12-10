@@ -39,3 +39,5 @@ project.inlang/cache/
 
 # Release bundles (scripts/package-bundle.mjs)
 /dist/
+/.screenshots-data
+/screenshots

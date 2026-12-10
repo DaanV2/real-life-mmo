@@ -1,6 +1,7 @@
 import { asc, eq } from 'drizzle-orm';
 import { generateInviteCode } from '#lib/invite-code.ts';
 import { findBuiltinTemplate, type RuleTemplate } from '#lib/templates/index.ts';
+import { seedCurrencies } from './currencies';
 import { getCustomTemplate } from './templates';
 import { getDb, type DbExecutor } from './db';
 import { campaigns, settings, type Campaign, type SignupMode } from './db/schema';
@@ -59,6 +60,7 @@ export function insertCampaign(
 		.values({ name: values.name, templateId: values.templateId, inviteCode: generateInviteCode() })
 		.returning()
 		.get();
+	seedCurrencies(db, campaign.id);
 	if (values.activate) writeSetting(db, ACTIVE_CAMPAIGN_KEY, campaign.id);
 	return campaign;
 }

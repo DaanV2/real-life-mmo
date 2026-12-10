@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { formatLogEntry } from '#lib/combat-log.ts';
-	import type { LogEntry } from '#lib/initiative.ts';
+	import { latestFight, type LogEntry } from '#lib/initiative.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { Panel } from '#lib/ui/index.ts';
 
@@ -9,10 +9,10 @@
 
 <Panel title={m.combat_log()}>
 	{#if log.length === 0}
-		<p class="empty">{m.combat_log_empty()}</p>
+		<p class="muted">{m.combat_log_empty()}</p>
 	{:else}
 		<ul class="log">
-			{#each log as entry (entry.id)}
+			{#each latestFight(log) as entry (entry.id)}
 				<li>{formatLogEntry(entry.kind, entry.data)}</li>
 			{/each}
 		</ul>
@@ -20,11 +20,6 @@
 </Panel>
 
 <style>
-	.empty {
-		margin: 0;
-		color: var(--color-text-muted);
-	}
-
 	.log {
 		display: grid;
 		gap: var(--space-1);

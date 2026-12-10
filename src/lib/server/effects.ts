@@ -75,12 +75,14 @@ export function listEffectNames(campaignId: string): string[] {
 
 /**
  * Puts an effect on a character. Effects are looked up by name in the campaign's library and
- * created on first use; a non-empty description updates the library entry.
+ * created on first use; a non-empty description updates the library entry unless `byPlayer` is
+ * set: players describe new effects but never overwrite the GM's text.
  */
 export function applyEffect(
 	campaignId: string,
 	userId: string,
-	effect: { name: string; description: string; rounds: number | null }
+	effect: { name: string; description: string; rounds: number | null },
+	byPlayer = false
 ): void {
 	getDb().transaction((tx) => {
 		const existing = tx
@@ -89,7 +91,12 @@ export function applyEffect(
 			.where(and(eq(statusEffects.campaignId, campaignId), eq(statusEffects.name, effect.name)))
 			.get();
 		let effectId = existing?.id;
-		if (existing && effect.description && existing.description !== effect.description) {
+		if (
+			existing &&
+			!byPlayer &&
+			effect.description &&
+			existing.description !== effect.description
+		) {
 			tx.update(statusEffects)
 				.set({ description: effect.description })
 				.where(eq(statusEffects.id, existing.id))

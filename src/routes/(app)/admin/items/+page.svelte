@@ -50,7 +50,7 @@
 		</form>
 	</Panel>
 
-	<Panel title={m.items_title()}>
+	<Panel title={m.items_all()}>
 		{#if data.items.length === 0}
 			<p class="muted">{m.items_none()}</p>
 		{:else}

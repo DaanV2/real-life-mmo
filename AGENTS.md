@@ -41,6 +41,7 @@ npm run lint           # prettier --check . && eslint .
 npm run check          # svelte-kit sync && svelte-check
 npm run test:unit      # vitest run
 npm run test:e2e       # playwright test (builds, runs `node build` on :4173 with a temp DATA_DIR)
+npm run screenshots    # design review: seeds a demo table, shoots every page on 9 devices x light/dark into ./screenshots
 npm run build          # output: build/
 npm run db:generate    # after editing src/lib/server/db/schema.ts
 ```
@@ -76,6 +77,12 @@ repo. `docs/PLAN.md` is prettier-ignored on purpose; do not reformat it.
   `drizzle/*.sql` and `drizzle/meta/*`. Never edit an existing migration. Migrations apply
   automatically at startup from `./drizzle` (relative to cwd, or `MIGRATIONS_DIR`). Use `getDb()`.
   Never open the DB at module top level, because the build imports server modules.
+- **Currency and items**: a campaign has coin types (`currencies`, seeded with "Gold" by `insertCampaign`);
+  balances are `character_coins` and trade offers `trade_coin_offers`, always `currency id -> amount`
+  (`#lib/currency.ts`). Players may create items (`items.createdBy`) and edit or delete only their own
+  while nobody else holds or offers them; the check lives in `canPlayerEditItem` and runs inside the
+  write transaction in `server/items.ts`. Every action taking an item or currency id must check it
+  belongs to `locals.campaign`.
 - **Auth**: passwords use argon2 (`hashPassword`/`verifyPassword`). The session token lives only in
   the cookie, and the DB stores its SHA-256. The cookie is `httpOnly`, `sameSite: 'lax'`,
   `secure: false` (plain http on the LAN; keep it that way).
@@ -84,14 +91,18 @@ repo. `docs/PLAN.md` is prettier-ignored on purpose; do not reformat it.
 - **i18n**: every user-facing string goes in `messages/en.json` and is used as
   `m.key()` (`import { m } from '#lib/paraglide/messages.js'`). Keys are snake_case and prefixed by
   area (`nav_`, `login_`, `error_`...). `src/lib/paraglide/` is generated and gitignored.
-- **UI kit** (`src/lib/ui/`): use the design tokens in `tokens.css` (`--color-*`, `--space-*`,
-  `--px`, `--font-pixel`, `--font-body`) and do not hard-code colours. Pixel borders are made with
-  stepped `box-shadow` (see `Panel.svelte`); there is no `border-radius`. Fonts are self-hosted via
-  `@fontsource`, never from a CDN. The palette is original; do not copy any specific game's look.
-  Keep tap targets at 44px or more, keep things keyboard-accessible, and respect
-  `prefers-reduced-motion`.
-- **Motion and sound**: animate with `pop` from `src/lib/ui/motion.ts` or CSS `steps()` keyframes
-  (tokens.css zeroes CSS animations under reduced motion). Sounds are named in `src/lib/feedback.ts`
+- **UI kit** (`src/lib/ui/`): the look is a blue holographic "system window" floating in drifting mist:
+  frosted-glass panels (blurred backdrop, hairline edge, rounded corners), glowing accents, light and
+  dark themes. Use the design tokens in `tokens.css` (`--color-*`, `--space-*`, `--radius-*`,
+  `--font-display` for headings, buttons and labels, `--font-body` for everything else) and do not
+  hard-code colours or font families. `--color-admin` marks GM-only actions and nav items (always pair
+  it with a text label, never colour alone; destructive buttons stay `--color-danger`). Fonts are
+  self-hosted via `@fontsource`, never from a CDN. The palette is original; do not copy any specific
+  game's look. Keep tap targets at 44px or more, keep things keyboard-accessible, and respect
+  `prefers-reduced-motion`. Review layout changes with `npm run screenshots` (every device, both
+  themes, fails on sideways overflow).
+- **Motion and sound**: animate with `pop` from `src/lib/ui/motion.ts` or CSS keyframes (tokens.css
+  zeroes CSS animations under reduced motion). Sounds are named in `src/lib/feedback.ts`
   and played with `play()` from `#lib/sound.svelte.ts`; they are off until the device opts in.
 - Svelte 5 runes only (`$state`, `$derived`, `$props`, snippets, `onclick=`); runes mode is forced.
 - Inputs pre-filled from a form action result use `defaultValue={form?.x}`, not `value=`: `value` is re-applied on hydration and wipes what a player already typed on a slow phone.

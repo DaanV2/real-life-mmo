@@ -1,4 +1,5 @@
 import { and, desc, eq, or } from 'drizzle-orm';
+import { sortCoins, type CoinType, type Coins } from '#lib/currency.ts';
 import type { InventoryError } from '#lib/inventory.ts';
 import {
 	canAccept,
@@ -9,11 +10,12 @@ import {
 	type TradeSide
 } from '#lib/trade.ts';
 import { findEditableCharacter, listCampaignCharacters } from './characters';
+import { findCurrency, getCoins, listCurrencies, writeCoin } from './currencies';
 import { getDb, type DbExecutor } from './db';
 import {
-	characters,
 	inventoryEntries,
 	items,
+	tradeCoinOffers,
 	tradeOffers,
 	trades,
 	users,
@@ -62,10 +64,19 @@ function clearAgreement(db: DbExecutor, tradeId: string): void {
 
 function readHoldings(db: DbExecutor, userId: string): Holdings {
 	const rows = db.select().from(inventoryEntries).where(eq(inventoryEntries.userId, userId)).all();
-	const gold =
-		db.select({ gold: characters.gold }).from(characters).where(eq(characters.userId, userId)).get()
-			?.gold ?? 0;
-	return { items: Object.fromEntries(rows.map((row) => [row.itemId, row.quantity])), gold };
+	return {
+		items: Object.fromEntries(rows.map((row) => [row.itemId, row.quantity])),
+		coins: getCoins(userId, db)
+	};
+}
+
+function readCoinOffer(db: DbExecutor, tradeId: string, userId: string): Coins {
+	const rows = db
+		.select()
+		.from(tradeCoinOffers)
+		.where(and(eq(tradeCoinOffers.tradeId, tradeId), eq(tradeCoinOffers.userId, userId)))
+		.all();
+	return Object.fromEntries(rows.map((row) => [row.currencyId, row.amount]));
 }
 
 function readOffer(db: DbExecutor, trade: Trade, userId: string): Offer {
@@ -74,8 +85,10 @@ function readOffer(db: DbExecutor, trade: Trade, userId: string): Offer {
 		.from(tradeOffers)
 		.where(and(eq(tradeOffers.tradeId, trade.id), eq(tradeOffers.userId, userId)))
 		.all();
-	const gold = sideOf(trade, userId) === 'initiator' ? trade.initiatorGold : trade.partnerGold;
-	return { items: Object.fromEntries(rows.map((row) => [row.itemId, row.quantity])), gold };
+	return {
+		items: Object.fromEntries(rows.map((row) => [row.itemId, row.quantity])),
+		coins: readCoinOffer(db, trade.id, userId)
+	};
 }
 
 function writeHoldings(db: DbExecutor, userId: string, before: Holdings, after: Holdings): void {
@@ -88,8 +101,9 @@ function writeHoldings(db: DbExecutor, userId: string, before: Holdings, after: 
 		else if (was === 0) db.insert(inventoryEntries).values({ userId, itemId, quantity: now }).run();
 		else db.update(inventoryEntries).set({ quantity: now }).where(where).run();
 	}
-	if (before.gold !== after.gold) {
-		db.update(characters).set({ gold: after.gold }).where(eq(characters.userId, userId)).run();
+	for (const currencyId of new Set([...Object.keys(before.coins), ...Object.keys(after.coins)])) {
+		const now = after.coins[currencyId] ?? 0;
+		if ((before.coins[currencyId] ?? 0) !== now) writeCoin(db, userId, currencyId, now);
 	}
 }
 
@@ -155,17 +169,32 @@ export function setItemOffer(userId: string, itemId: string, quantity: number): 
 	return outcome.result;
 }
 
-/** Sets the gold you offer. Clears all locks. */
-export function setGoldOffer(userId: string, gold: number): Result {
+/** Sets how many of one coin you offer (0 takes it off the table). Clears all locks. */
+export function setCoinOffer(userId: string, currencyId: string, amount: number): Result {
 	const outcome = getDb().transaction((tx): { result: Result; trade?: Trade } => {
 		const trade = openTradeFor(tx, userId);
 		if (!trade) return { result: fail('trade_missing') };
-		if (gold > readHoldings(tx, userId).gold) return { result: fail('not_enough') };
-		const column = sideOf(trade, userId) === 'initiator' ? 'initiatorGold' : 'partnerGold';
-		tx.update(trades)
-			.set({ [column]: gold })
-			.where(eq(trades.id, trade.id))
-			.run();
+		if (!findCurrency(trade.campaignId, currencyId)) return { result: fail('currency_missing') };
+		if (amount > (getCoins(userId, tx)[currencyId] ?? 0)) return { result: fail('not_enough') };
+		if (amount === 0) {
+			tx.delete(tradeCoinOffers)
+				.where(
+					and(
+						eq(tradeCoinOffers.tradeId, trade.id),
+						eq(tradeCoinOffers.userId, userId),
+						eq(tradeCoinOffers.currencyId, currencyId)
+					)
+				)
+				.run();
+		} else {
+			tx.insert(tradeCoinOffers)
+				.values({ tradeId: trade.id, userId, currencyId, amount })
+				.onConflictDoUpdate({
+					target: [tradeCoinOffers.tradeId, tradeCoinOffers.userId, tradeCoinOffers.currencyId],
+					set: { amount }
+				})
+				.run();
+		}
 		clearAgreement(tx, trade.id);
 		return { result: { ok: true }, trade };
 	}, immediate);
@@ -269,7 +298,8 @@ export function cancelTrade(userId: string): Result {
 
 export interface TradeSideView {
 	items: Array<{ itemId: string; name: string; icon: string | null; quantity: number }>;
-	gold: number;
+	/** Coins on the table, most valuable first. */
+	coins: Array<CoinType & { amount: number }>;
 	locked: boolean;
 	accepted: boolean;
 }
@@ -280,6 +310,13 @@ export interface TradeView {
 	theirs: TradeSideView;
 	/** Both offers are locked, so the viewer may accept. */
 	canAccept: boolean;
+}
+
+function coinsView(trade: Trade, userId: string): TradeSideView['coins'] {
+	const offered = readCoinOffer(getDb(), trade.id, userId);
+	return sortCoins(listCurrencies(trade.campaignId))
+		.filter((coin) => (offered[coin.id] ?? 0) > 0)
+		.map((coin) => ({ ...coin, amount: offered[coin.id] }));
 }
 
 function sideView(trade: Trade, userId: string): TradeSideView {
@@ -301,7 +338,7 @@ function sideView(trade: Trade, userId: string): TradeSideView {
 			...row,
 			icon: row.icon ? uploadUrl('item-icons', row.icon) : null
 		})),
-		gold: side === 'initiator' ? trade.initiatorGold : trade.partnerGold,
+		coins: coinsView(trade, userId),
 		locked: side === 'initiator' ? trade.initiatorLocked : trade.partnerLocked,
 		accepted: side === 'initiator' ? trade.initiatorAccepted : trade.partnerAccepted
 	};

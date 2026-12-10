@@ -1,17 +1,11 @@
 import { error, fail } from '@sveltejs/kit';
 import { CHARACTER_DEPENDENCY } from '#lib/events.ts';
-import { parseGold, parseQuantity, type InventoryError } from '#lib/inventory.ts';
+import { parseAmount } from '#lib/currency.ts';
+import { parseQuantity, type InventoryError } from '#lib/inventory.ts';
+import { getCoins, listCurrencies, setCoin } from '#lib/server/currencies.ts';
 import { findEditableCharacter } from '#lib/server/characters.ts';
 import { formString } from '#lib/server/credentials.ts';
-import {
-	findItem,
-	getGold,
-	giveItem,
-	listInventory,
-	listItems,
-	setGold,
-	takeItem
-} from '#lib/server/items.ts';
+import { findItem, giveItem, listInventory, listItems, takeItem } from '#lib/server/items.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /** The GM can only edit finished player characters of the active campaign. */
@@ -28,7 +22,8 @@ export const load: PageServerLoad = ({ locals, params, depends }) => {
 	return {
 		name: user.displayName,
 		inventory: listInventory(user.id),
-		gold: getGold(user.id),
+		coins: getCoins(user.id),
+		currencies: listCurrencies(campaign.id),
 		library: listItems(campaign.id).map(({ id, name }) => ({ id, name }))
 	};
 };
@@ -56,11 +51,12 @@ export const actions: Actions = {
 		return result.ok ? { action: 'take', success: true } : failure('take', result.error);
 	},
 
-	gold: async ({ request, locals, params }) => {
+	coin: async ({ request, locals, params }) => {
 		const { campaign, user } = target(locals, params.id);
-		const gold = parseGold(formString(await request.formData(), 'gold'));
-		if (!gold.ok) return failure('gold', gold.error);
-		setGold(campaign.id, user.id, gold.value);
-		return { action: 'gold', success: true };
+		const data = await request.formData();
+		const amount = parseAmount(formString(data, 'amount'));
+		if (!amount.ok) return failure('coin', amount.error);
+		const result = setCoin(campaign.id, user.id, formString(data, 'currency_id'), amount.value);
+		return result.ok ? { action: 'coin', success: true } : failure('coin', result.error);
 	}
 };

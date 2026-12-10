@@ -13,7 +13,7 @@ the app tracks characters, combat, inventory, trade, chat and shows a party boar
 | Database | **SQLite** (`better-sqlite3`) + **Drizzle ORM** + migrations            | Single file in `data/`                                      |
 | Auth     | Username + password, argon2 (`@node-rs/argon2`), DB-backed session cookie | No external services                                      |
 | i18n     | **Paraglide JS** (inlang, official SvelteKit add-on)                    | English only at launch; new language = add `messages/<lang>.json` + enable in config |
-| Styling  | Plain CSS, design tokens, CSS-drawn pixel panels; self-hosted pixel fonts | Fully offline                                             |
+| Styling  | Plain CSS, design tokens, frosted-glass panels over a drifting mist; self-hosted fonts | Fully offline                                             |
 | Testing  | Vitest + Playwright (phone / tablet / laptop viewports)                 |                                                             |
 | Delivery | Plain Node bundle (zip) **and** Docker image                            | Both first-class                                            |
 
@@ -74,16 +74,16 @@ No rules validation; the GM can edit anything afterwards in admin.
 | `/setup`       | first run           | Create GM account + first campaign (only when no users exist) |
 | `/login`, `/signup`, `/join` | all  | Character name + password login; join via invite code / QR (`/join?code=…` redirects to `/signup`) |
 | `/create`      | player              | Character creation wizard (portrait, species, class, stats, abilities); players without a finished character are sent here |
-| `/character`   | player              | Portrait, species/class/level, resource bars, attributes + modifiers, **status effects** (icon, name, rounds left, tooltip) |
+| `/character`   | player              | Portrait, species/class/level, resource bars, attributes + modifiers, **status effects** (icon, name, rounds left, tooltip); players add and remove their own effects |
 | `/combat`      | player              | Action cards (no dice — declare/reference), quick resource buttons (spend Hope, mark Stress, use slot), initiative strip, "your turn" alert |
-| `/inventory`   | player              | Slot grid, item details, equipped, currency |
+| `/inventory`   | player              | Slot grid, item details, equipped, purse (one balance per coin type); players add library items, create new items, set stack sizes and edit or delete their own items |
 | `/trade`       | player              | Two-sided trade: offer items/currency → both **lock** → both **accept** → atomic swap |
 | `/chat`, `/chat/[id]` | player / GM  | Contact list with unread badges; 1-on-1 conversation |
 | `/initiative`  | GM (players read-only) | Combatants (PCs + NPCs), reorder, next turn/round, effect durations tick per round |
 | `/scene`       | all                 | Current scene background, title, flavour text |
 | `/uploads`     | GM (players: portraits only) | Drag-and-drop multi-file upload by category: backgrounds, portraits, item icons, status icons. Files land in `data/uploads/<category>/` |
-| `/admin`       | GM                  | Campaigns (create, switch, invite code, sign-up mode, hide the TV join QR), TV account, table address (LAN URL + QR), character list. Sub-pages: `/admin/characters/[id]` (live edit, status effects) and `/admin/characters/[id]/inventory` (give/take items, gold), `/admin/templates` (custom rule systems), `/admin/items` (item library), `/admin/scenes`, `/admin/trades` (read-only open-trade monitor). Combat is run from `/initiative`. |
-| `/display`     | TV (and GM)         | 16:9 full-screen party board: pixel-art scene background, party HP/resources + status icons, equipped items, initiative/spotlight order, join QR, damage/heal flashes |
+| `/admin`       | GM                  | Campaigns (create, switch, invite code, sign-up mode, hide the TV join QR), TV account, table address (LAN URL + QR), character list. Sub-pages: `/admin/characters/[id]` (live edit, status effects) and `/admin/characters/[id]/inventory` (give/take items, set coins), `/admin/templates` (custom rule systems), `/admin/items` (item library), `/admin/currencies` (coin types), `/admin/scenes`, `/admin/trades` (read-only open-trade monitor). Combat is run from `/initiative`. |
+| `/display`     | TV (and GM)         | 16:9 full-screen party board: scene background, party HP/resources + status icons, equipped items, initiative/spotlight order, join QR, damage/heal flashes |
 | `/logout`, `/uploads/[category]/[file]`, `/api/events`, `/api/upload`, `/api/portrait` | - | Sign out; serves uploaded images; the SSE stream; one-file-per-request upload; portrait upload |
 
 ### 5.1 Portrait capture (selfie / camera)
@@ -104,9 +104,9 @@ TV = dedicated large-type layout.
 As built (`src/lib/server/db/schema.ts`): `campaigns` (template id, invite code, signup mode, active
 scene), `users` (staff and players; a player *is* a character), `sessions`, `settings` (key/value:
 active campaign, per-campaign join-QR toggle), `templates` (custom rule systems), `characters`
-(attributes, resources, stats and abilities as JSON, gold, portrait file), `status_effects`
-(per-campaign library), `character_effects` (rounds left), `scenes`, `items`, `inventory_entries`,
-`trades`, `trade_offers`, `chat_messages`, `encounters`, `combatants`, `combat_log`. There are no
+(attributes, resources, stats and abilities as JSON, portrait file), `status_effects`
+(per-campaign library), `character_effects` (rounds left), `scenes`, `items` (with `created_by`), `inventory_entries`,
+`currencies`, `character_coins`, `trades`, `trade_offers`, `trade_coin_offers`, `chat_messages`, `encounters`, `combatants`, `combat_log`. There are no
 `abilities` or `uploads` tables: abilities live on the character and uploaded files are only on
 disk in `data/uploads/<category>/`.
 
@@ -145,13 +145,15 @@ event. Delivery rules: `shouldDeliver` in `src/lib/events.ts`.
 ## 10. Milestones
 
 1. **Foundation** — scaffold, Paraglide, CI, Docker + bundle scripts, DB schema/migrations, auth,
-   `/setup`, pixel UI kit (panel, bar, pips, button, slot, tooltip, tabs), responsive shell.
+   `/setup`, glass UI kit (panel, bar, pips, button, slot, tooltip, tabs), responsive shell.
 2. **Characters** — templates (D&D, Daggerheart, custom editor), sign-up wizard, character page,
    status effects, GM live edit, SSE plumbing. *Built:* all of the above, including the custom
    template editor (`/admin/templates`: attributes, resources, stats, modifier/proficiency/initiative
    modes, species/class labels and suggestions, ability cost/range labels; stored in `templates`,
    picked when creating a campaign; keys of saved rows stay stable; a template used by a campaign
-   cannot be deleted; no row reordering yet). Status effects use a per-campaign library (created on first use) with optional rounds left;
+   cannot be deleted; no row reordering yet). Status effects use a per-campaign library (created on first use) with optional rounds left; players can
+   add and remove effects on their own character from `/character` (they describe new effects but never
+   overwrite the GM's description of an existing one; applying effects to other players is GM-only);
    icons arrive with uploads (M3), per-round countdown with initiative (M4), and the TV subscribes
    to the same event stream in M3. Events emitted so far: `character.updated`, `effect.applied`,
    `effect.expired`.
@@ -177,9 +179,8 @@ event. Delivery rules: `shouldDeliver` in `src/lib/events.ts`.
    `encounters` (one row per campaign, reused), `combatants`, `combat_log`. *Left out:* NPC HP or
    effects (NPCs are names and an initiative number only), dice, rule-aware action costs.
 5. **Inventory & trade** — item library, inventory grid, trade window. *Built:* per-campaign item
-   library (`/admin/items`), GM give/take items and set gold per character
-   (`/admin/characters/[id]/inventory`), `/inventory` slot grid with item details and a single gold
-   currency (`characters.gold`), and `/trade` (pick a partner, offer items and gold, both **lock**,
+   library (`/admin/items`), GM give/take items and set coins per character
+   (`/admin/characters/[id]/inventory`), `/inventory` slot grid with item details and a purse, and `/trade` (pick a partner, offer items and coins, both **lock**,
    both **accept**). Offer changes clear every lock/accept. The swap is one IMMEDIATE SQLite
    transaction that re-reads both holdings (`src/lib/server/trades.ts`, rules in `src/lib/trade.ts`),
    so a GM taking an item mid-trade cannot cause a double spend; each player can be in one open trade
@@ -187,8 +188,16 @@ event. Delivery rules: `shouldDeliver` in `src/lib/events.ts`.
    **icon** (`items.icon`, category `item-icons`, picked in `/admin/items`) that shows in the grid,
    item details and the trade page. Owners mark a stack **equipped** (`inventory_entries.equipped`,
    a label with no game rules) from `/inventory`; it shows as an "E" marker and on the TV card.
-   `/admin/trades` is a live, read-only list of open trades for the GM. *Not built yet:* separate
-   equipment slots (head, hand, ...), per-item stack limits beyond 9999.
+   `/admin/trades` is a live, read-only list of open trades for the GM. **Currency:** a campaign has a list of coin types (`currencies`: name, short label, worth in
+   the smallest coin), edited in `/admin/currencies` with presets (Gold, D&D, Daggerheart); new
+   campaigns start with one "Gold" coin and the migration turned every old gold balance into it. Balances are
+   `character_coins`, trade offers `trade_coin_offers` (a trade offers any mix of coins, no conversion;
+   the worth only orders and totals). Deleting a coin clears locks on trades that offered it.
+   **Player-managed backpack:** players add library items to themselves, create items (`items.created_by`),
+   set stack sizes (0 puts it away) and set their own coin balances; they may edit or delete only items
+   they made, and only while nobody else holds or offers them (checked inside the write transaction).
+   *Not built yet:* separate equipment slots (head, hand, ...), per-item stack limits beyond 9999,
+   automatic change-making between coins.
 6. **Chat** — 1-on-1 messaging, unread badges. *Built:* `/chat` (contact list with last message and
    unread count) and `/chat/[id]` (conversation + send form). Players can message the GM and each
    other, the GM can message any player of the active campaign, the TV account cannot chat. Table

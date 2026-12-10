@@ -1,5 +1,8 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import Icon from '#lib/components/Icon.svelte';
+	import type { EffectError } from '#lib/character.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import {
 		attributeModifier,
@@ -7,11 +10,20 @@
 		localize,
 		proficiencyBonus
 	} from '#lib/templates/index.ts';
-	import { Bar, Panel, Pips, Tooltip } from '#lib/ui/index.ts';
+	import { Bar, Button, Panel, Pips, PortraitFrame, Tooltip } from '#lib/ui/index.ts';
 	import { pop } from '#lib/ui/motion.ts';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
+
+	const effectMessages: Record<EffectError, () => string> = {
+		required: m.error_effect_required,
+		too_long: m.error_effect_too_long,
+		out_of_range: m.error_effect_out_of_range
+	};
+	const effectError = $derived(
+		form && 'effectError' in form && form.effectError ? effectMessages[form.effectError]() : null
+	);
 </script>
 
 <svelte:head><title>{m.nav_character()} · {m.app_name()}</title></svelte:head>
@@ -22,11 +34,7 @@
 	<div class="sheet">
 		<Panel variant="accent" class="sheet__hero">
 			<div class="hero">
-				{#if sheet.portrait}
-					<div class="hero__portrait">
-						<img src={sheet.portrait} alt="" width="128" height="128" />
-					</div>
-				{/if}
+				<PortraitFrame src={sheet.portrait} name={sheet.name} size="var(--portrait-size)" />
 				<div>
 					<h1>{sheet.name}</h1>
 					<p class="hero__meta">
@@ -99,10 +107,44 @@
 									{/if}
 								</button>
 							</Tooltip>
+							<form method="POST" action="?/removeEffect" use:enhance>
+								<input type="hidden" name="effect_id" value={effect.id} />
+								<Button
+									type="submit"
+									variant="ghost"
+									aria-label={m.effects_remove({ name: effect.name })}
+								>
+									×
+								</Button>
+							</form>
 						</li>
 					{/each}
 				</ul>
 			{/if}
+			<details class="add-effect">
+				<summary class="add-effect__button">
+					<Icon name="plus" size={20} />{m.effects_add()}
+				</summary>
+				<form class="form" method="POST" action="?/applyEffect" use:enhance>
+					<label>
+						{m.effects_field_name()}
+						<input name="effect_name" list="effect-names" required maxlength="30" />
+					</label>
+					<datalist id="effect-names">
+						{#each data.effectNames as name (name)}<option value={name}></option>{/each}
+					</datalist>
+					<label>
+						{m.effects_field_description()}
+						<input name="effect_description" maxlength="300" />
+					</label>
+					<label>
+						{m.effects_field_rounds()}
+						<input name="effect_rounds" inputmode="numeric" pattern="[0-9]*" />
+					</label>
+					{#if effectError}<p class="form-error" role="alert">{effectError}</p>{/if}
+					<Button type="submit">{m.effects_apply()}</Button>
+				</form>
+			</details>
 		</Panel>
 
 		<Panel title={m.wizard_step_attributes()}>
@@ -177,35 +219,23 @@
 		margin-bottom: var(--space-4);
 	}
 
+	.hero > div:last-child {
+		min-width: 0;
+	}
+
 	.hero h1 {
 		margin: 0;
+		font-size: clamp(var(--text-xl), 7vw, var(--text-2xl));
+		overflow-wrap: anywhere;
 	}
 
-	.hero__portrait {
-		display: grid;
-		place-items: center;
-		flex: none;
-		width: 96px;
-		height: 96px;
-		overflow: hidden;
-		border: 1px solid var(--color-border-strong);
-		border-radius: var(--radius-panel);
-		background: var(--color-surface-sunken);
-		box-shadow: 0 0 28px -8px var(--color-glow);
-		font-family: var(--font-display);
-		font-size: var(--text-2xl);
-		color: var(--color-text-dim);
-	}
-
-	.hero__portrait img {
-		width: 100%;
-		height: 100%;
+	.hero {
+		--portrait-size: 96px;
 	}
 
 	@media (min-width: 768px) {
-		.hero__portrait {
-			width: 128px;
-			height: 128px;
+		.hero {
+			--portrait-size: 128px;
 		}
 	}
 
@@ -282,6 +312,45 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	.effects li {
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
+	}
+
+	.add-effect {
+		margin-top: var(--space-4);
+	}
+
+	/* A button-shaped disclosure, so it reads as an action and not a link. */
+	.add-effect__button {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-height: var(--tap-target);
+		padding: 0 var(--space-4);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-control);
+		background: var(--color-surface-2);
+		color: var(--color-text);
+		font-family: var(--font-display);
+		font-weight: 600;
+		cursor: pointer;
+		list-style: none;
+	}
+
+	.add-effect__button::-webkit-details-marker {
+		display: none;
+	}
+
+	.add-effect[open] .add-effect__button {
+		margin-bottom: var(--space-4);
+	}
+
+	.add-effect__button :global(svg) {
+		color: var(--color-accent);
 	}
 
 	.effects__empty {
