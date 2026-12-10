@@ -80,7 +80,7 @@ No rules validation; the GM can edit anything afterwards in admin.
 | `/initiative`  | GM (players read-only) | Combatants (PCs + NPCs), reorder, next turn/round, effect durations tick per round |
 | `/scene`       | all                 | Current scene background, title, flavour text |
 | `/uploads`     | GM (players: portraits only) | Drag-and-drop multi-file upload by category: backgrounds, portraits, item icons, status icons. Files land in `data/uploads/<category>/` |
-| `/admin`       | GM                  | Users, characters (live edit), templates, item library, status effect library, scenes, give/take items, combat control, sign-up settings, LAN URL + QR |
+| `/admin`       | GM                  | Users, characters (live edit), templates, item library, status effect library, scenes, give/take items, open-trade monitor (`/admin/trades`), combat control, sign-up settings, LAN URL + QR |
 | `/display`     | TV                  | 16:9 full-screen party board: pixel-art scene background, party HP/resources + status icons, initiative/spotlight order, damage/heal flashes |
 
 ### 5.1 Portrait capture (selfie / camera)
@@ -148,8 +148,10 @@ TV = dedicated large-type layout.
    `/admin/scenes` (create/edit/delete, one active scene per campaign), `/scene`, and `/display`
    (scene background + title, party resources and status effects with icons, HP damage/heal
    flashes) driven by the SSE stream (`scene.changed` added). A GM-created **TV account** (role
-   `display`) logs in once on the TV. *Left out:* the join QR on the TV (M7 with the LAN QR); the
-   initiative strip arrived with M4; item icons can be uploaded but are used from M5.
+   `display`) logs in once on the TV. The TV also shows a **join QR** (`/join?code=…`, drawn as SVG
+   on the server from the `qrcode-terminal` encoder, so it works offline; hidden when sign-up is
+   closed) and each character's equipped items. *Left out:* the GM toggle to hide the QR, and the
+   initiative strip arrived with M4.
 4. **Combat** — initiative (ordered + spotlight), combat page, effect countdowns, combat log.
    *Built:* `/initiative` (GM runs the fight, players read-only) and `/combat` (initiative order,
    "your turn" / spotlight alert, quick +/- on resources, action cards from the sheet, raise a hand
@@ -169,8 +171,12 @@ TV = dedicated large-type layout.
    both **accept**). Offer changes clear every lock/accept. The swap is one IMMEDIATE SQLite
    transaction that re-reads both holdings (`src/lib/server/trades.ts`, rules in `src/lib/trade.ts`),
    so a GM taking an item mid-trade cannot cause a double spend; each player can be in one open trade
-   at a time. Emits `trade.updated` (once per participant) and `character.updated`. *Not built yet:*
-   equipped slots, item icons (arrive with uploads), per-item stack limits beyond 9999.
+   at a time. Emits `trade.updated` (once per participant) and `character.updated`. Items can use an uploaded
+   **icon** (`items.icon`, category `item-icons`, picked in `/admin/items`) that shows in the grid,
+   item details and the trade page. Owners mark a stack **equipped** (`inventory_entries.equipped`,
+   a label with no game rules) from `/inventory`; it shows as an "E" marker and on the TV card.
+   `/admin/trades` is a live, read-only list of open trades for the GM. *Not built yet:* separate
+   equipment slots (head, hand, ...), per-item stack limits beyond 9999.
 6. **Chat** — 1-on-1 messaging, unread badges. *Built:* `/chat` (contact list with last message and
    unread count) and `/chat/[id]` (conversation + send form). Players can message the GM and each
    other, the GM can message any player of the active campaign, the TV account cannot chat. Table

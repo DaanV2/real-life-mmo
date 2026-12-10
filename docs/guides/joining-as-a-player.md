@@ -5,7 +5,7 @@ laptop. Nothing to install.
 
 ## 1. Open the game
 
-Scan the QR code the GM shows, or type the address they give you (for example
+Scan the QR code on the TV board (or the one the GM shows), or type the address they give you (for example
 `http://192.168.1.20:3000`) into your browser. Use plain `http://`; there is no `https` version.
 
 ## 2. Sign up
@@ -44,7 +44,8 @@ number of rounds tick down by themselves at the end of each round.
 ### Inventory and trading
 
 **Inventory** shows your items as a grid of slots plus your gold. Tap an item to read its
-description. The GM hands out and takes away items.
+description and use **Equip** to mark it as worn or wielded (an **E** appears on its slot and it
+shows on the TV). Equipping is only a label. The GM hands out and takes away items.
 
 **Trade** lets you swap items and gold with another player:
 

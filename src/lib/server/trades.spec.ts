@@ -9,11 +9,20 @@ import * as schema from './db/schema';
 const holder: { db: unknown } = vi.hoisted(() => ({ db: undefined }));
 vi.mock('./db', () => ({ getDb: () => holder.db }));
 
-import { giveItem, takeItem } from './items';
+import {
+	clearItemIcon,
+	giveItem,
+	listEquipped,
+	listInventory,
+	setEquipped,
+	takeItem,
+	updateItem
+} from './items';
 import {
 	acceptTrade,
 	cancelTrade,
 	getTradeView,
+	listOpenTrades,
 	setGoldOffer,
 	setItemOffer,
 	setLocked,
@@ -74,6 +83,48 @@ function lockAndAccept(...users: string[]) {
 	for (const u of users) expect(setLocked(u, true)).toEqual({ ok: true });
 	for (const u of users) expect(acceptTrade(u).ok).toBe(true);
 }
+
+describe('equipped and icons', () => {
+	it('toggles equipped only on held items and lists them with their icon url', () => {
+		db.update(items).set({ icon: 'u-aa.png' }).where(eq(items.id, sword)).run();
+		expect(setEquipped(campaignId, alice, sword, true)).toEqual({ ok: true });
+		expect(setEquipped(campaignId, bob, sword, true)).toEqual({ ok: false, error: 'item_missing' });
+		expect(listEquipped(alice)).toEqual([
+			{ itemId: sword, name: 'Sword', icon: '/uploads/item-icons/u-aa.png' }
+		]);
+		expect(listEquipped(bob)).toEqual([]);
+		expect(setEquipped(campaignId, alice, sword, false)).toEqual({ ok: true });
+		expect(listEquipped(alice)).toEqual([]);
+	});
+
+	it('clears an icon from every item that used it', () => {
+		db.update(items).set({ icon: 'u-aa.png' }).where(eq(items.id, sword)).run();
+		clearItemIcon(campaignId, 'u-aa.png');
+		expect(listInventory(alice).every((row) => row.icon === null)).toBe(true);
+	});
+
+	it('updateItem leaves the icon alone unless one is given', () => {
+		updateItem(campaignId, sword, { name: 'Sword', description: '', icon: 'u-bb.png' });
+		updateItem(campaignId, sword, { name: 'Sword', description: 'sharp' });
+		expect(db.select().from(items).where(eq(items.id, sword)).get()!.icon).toBe('u-bb.png');
+		updateItem(campaignId, sword, { name: 'Sword', description: 'sharp', icon: null });
+		expect(db.select().from(items).where(eq(items.id, sword)).get()!.icon).toBeNull();
+	});
+});
+
+describe('trade monitor', () => {
+	it('lists open trades with both offers and drops finished ones', () => {
+		startTrade(campaignId, alice, bob);
+		setItemOffer(alice, sword, 1);
+		setGoldOffer(bob, 4);
+		const [row] = listOpenTrades(campaignId);
+		expect(row.initiator).toMatchObject({ name: 'alice', gold: 0 });
+		expect(row.initiator.items.map((i) => i.name)).toEqual(['Sword']);
+		expect(row.partner).toMatchObject({ name: 'bob', gold: 4 });
+		cancelTrade(alice);
+		expect(listOpenTrades(campaignId)).toEqual([]);
+	});
+});
 
 describe('trades', () => {
 	it('swaps items and gold atomically once both accepted', () => {

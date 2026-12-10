@@ -217,6 +217,7 @@ export const items = sqliteTable(
 			.references(() => campaigns.id, { onDelete: 'cascade' }),
 		name: text('name').notNull(),
 		description: text('description').notNull().default(''),
+		/** File name in `${DATA_DIR}/uploads/item-icons`; null shows the item's first letter. */
 		icon: text('icon'),
 		createdAt: integer('created_at', { mode: 'timestamp' })
 			.notNull()
@@ -238,7 +239,9 @@ export const inventoryEntries = sqliteTable(
 		itemId: text('item_id')
 			.notNull()
 			.references(() => items.id, { onDelete: 'cascade' }),
-		quantity: integer('quantity').notNull()
+		quantity: integer('quantity').notNull(),
+		/** The owner marked this stack as worn or wielded. */
+		equipped: integer('equipped', { mode: 'boolean' }).notNull().default(false)
 	},
 	(t) => [uniqueIndex('inventory_entries_user_item_unique').on(t.userId, t.itemId)]
 );

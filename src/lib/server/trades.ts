@@ -20,6 +20,7 @@ import {
 	type Trade
 } from './db/schema';
 import { emit } from './events';
+import { uploadUrl } from './uploads';
 
 // Every mutation below runs in one IMMEDIATE transaction: it takes SQLite's write lock before
 // reading, so the holdings it checks cannot change before it writes (no double spend, even with
@@ -267,7 +268,7 @@ export function cancelTrade(userId: string): Result {
 // --- Reading ---------------------------------------------------------------------------------
 
 export interface TradeSideView {
-	items: Array<{ itemId: string; name: string; quantity: number }>;
+	items: Array<{ itemId: string; name: string; icon: string | null; quantity: number }>;
 	gold: number;
 	locked: boolean;
 	accepted: boolean;
@@ -284,14 +285,22 @@ export interface TradeView {
 function sideView(trade: Trade, userId: string): TradeSideView {
 	const side = sideOf(trade, userId);
 	const offered = getDb()
-		.select({ itemId: items.id, name: items.name, quantity: tradeOffers.quantity })
+		.select({
+			itemId: items.id,
+			name: items.name,
+			icon: items.icon,
+			quantity: tradeOffers.quantity
+		})
 		.from(tradeOffers)
 		.innerJoin(items, eq(items.id, tradeOffers.itemId))
 		.where(and(eq(tradeOffers.tradeId, trade.id), eq(tradeOffers.userId, userId)))
 		.orderBy(items.name)
 		.all();
 	return {
-		items: offered,
+		items: offered.map((row) => ({
+			...row,
+			icon: row.icon ? uploadUrl('item-icons', row.icon) : null
+		})),
 		gold: side === 'initiator' ? trade.initiatorGold : trade.partnerGold,
 		locked: side === 'initiator' ? trade.initiatorLocked : trade.partnerLocked,
 		accepted: side === 'initiator' ? trade.initiatorAccepted : trade.partnerAccepted
@@ -316,6 +325,38 @@ export function getTradeView(userId: string): TradeView | null {
 		theirs: sideView(trade, partnerId),
 		canAccept: canAccept(trade)
 	};
+}
+
+export interface TradeMonitorRow {
+	id: string;
+	/** Seconds since the epoch of the last change. */
+	updatedAt: number;
+	initiator: { id: string; name: string } & TradeSideView;
+	partner: { id: string; name: string } & TradeSideView;
+}
+
+/** Every open trade of a campaign, newest activity first, for the read-only GM monitor. */
+export function listOpenTrades(campaignId: string): TradeMonitorRow[] {
+	return getDb()
+		.select()
+		.from(trades)
+		.where(and(eq(trades.campaignId, campaignId), eq(trades.status, 'open')))
+		.orderBy(desc(trades.updatedAt))
+		.all()
+		.map((trade) => ({
+			id: trade.id,
+			updatedAt: Math.floor(trade.updatedAt.getTime() / 1000),
+			initiator: {
+				id: trade.initiatorId,
+				name: nameOf(trade.initiatorId),
+				...sideView(trade, trade.initiatorId)
+			},
+			partner: {
+				id: trade.partnerId,
+				name: nameOf(trade.partnerId),
+				...sideView(trade, trade.partnerId)
+			}
+		}));
 }
 
 const RECENT_SECONDS = 10 * 60;

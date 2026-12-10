@@ -3,6 +3,7 @@ import { QUANTITY_MAX, type InventoryError, type ItemInput } from '#lib/inventor
 import { getDb } from './db';
 import { characters, inventoryEntries, items, tradeOffers, trades, type Item } from './db/schema';
 import { emit } from './events';
+import { uploadUrl } from './uploads';
 
 type Result = { ok: true } | { ok: false; error: InventoryError };
 
@@ -11,7 +12,18 @@ export interface InventoryRow {
 	name: string;
 	description: string;
 	quantity: number;
+	/** URL of the item's icon, or null (the first letter is shown instead). */
+	icon: string | null;
+	equipped: boolean;
 }
+
+export interface EquippedItem {
+	itemId: string;
+	name: string;
+	icon: string | null;
+}
+
+const iconUrl = (icon: string | null) => (icon ? uploadUrl('item-icons', icon) : null);
 
 export function listItems(campaignId: string): Item[] {
 	return getDb()
@@ -39,7 +51,12 @@ export function createItem(campaignId: string, input: ItemInput): Result {
 	if (clash) return { ok: false, error: 'item_exists' };
 	getDb()
 		.insert(items)
-		.values({ campaignId, name: input.name, description: input.description })
+		.values({
+			campaignId,
+			name: input.name,
+			description: input.description,
+			icon: input.icon ?? null
+		})
 		.run();
 	return { ok: true };
 }
@@ -55,11 +72,22 @@ export function updateItem(campaignId: string, itemId: string, input: ItemInput)
 	if (clash && clash.id !== itemId) return { ok: false, error: 'item_exists' };
 	getDb()
 		.update(items)
-		.set({ name: input.name, description: input.description })
+		.set({
+			name: input.name,
+			description: input.description,
+			...(input.icon === undefined ? {} : { icon: input.icon })
+		})
 		.where(eq(items.id, itemId))
 		.run();
 	emitForOwners(campaignId, itemId);
 	return { ok: true };
+}
+
+/** Clears a deleted icon file from every item that used it, and refreshes those who hold one. */
+export function clearItemIcon(campaignId: string, icon: string): void {
+	const affected = getDb().select({ id: items.id }).from(items).where(eq(items.icon, icon)).all();
+	getDb().update(items).set({ icon: null }).where(eq(items.icon, icon)).run();
+	for (const { id } of affected) emitForOwners(campaignId, id);
 }
 
 /**
@@ -127,13 +155,40 @@ export function listInventory(userId: string): InventoryRow[] {
 			itemId: items.id,
 			name: items.name,
 			description: items.description,
-			quantity: inventoryEntries.quantity
+			quantity: inventoryEntries.quantity,
+			icon: items.icon,
+			equipped: inventoryEntries.equipped
 		})
 		.from(inventoryEntries)
 		.innerJoin(items, eq(items.id, inventoryEntries.itemId))
 		.where(eq(inventoryEntries.userId, userId))
 		.orderBy(asc(items.name))
-		.all();
+		.all()
+		.map((row) => ({ ...row, icon: iconUrl(row.icon) }));
+}
+
+/** The items a character has marked as worn or wielded, for the TV card. */
+export function listEquipped(userId: string): EquippedItem[] {
+	return listInventory(userId)
+		.filter((row) => row.equipped)
+		.map(({ itemId, name, icon }) => ({ itemId, name, icon }));
+}
+
+/** The owner marks one of their stacks as equipped (or not). Only items they hold can be set. */
+export function setEquipped(
+	campaignId: string,
+	userId: string,
+	itemId: string,
+	equipped: boolean
+): Result {
+	const changed = getDb()
+		.update(inventoryEntries)
+		.set({ equipped })
+		.where(and(eq(inventoryEntries.userId, userId), eq(inventoryEntries.itemId, itemId)))
+		.run().changes;
+	if (changed === 0) return { ok: false, error: 'item_missing' };
+	emit({ type: 'character.updated', campaignId, userId });
+	return { ok: true };
 }
 
 export function getGold(userId: string): number {

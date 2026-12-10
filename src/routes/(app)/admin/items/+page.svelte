@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import IconPicker from '#lib/components/IconPicker.svelte';
 	import { inventoryErrorMessage } from '#lib/inventory-errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { Button, Panel } from '#lib/ui/index.ts';
@@ -41,6 +42,7 @@
 						? form.description
 						: ''}></textarea>
 			</label>
+			<IconPicker legend={m.items_field_icon()} icons={data.icons} />
 			{#if errorFor('create', null)}
 				<p class="form-error" role="alert">{errorFor('create', null)}</p>
 			{/if}
@@ -69,6 +71,7 @@
 									maxlength="500"
 									defaultValue={item.description}></textarea>
 							</label>
+							<IconPicker legend={m.items_field_icon()} icons={data.icons} selected={item.icon} />
 							{#if errorFor('update', item.id) || errorFor('delete', item.id)}
 								<p class="form-error" role="alert">
 									{errorFor('update', item.id) ?? errorFor('delete', item.id)}

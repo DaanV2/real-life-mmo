@@ -9,6 +9,7 @@ export const GOLD_MAX = 1_000_000;
 export type InventoryError =
 	| 'item_name'
 	| 'item_description'
+	| 'item_icon'
 	| 'item_exists'
 	| 'item_missing'
 	| 'quantity'
@@ -45,6 +46,18 @@ export function parseGold(raw: string): Parsed<number> {
 export interface ItemInput {
 	name: string;
 	description: string;
+	/** Uploaded icon file name (category item-icons); null clears it, undefined leaves it alone. */
+	icon?: string | null;
+}
+
+/**
+ * The icon picked in the item form: empty means none, anything else must be one of the files
+ * the GM has uploaded to the item-icons category (`available` holds their names).
+ */
+export function parseItemIcon(raw: string, available: readonly string[]): Parsed<string | null> {
+	const name = raw.trim();
+	if (name === '') return { ok: true, value: null };
+	return available.includes(name) ? { ok: true, value: name } : { ok: false, error: 'item_icon' };
 }
 
 /** Item library entry: name 1-60 characters, optional description up to 500. */

@@ -7,18 +7,27 @@
 		selected?: boolean;
 		/** Accessible label for an empty slot. */
 		emptyLabel?: string;
+		/** Spoken after the name when the item is equipped, e.g. "equipped". */
+		equippedLabel?: string;
 		onclick?: () => void;
 		/** Custom content instead of the icon/initial. */
 		children?: Snippet;
 	}
 
-	let { item, selected = false, emptyLabel = 'Empty slot', onclick, children }: Props = $props();
+	let {
+		item,
+		selected = false,
+		emptyLabel = 'Empty slot',
+		equippedLabel = 'equipped',
+		onclick,
+		children
+	}: Props = $props();
 </script>
 
 <button
 	type="button"
 	class={['slot', !item && 'slot--empty', selected && 'slot--selected']}
-	aria-label={item ? item.name : emptyLabel}
+	aria-label={item ? (item.equipped ? `${item.name} (${equippedLabel})` : item.name) : emptyLabel}
 	aria-pressed={onclick ? selected : undefined}
 	disabled={!onclick}
 	{onclick}
@@ -29,6 +38,9 @@
 		<img src={item.icon} alt="" />
 	{:else if item}
 		<span class="slot__initial" aria-hidden="true">{item.name.slice(0, 1)}</span>
+	{/if}
+	{#if item?.equipped}
+		<span class="slot__equipped" aria-hidden="true">E</span>
 	{/if}
 	{#if item?.quantity && item.quantity > 1}
 		<span class="slot__qty">{item.quantity}</span>
@@ -77,6 +89,21 @@
 		font-size: var(--text-xl);
 		font-weight: 600;
 		color: var(--color-accent);
+	}
+
+	.slot__equipped {
+		position: absolute;
+		top: 0;
+		left: 0;
+		min-width: 1.2em;
+		padding: 0 2px;
+		background: var(--color-accent);
+		color: var(--color-text-inverse);
+		font-family: var(--font-display);
+		font-size: var(--text-xs);
+		font-weight: 700;
+		line-height: 1.3;
+		text-align: center;
 	}
 
 	.slot__qty {

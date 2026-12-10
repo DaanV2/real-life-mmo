@@ -1,7 +1,8 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { m } from '#lib/paraglide/messages.js';
-	import { Panel, Slot } from '#lib/ui/index.ts';
+	import { Button, Panel, Slot } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -35,7 +36,13 @@
 				{#each items as item (item.itemId)}
 					<li>
 						<Slot
-							item={{ name: item.name, quantity: item.quantity }}
+							item={{
+								name: item.name,
+								icon: item.icon ?? undefined,
+								quantity: item.quantity,
+								equipped: item.equipped
+							}}
+							equippedLabel={m.inventory_equipped_short()}
 							selected={item.itemId === selectedId}
 							onclick={() => (selectedId = item.itemId === selectedId ? null : item.itemId)}
 						/>
@@ -50,9 +57,24 @@
 
 		<Panel title={m.inventory_details()} variant="inset" aria-live="polite">
 			{#if selected}
-				<h3 class="details__name">{selected.name}</h3>
-				<p class="muted">{m.inventory_owned({ quantity: selected.quantity })}</p>
+				<div class="details__head">
+					{#if selected.icon}
+						<img class="details__icon" src={selected.icon} alt="" width="64" height="64" />
+					{/if}
+					<div>
+						<h3 class="details__name">{selected.name}</h3>
+						<p class="muted">{m.inventory_owned({ quantity: selected.quantity })}</p>
+						{#if selected.equipped}<p class="muted">{m.inventory_equipped_status()}</p>{/if}
+					</div>
+				</div>
 				<p>{selected.description || m.inventory_no_description()}</p>
+				<form method="POST" action="?/equip" use:enhance>
+					<input type="hidden" name="item_id" value={selected.itemId} />
+					<input type="hidden" name="equipped" value={String(!selected.equipped)} />
+					<Button type="submit" variant="secondary">
+						{selected.equipped ? m.inventory_unequip() : m.inventory_equip()}
+					</Button>
+				</form>
 			{:else}
 				<p class="muted">{m.inventory_select()}</p>
 			{/if}
@@ -106,6 +128,19 @@
 		font-family: var(--font-display);
 		font-size: var(--text-xl);
 		color: var(--color-hope);
+	}
+
+	.details__head {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		margin-bottom: var(--space-3);
+	}
+
+	.details__icon {
+		flex: none;
+		object-fit: contain;
+		image-rendering: pixelated;
 	}
 
 	.details__name {

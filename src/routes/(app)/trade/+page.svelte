@@ -28,7 +28,9 @@
 {#snippet offer(side: TradeSideView)}
 	<ul class="offer">
 		{#each side.items as item (item.itemId)}
-			<li><Slot item={{ name: item.name, quantity: item.quantity }} /></li>
+			<li>
+				<Slot item={{ name: item.name, icon: item.icon ?? undefined, quantity: item.quantity }} />
+			</li>
 		{/each}
 	</ul>
 	{#if side.items.length === 0 && side.gold === 0}

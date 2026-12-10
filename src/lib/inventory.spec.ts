@@ -5,6 +5,7 @@ import {
 	QUANTITY_MAX,
 	parseGold,
 	parseItem,
+	parseItemIcon,
 	parseQuantity
 } from './inventory';
 
@@ -39,5 +40,20 @@ describe('parseQuantity / parseGold', () => {
 		}
 		expect(parseGold('-5').ok).toBe(false);
 		expect(parseGold('99999999999').ok).toBe(false);
+	});
+});
+
+describe('parseItemIcon', () => {
+	const files = ['u-abc.png', 'u-def.webp'];
+
+	it('treats empty as no icon', () => {
+		expect(parseItemIcon('', files)).toEqual({ ok: true, value: null });
+		expect(parseItemIcon('  ', files)).toEqual({ ok: true, value: null });
+	});
+
+	it('accepts only uploaded files', () => {
+		expect(parseItemIcon(' u-abc.png ', files)).toEqual({ ok: true, value: 'u-abc.png' });
+		expect(parseItemIcon('../etc/passwd', files)).toEqual({ ok: false, error: 'item_icon' });
+		expect(parseItemIcon('u-zzz.png', files)).toEqual({ ok: false, error: 'item_icon' });
 	});
 });

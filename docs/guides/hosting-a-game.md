@@ -70,11 +70,14 @@ not blocked by your firewall.
 6. **Scenes:** upload background images on **Uploads** (drag and drop, several at once), then open
    **Admin > Scenes** to create scenes (title, flavour text, background) and put one **on screen**.
    Everyone sees it on **Scene**, and the TV shows it live. Uploads also hold item and status icons;
-   a status icon is attached to an effect with **Use as icon**.
+   a status icon is attached to an effect with **Use as icon**, an item icon is picked when you
+   add or edit the item in **Admin > Item library**.
 7. **TV:** in **Admin**, create a **TV account** and log in with it once on the TV's browser. It
    only ever shows `/display`, a full-screen party board (scene, characters with their resources and
-   status effects, damage/heal flashes, and the initiative order while a fight runs) that follows
-   the game live. As GM you can also open `/display` yourself.
+   status effects, equipped items, damage/heal flashes, and the initiative order while a fight runs) that follows the game live. A QR code in
+   the corner opens the sign-up page with the invite code filled in (it uses your LAN address
+   even when the TV browser runs on the laptop itself, and is hidden when sign-up is closed). As
+   GM you can also open `/display` yourself.
 8. **Fights:** open **Initiative** and start an **ordered** fight (D&D style) or a **spotlight**
    fight (Daggerheart style); the first button matches the campaign's rules. Every finished
    character joins automatically; add NPCs with a name and initiative number. In an ordered fight set
@@ -90,6 +93,7 @@ not blocked by your firewall.
    species and class are called, and the labels of the ability cost and range fields (leave one empty
    to hide it). Pick it when you create a campaign. You can edit it later; characters keep their
    values and new rows start at their defaults. A rule system a campaign uses cannot be deleted.
+10. **Trades:** **Admin > Open trades** lists every trade in progress, read-only and live.
 
 ## 5. Back up and upgrade
 

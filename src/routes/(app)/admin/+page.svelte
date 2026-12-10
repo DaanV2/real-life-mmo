@@ -153,6 +153,9 @@
 		<Panel title={m.items_title()}>
 			<a href={resolve('/(app)/admin/items')}>{m.items_link()}</a>
 		</Panel>
+		<Panel title={m.trades_title()}>
+			<a href={resolve('/(app)/admin/trades')}>{m.trades_link()}</a>
+		</Panel>
 	{/if}
 
 	{#if data.campaigns.length > 0}
