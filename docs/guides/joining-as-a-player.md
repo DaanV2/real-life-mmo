@@ -45,6 +45,12 @@ description. The GM hands out and takes away items.
 If someone no longer owns what they offered (for example the GM took it), the trade is reset
 instead of completing.
 
+## Chat
+
+Open **Chat** to message the GM or another player privately. Pick a name, type a message and press
+Send. New messages appear on their own, and a number on the Chat tab shows how many you have not
+read yet. Only you and the person you are talking to can see a conversation.
+
 ## Coming back later
 
 Open the same address and log in at `/login` with your character name and password.

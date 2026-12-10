@@ -59,7 +59,8 @@ repo. `docs/PLAN.md` is prettier-ignored on purpose; do not reformat it.
 - **Realtime**: after writing data other people see, call `emit()` from `src/lib/server/events.ts`.
   Who receives what is decided by `shouldDeliver` in `src/lib/events.ts`. The `(app)` layout opens
   one SSE stream (`/api/events`) and calls `invalidate(CHARACTER_DEPENDENCY)`; loads that show
-  live data call `depends(CHARACTER_DEPENDENCY)`. Forms that stay open while others edit use
+  live data call `depends(CHARACTER_DEPENDENCY)`. Chat events (`chat.message`, `fromUserId` + recipient
+  `userId`) reach only those two users and invalidate `CHAT_DEPENDENCY` instead. Forms that stay open while others edit use
   `defaultValue`. Playwright must not wait for `networkidle` in `(app)` pages (the stream never idles).
 - Route guards are pure logic in `src/lib/guards.ts` (unit tested). Add new protected routes there
   (`PUBLIC_ROUTES`, `ROLE_ROUTES`), not in individual pages.

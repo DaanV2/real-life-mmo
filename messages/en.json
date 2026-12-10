@@ -263,5 +263,19 @@
 	"error_trade_busy": "One of you is already in a trade.",
 	"error_trade_not_locked": "Both offers must be locked first.",
 	"error_trade_empty": "Nobody offered anything.",
-	"error_trade_failed": "Someone no longer has what they offered. The trade was reset."
+	"error_trade_failed": "Someone no longer has what they offered. The trade was reset.",
+	"chat_title": "Chat",
+	"chat_contacts": "Conversations",
+	"chat_none": "Nobody to talk to yet. Players show up here once they have joined.",
+	"chat_no_messages": "No messages yet. Say hello!",
+	"chat_role_gm": "Game master",
+	"chat_unread": "{count} unread",
+	"chat_back": "All conversations",
+	"chat_with": "Chat with {name}",
+	"chat_messages": "Messages",
+	"chat_field_body": "Message",
+	"chat_send": "Send",
+	"chat_from_me": "You",
+	"error_chat_empty": "Write a message first.",
+	"error_chat_too_long": "That message is too long (1000 characters at most)."
 }
