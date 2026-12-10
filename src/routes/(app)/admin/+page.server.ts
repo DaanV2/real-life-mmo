@@ -11,7 +11,8 @@ import {
 	setSignupMode
 } from '#lib/server/campaigns.ts';
 import { listCampaignCharacters } from '#lib/server/characters.ts';
-import { formString } from '#lib/server/credentials.ts';
+import { createUser, findStaffUser } from '#lib/server/auth.ts';
+import { formString, readCredentials } from '#lib/server/credentials.ts';
 import { SIGNUP_MODES, type SignupMode } from '#lib/server/db/schema.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -30,6 +31,18 @@ function campaignFrom(data: FormData) {
 }
 
 export const actions: Actions = {
+	// Account for the TV: log in on it once, then it only ever shows /display.
+	createDisplay: async ({ request }) => {
+		const result = readCredentials(await request.formData(), { confirm: true });
+		const echo = { action: 'createDisplay' as const };
+		if (!result.ok) return fail(400, { ...echo, error: result.error });
+		if (findStaffUser(result.value.username)) {
+			return fail(400, { ...echo, error: 'name_taken' as const });
+		}
+		await createUser(result.value.username, result.value.password, 'display');
+		return { ...echo, success: true };
+	},
+
 	create: async ({ request, locals }) => {
 		const data = await request.formData();
 		const campaignName = formString(data, 'campaign_name');

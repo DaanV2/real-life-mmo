@@ -67,8 +67,14 @@ not blocked by your firewall.
    quick **+/-** buttons change a resource by one, the form edits the whole sheet, and you can
    apply or remove status effects (with optional rounds left). Players see changes on their phone
    straight away, without reloading.
-6. For the party board, open `/display` on the TV's browser. It is a full-screen view without
-   navigation.
+6. **Scenes:** upload background images on **Uploads** (drag and drop, several at once), then open
+   **Admin > Scenes** to create scenes (title, flavour text, background) and put one **on screen**.
+   Everyone sees it on **Scene**, and the TV shows it live. Uploads also hold item and status icons;
+   a status icon is attached to an effect with **Use as icon**.
+7. **TV:** in **Admin**, create a **TV account** and log in with it once on the TV's browser. It
+   only ever shows `/display`, a full-screen party board (scene, characters with their resources and
+   status effects, damage/heal flashes) that follows the game live. As GM you can also open
+   `/display` yourself.
 
 ## 5. Back up and upgrade
 

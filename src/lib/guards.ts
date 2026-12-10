@@ -50,7 +50,13 @@ export function guard({ pathname, hasUsers, role }: GuardInput): GuardResult {
 	}
 
 	// The TV account only ever sees the display board.
-	if (role === 'display' && !matches(pathname, '/display') && !matches(pathname, '/logout')) {
+	// It also loads the images and event stream the board needs (the /uploads page itself is not one).
+	const displayAllowed =
+		matches(pathname, '/display') ||
+		matches(pathname, '/logout') ||
+		matches(pathname, '/api/events') ||
+		pathname.startsWith('/uploads/');
+	if (role === 'display' && !displayAllowed) {
 		return '/display';
 	}
 

@@ -30,6 +30,13 @@ describe('shouldDeliver', () => {
 		expect(shouldDeliver(event, tv, 'c1')).toBe(true);
 	});
 
+	it('sends scene changes to everyone in the campaign', () => {
+		const scene: AppEvent = { type: 'scene.changed', campaignId: 'c1', userId: '' };
+		expect(shouldDeliver(scene, player('u2'), 'c1')).toBe(true);
+		expect(shouldDeliver(scene, player('u2', 'c0'), 'c1')).toBe(false);
+		expect(shouldDeliver(scene, player('u2'), 'c2')).toBe(false);
+	});
+
 	it('drops events of a campaign that is no longer active', () => {
 		expect(shouldDeliver(event, player('u1'), 'c2')).toBe(false);
 		const gm: Subscriber = { userId: 'gm', role: 'gm', campaignId: null };

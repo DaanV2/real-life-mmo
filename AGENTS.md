@@ -62,6 +62,10 @@ repo. `docs/PLAN.md` is prettier-ignored on purpose; do not reformat it.
   live data call `depends(CHARACTER_DEPENDENCY)`. Chat events (`chat.message`, `fromUserId` + recipient
   `userId`) reach only those two users and invalidate `CHAT_DEPENDENCY` instead. Forms that stay open while others edit use
   `defaultValue`. Playwright must not wait for `networkidle` in `(app)` pages (the stream never idles).
+- **Uploads**: categories and who may use them are in `src/lib/upload-rules.ts`. The upload page
+  posts one file per request to `/api/upload` (portraits use `/api/portrait`); files are served by
+  `/uploads/[category]/[file]`. Scenes live in `src/lib/server/scenes.ts` and emit `scene.changed`.
+  `/display` loads the party with `listParty()` and reuses `LiveUpdates` for live data.
 - Route guards are pure logic in `src/lib/guards.ts` (unit tested). Add new protected routes there
   (`PUBLIC_ROUTES`, `ROLE_ROUTES`), not in individual pages.
 - Roles: `gm`, `player`, `display`. `locals.user` is `{ id, username, role } | null`.

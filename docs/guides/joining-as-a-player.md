@@ -26,6 +26,9 @@ After creating your character you land in the app. On a phone the tabs are at th
 tablet or laptop they are on the side. Your character sheet, combat, inventory, trade and chat are
 there as they become available. Dice stay physical.
 
+**Scene** shows the background and flavour text the GM has put on screen. **Uploads** lets you
+replace your portrait later with a new photo.
+
 Your sheet updates by itself when the GM changes your resources or applies a status effect. Status
 effects show on your character page; tap or focus one to see its description and rounds left.
 

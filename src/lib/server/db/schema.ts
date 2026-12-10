@@ -23,6 +23,8 @@ export const campaigns = sqliteTable('campaigns', {
 	/** Normalized (see #lib/invite-code.ts). */
 	inviteCode: text('invite_code').notNull(),
 	signupMode: text('signup_mode', { enum: SIGNUP_MODES }).notNull().default('invite'),
+	/** Scene shown on /scene and the TV (a `scenes` id; no FK so the tables can reference freely). */
+	activeSceneId: text('active_scene_id'),
 	createdAt: integer('created_at', { mode: 'timestamp' })
 		.notNull()
 		.default(sql`(unixepoch())`)
@@ -163,6 +165,28 @@ export const characterEffects = sqliteTable(
 	(t) => [index('character_effects_user_id_idx').on(t.userId)]
 );
 
+/** A scene the GM sets for the table: background, title and flavour text on /scene and the TV. */
+export const scenes = sqliteTable(
+	'scenes',
+	{
+		id: text('id')
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		campaignId: text('campaign_id')
+			.notNull()
+			.references(() => campaigns.id, { onDelete: 'cascade' }),
+		title: text('title').notNull(),
+		description: text('description').notNull().default(''),
+		/** File name in `${DATA_DIR}/uploads/backgrounds`, or null. */
+		background: text('background'),
+		createdAt: integer('created_at', { mode: 'timestamp' })
+			.notNull()
+			.default(sql`(unixepoch())`)
+	},
+	(t) => [index('scenes_campaign_id_idx').on(t.campaignId)]
+);
+
+export type Scene = typeof scenes.$inferSelect;
 export type StatusEffect = typeof statusEffects.$inferSelect;
 export type CharacterEffect = typeof characterEffects.$inferSelect;
 

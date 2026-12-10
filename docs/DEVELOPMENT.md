@@ -66,7 +66,9 @@ src/
   lib/ui/                pixel UI kit (Panel, Bar, Pips, Button, Slot, Tooltip, Tabs, tokens.css)
   routes/(auth)/         /setup, /login, /signup
   routes/(app)/          app shell (bottom tabs on phones, side nav on tablet+) and pages
-  routes/display/        full-screen TV board (no nav)
+  routes/display/        full-screen TV board (no nav); subscribes to the same SSE stream
+  routes/api/upload/     one-file-per-request image upload (rules in lib/upload-rules.ts)
+  lib/server/scenes.ts   scenes + the active scene (emits `scene.changed`)
 messages/en.json         UI strings (Paraglide)
 drizzle/                 generated migrations (commit them, never edit old ones)
 e2e/                     Playwright tests

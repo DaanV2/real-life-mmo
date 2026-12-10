@@ -8,6 +8,14 @@ describe('route guards', () => {
 		expect(guard({ pathname: '/setup', hasUsers: false, role: null })).toBeNull();
 	});
 
+	it('lets the TV load uploaded images and the event stream, but not the upload page', () => {
+		expect(
+			guard({ pathname: '/uploads/backgrounds/a.png', hasUsers: true, role: 'display' })
+		).toBeNull();
+		expect(guard({ pathname: '/api/events', hasUsers: true, role: 'display' })).toBeNull();
+		expect(guard({ pathname: '/uploads', hasUsers: true, role: 'display' })).toBe('/display');
+	});
+
 	it('closes /setup once users exist', () => {
 		expect(guard({ pathname: '/setup', hasUsers: true, role: null })).toBe('/login');
 		expect(guard({ pathname: '/setup', hasUsers: true, role: 'gm' })).toBe('/admin');

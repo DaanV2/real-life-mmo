@@ -70,6 +70,48 @@
 		{/if}
 	</Panel>
 
+	<Panel title={m.admin_table_tools()}>
+		<ul class="campaigns">
+			<li class="campaigns__item">
+				<span class="campaigns__name">{m.admin_scenes()}</span>
+				<a href={resolve('/(app)/admin/scenes')}>{m.admin_open()}</a>
+			</li>
+			<li class="campaigns__item">
+				<span class="campaigns__name">{m.nav_uploads()}</span>
+				<a href={resolve('/(app)/uploads')}>{m.admin_open()}</a>
+			</li>
+			<li class="campaigns__item">
+				<span class="campaigns__name">{m.nav_display()}</span>
+				<a href={resolve('/display')}>{m.admin_open()}</a>
+			</li>
+		</ul>
+	</Panel>
+
+	<Panel title={m.admin_tv_account()}>
+		<p class="active__meta">{m.admin_tv_account_hint()}</p>
+		<form class="form" method="POST" action="?/createDisplay" use:enhance>
+			<label>
+				{m.field_username()}
+				<input name="username" required autocomplete="off" />
+			</label>
+			<label>
+				{m.field_password()}
+				<input name="password" type="password" required autocomplete="new-password" />
+			</label>
+			<label>
+				{m.field_password_confirm()}
+				<input name="password_confirm" type="password" required autocomplete="new-password" />
+			</label>
+			{#if errorFor('createDisplay')}
+				<p class="form-error" role="alert">{errorFor('createDisplay')}</p>
+			{/if}
+			{#if form?.action === 'createDisplay' && 'success' in form}
+				<p role="status">{m.admin_tv_account_created()}</p>
+			{/if}
+			<Button type="submit">{m.admin_tv_account_create()}</Button>
+		</form>
+	</Panel>
+
 	{#if active}
 		<Panel title={m.admin_characters()}>
 			{#if data.characters.length === 0}
