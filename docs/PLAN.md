@@ -142,6 +142,14 @@ TV = dedicated large-type layout.
    `effect.expired`.
 3. **Uploads, scenes & TV** — upload page, scene management, `/scene`, `/display`.
 4. **Combat** — initiative (ordered + spotlight), combat page, effect countdowns, combat log.
-5. **Inventory & trade** — item library, inventory grid, trade window.
+5. **Inventory & trade** — item library, inventory grid, trade window. *Built:* per-campaign item
+   library (`/admin/items`), GM give/take items and set gold per character
+   (`/admin/characters/[id]/inventory`), `/inventory` slot grid with item details and a single gold
+   currency (`characters.gold`), and `/trade` (pick a partner, offer items and gold, both **lock**,
+   both **accept**). Offer changes clear every lock/accept. The swap is one IMMEDIATE SQLite
+   transaction that re-reads both holdings (`src/lib/server/trades.ts`, rules in `src/lib/trade.ts`),
+   so a GM taking an item mid-trade cannot cause a double spend; each player can be in one open trade
+   at a time. Emits `trade.updated` (once per participant) and `character.updated`. *Not built yet:*
+   equipped slots, item icons (arrive with uploads), per-item stack limits beyond 9999.
 6. **Chat** — 1-on-1 messaging, unread badges.
 7. **Polish & v1.0.0** — animations, optional sounds, LAN QR, docs, first release.

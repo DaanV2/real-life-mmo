@@ -29,6 +29,22 @@ there as they become available. Dice stay physical.
 Your sheet updates by itself when the GM changes your resources or applies a status effect. Status
 effects show on your character page; tap or focus one to see its description and rounds left.
 
+### Inventory and trading
+
+**Inventory** shows your items as a grid of slots plus your gold. Tap an item to read its
+description. The GM hands out and takes away items.
+
+**Trade** lets you swap items and gold with another player:
+
+1. Pick a player to start a trade. Both of you see the same trade table and update live.
+2. Choose how many of each item (and how much gold) you offer. Changing an offer unlocks both sides.
+3. When you are happy, press **Lock my offer**. Once both offers are locked, each of you presses
+   **Accept trade**. The swap happens only when both have accepted.
+4. Either of you can **Cancel trade** at any time; nothing moves.
+
+If someone no longer owns what they offered (for example the GM took it), the trade is reset
+instead of completing.
+
 ## Coming back later
 
 Open the same address and log in at `/login` with your character name and password.

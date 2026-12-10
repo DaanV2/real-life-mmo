@@ -103,6 +103,12 @@
 		</Panel>
 	{/if}
 
+	{#if active}
+		<Panel title={m.items_title()}>
+			<a href={resolve('/(app)/admin/items')}>{m.items_link()}</a>
+		</Panel>
+	{/if}
+
 	{#if data.campaigns.length > 0}
 		<Panel title={m.admin_campaigns()}>
 			<ul class="campaigns">

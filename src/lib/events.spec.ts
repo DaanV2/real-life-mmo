@@ -14,6 +14,12 @@ describe('shouldDeliver', () => {
 		expect(shouldDeliver(event, player('u2'), 'c1')).toBe(false);
 	});
 
+	it('delivers trade updates to the participant they are emitted for', () => {
+		const trade: AppEvent = { type: 'trade.updated', campaignId: 'c1', userId: 'u1' };
+		expect(shouldDeliver(trade, player('u1'), 'c1')).toBe(true);
+		expect(shouldDeliver(trade, player('u2'), 'c1')).toBe(false);
+	});
+
 	it('sends the GM everything in the active campaign', () => {
 		const gm: Subscriber = { userId: 'gm', role: 'gm', campaignId: null };
 		expect(shouldDeliver(event, gm, 'c1')).toBe(true);
