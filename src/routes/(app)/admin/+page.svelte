@@ -48,6 +48,20 @@
 				</form>
 			</div>
 
+			<form class="join-qr" method="POST" action="?/joinQr" use:enhance>
+				<input type="hidden" name="campaign_id" value={active.id} />
+				<input type="hidden" name="hidden" value={data.joinQrHidden ? '0' : '1'} />
+				<p class="invite__hint">
+					{data.joinQrHidden ? m.admin_join_qr_hidden() : m.admin_join_qr_shown()}
+				</p>
+				<Button type="submit" variant="secondary">
+					{data.joinQrHidden ? m.admin_join_qr_show() : m.admin_join_qr_hide()}
+				</Button>
+			</form>
+			{#if errorFor('joinQr')}
+				<p class="form-error" role="alert">{errorFor('joinQr')}</p>
+			{/if}
+
 			<form class="form inline-form" method="POST" action="?/signupMode" use:enhance>
 				<input type="hidden" name="campaign_id" value={active.id} />
 				<label>
@@ -68,6 +82,28 @@
 		{:else}
 			<p>{m.admin_no_campaign()}</p>
 		{/if}
+	</Panel>
+
+	<Panel title={m.admin_lan_title()}>
+		<p class="active__meta">{m.admin_lan_hint()}</p>
+		<p class="lan__url">{data.lan.url}</p>
+		{#if data.lanUrls.length > 1}
+			<ul class="lan__others">
+				{#each data.lanUrls as other (other)}
+					<li>{other}</li>
+				{/each}
+			</ul>
+		{/if}
+		<svg
+			class="lan__qr"
+			viewBox="0 0 {data.lan.svg.size} {data.lan.svg.size}"
+			role="img"
+			aria-label={m.admin_lan_qr_label({ url: data.lan.url })}
+			shape-rendering="crispEdges"
+		>
+			<rect width={data.lan.svg.size} height={data.lan.svg.size} fill="#fff" />
+			<path d={data.lan.svg.path} fill="#000" />
+		</svg>
 	</Panel>
 
 	<Panel title={m.admin_table_tools()}>
@@ -264,6 +300,34 @@
 		font-family: var(--font-display);
 		font-size: var(--text-2xl);
 		color: var(--color-text);
+	}
+
+	.join-qr {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: center;
+		gap: var(--space-3);
+		margin-bottom: var(--space-4);
+	}
+
+	.lan__url {
+		margin: var(--space-2) 0;
+		font-family: var(--font-display);
+		font-size: var(--text-lg);
+		overflow-wrap: anywhere;
+	}
+
+	.lan__others {
+		margin: 0 0 var(--space-3);
+		padding-left: var(--space-4);
+		font-size: var(--text-sm);
+		color: var(--color-text-muted);
+	}
+
+	.lan__qr {
+		display: block;
+		width: min(100%, 240px);
+		height: auto;
 	}
 
 	.inline-form {

@@ -72,6 +72,18 @@ test('item icons, equipping, the GM trade monitor and the join QR on the TV', as
 		new RegExp(`/join\\?code=${code.replace('-', '')}`)
 	);
 
+	// The admin page shows the table address with its own QR, and can hide the join QR on the TV.
+	await gm.goto('/admin');
+	await expect(gm.getByRole('img', { name: /QR code that opens http/ })).toBeVisible();
+	await gm.getByRole('button', { name: 'Hide QR' }).click();
+	await expect(gm.getByRole('button', { name: 'Show QR' })).toBeVisible();
+	await gm.goto('/display');
+	await expect(gm.getByRole('list', { name: 'Equipped' }).first()).toBeVisible();
+	await expect(gm.getByRole('img', { name: /QR code that opens/ })).toHaveCount(0);
+	await gm.goto('/admin');
+	await gm.getByRole('button', { name: 'Show QR' }).click();
+	await expect(gm.getByRole('button', { name: 'Hide QR' })).toBeVisible();
+
 	// Alice puts the item on the table; the GM's read-only monitor lists the trade with its icon.
 	await bobPage.goto('/trade');
 	await page.goto('/trade');

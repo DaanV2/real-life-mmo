@@ -45,6 +45,7 @@ just try
 ## 2. Find the address
 
 On start the server prints the LAN URLs (for example `http://192.168.1.20:3000`) and a QR code.
+The same address and QR code are shown in **Admin** under **Table address**.
 Phones must be on the same Wi-Fi as the laptop. If the laptop is on a different network than the
 phones, or Wi-Fi has "client isolation" turned on (common on guest networks), phones cannot connect.
 A phone hotspot or a home router works well.
@@ -76,8 +77,8 @@ not blocked by your firewall.
    only ever shows `/display`, a full-screen party board (scene, characters with their resources and
    status effects, equipped items, damage/heal flashes, and the initiative order while a fight runs) that follows the game live. A QR code in
    the corner opens the sign-up page with the invite code filled in (it uses your LAN address
-   even when the TV browser runs on the laptop itself, and is hidden when sign-up is closed). As
-   GM you can also open `/display` yourself.
+   even when the TV browser runs on the laptop itself, and is hidden when sign-up is closed, or when you press **Hide QR** in **Admin** once everyone has
+   joined). As GM you can also open `/display` yourself.
 8. **Fights:** open **Initiative** and start an **ordered** fight (D&D style) or a **spotlight**
    fight (Daggerheart style); the first button matches the campaign's rules. Every finished
    character joins automatically; add NPCs with a name and initiative number. In an ordered fight set

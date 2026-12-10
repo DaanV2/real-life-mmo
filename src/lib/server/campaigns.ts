@@ -86,3 +86,14 @@ export function regenerateInviteCode(id: string): void {
 export function setSignupMode(id: string, mode: SignupMode): void {
 	getDb().update(campaigns).set({ signupMode: mode }).where(eq(campaigns.id, id)).run();
 }
+
+const joinQrKey = (campaignId: string) => `join_qr_hidden:${campaignId}`;
+
+/** Whether the GM hid the join QR on the TV for this campaign (stored in `settings`). */
+export function isJoinQrHidden(campaignId: string): boolean {
+	return readSetting<boolean>(getDb(), joinQrKey(campaignId)) === true;
+}
+
+export function setJoinQrHidden(campaignId: string, hidden: boolean): void {
+	writeSetting(getDb(), joinQrKey(campaignId), hidden);
+}

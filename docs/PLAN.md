@@ -32,7 +32,8 @@ the app tracks characters, combat, inventory, trade, chat and shows a party boar
 - Each campaign has a template, an **invite code** (6 chars, no look-alike characters) and a
   sign-up mode: `invite` (default) / `open` / `closed`.
 - **Joining:** the TV display shows a QR code for `/join?code=…` (code pre-filled); players can also
-  type the code on `/signup`. The GM can regenerate the code and hide the QR.
+  type the code on `/signup`. The GM can regenerate the code and hide the QR (a per-campaign
+  `join_qr_hidden:<campaign id>` row in `settings`; `/admin`).
 
 ## 3. Rule systems
 
@@ -71,25 +72,27 @@ No rules validation; the GM can edit anything afterwards in admin.
 | Route          | Who                 | Content |
 | -------------- | ------------------- | ------- |
 | `/setup`       | first run           | Create GM account + first campaign (only when no users exist) |
-| `/login`, `/signup`, `/join` | all  | Character name + password login; join via invite code / QR → character creation wizard |
+| `/login`, `/signup`, `/join` | all  | Character name + password login; join via invite code / QR (`/join?code=…` redirects to `/signup`) |
+| `/create`      | player              | Character creation wizard (portrait, species, class, stats, abilities); players without a finished character are sent here |
 | `/character`   | player              | Portrait, species/class/level, resource bars, attributes + modifiers, **status effects** (icon, name, rounds left, tooltip) |
 | `/combat`      | player              | Action cards (no dice — declare/reference), quick resource buttons (spend Hope, mark Stress, use slot), initiative strip, "your turn" alert |
 | `/inventory`   | player              | Slot grid, item details, equipped, currency |
 | `/trade`       | player              | Two-sided trade: offer items/currency → both **lock** → both **accept** → atomic swap |
-| `/chat`        | player / GM         | 1-on-1 conversations, unread badges |
+| `/chat`, `/chat/[id]` | player / GM  | Contact list with unread badges; 1-on-1 conversation |
 | `/initiative`  | GM (players read-only) | Combatants (PCs + NPCs), reorder, next turn/round, effect durations tick per round |
 | `/scene`       | all                 | Current scene background, title, flavour text |
 | `/uploads`     | GM (players: portraits only) | Drag-and-drop multi-file upload by category: backgrounds, portraits, item icons, status icons. Files land in `data/uploads/<category>/` |
-| `/admin`       | GM                  | Users, characters (live edit), templates, item library, status effect library, scenes, give/take items, open-trade monitor (`/admin/trades`), combat control, sign-up settings, LAN URL + QR |
-| `/display`     | TV                  | 16:9 full-screen party board: pixel-art scene background, party HP/resources + status icons, initiative/spotlight order, damage/heal flashes |
+| `/admin`       | GM                  | Campaigns (create, switch, invite code, sign-up mode, hide the TV join QR), TV account, table address (LAN URL + QR), character list. Sub-pages: `/admin/characters/[id]` (live edit, status effects) and `/admin/characters/[id]/inventory` (give/take items, gold), `/admin/templates` (custom rule systems), `/admin/items` (item library), `/admin/scenes`, `/admin/trades` (read-only open-trade monitor). Combat is run from `/initiative`. |
+| `/display`     | TV (and GM)         | 16:9 full-screen party board: pixel-art scene background, party HP/resources + status icons, equipped items, initiative/spotlight order, join QR, damage/heal flashes |
+| `/logout`, `/uploads/[category]/[file]`, `/api/events`, `/api/upload`, `/api/portrait` | - | Sign out; serves uploaded images; the SSE stream; one-file-per-request upload; portrait upload |
 
 ### 5.1 Portrait capture (selfie / camera)
 
 - Primary: `<input type="file" accept="image/*" capture="user">` — opens the front camera on
   phones/tablets and **works over plain `http://<lan-ip>`** (no secure context needed). Laptops
   fall back to a normal file picker.
-- Enhanced: live camera preview via `getUserMedia` only when `window.isSecureContext` is true
-  (localhost or optional HTTPS); hidden otherwise.
+- Enhanced *(planned, not built)*: live camera preview via `getUserMedia` only when
+  `window.isSecureContext` is true (localhost or optional HTTPS); hidden otherwise.
 - After capture: client-side square crop + resize (e.g. 512×512 WebP) on a `<canvas>`, optional
   "pixelate" filter for the game look, then upload to `data/uploads/portraits/`.
 
@@ -98,20 +101,29 @@ TV = dedicated large-type layout.
 
 ## 6. Data model (first pass)
 
-`users`, `sessions`, `settings`, `campaigns` (template ref, active scene, signup mode),
-`templates` (custom), `characters` (attributes/resources as JSON per template), `abilities`,
-`items`, `inventory_entries`, `status_effects`, `character_effects` (duration), `trades`,
-`trade_offers`, `messages`, `encounters`, `combatants`, `scenes`, `uploads`.
+As built (`src/lib/server/db/schema.ts`): `campaigns` (template id, invite code, signup mode, active
+scene), `users` (staff and players; a player *is* a character), `sessions`, `settings` (key/value:
+active campaign, per-campaign join-QR toggle), `templates` (custom rule systems), `characters`
+(attributes, resources, stats and abilities as JSON, gold, portrait file), `status_effects`
+(per-campaign library), `character_effects` (rounds left), `scenes`, `items`, `inventory_entries`,
+`trades`, `trade_offers`, `chat_messages`, `encounters`, `combatants`, `combat_log`. There are no
+`abilities` or `uploads` tables: abilities live on the character and uploaded files are only on
+disk in `data/uploads/<category>/`.
 
 ## 7. Realtime events (SSE, filtered per role/user)
 
-`character.updated`, `effect.applied`, `effect.expired`, `chat.message`, `trade.updated`,
-`initiative.updated`, `scene.changed`, `toast`.
+`character.updated`, `effect.applied`, `effect.expired`, `chat.message` (sender and recipient
+only), `trade.updated` (one per participant), `initiative.updated`, `scene.changed` (also sent when
+the GM toggles the join QR). The client reacts by invalidating its loads; there is no `toast`
+event. Delivery rules: `shouldDeliver` in `src/lib/events.ts`.
 
 ## 8. Hosting & setup
 
-- Binds `0.0.0.0`; on start prints LAN URL(s) + terminal QR code (also shown in admin).
-- Optional mDNS name (`http://rlmmo.local`).
+- Binds `0.0.0.0`; on start prints LAN URL(s) + terminal QR code (also shown in `/admin` as
+  "Table address", drawn as SVG on the server so it works offline).
+- Optional mDNS name (`http://rlmmo.local`): **not built**. It needs an extra dependency and does
+  not work on every phone or network; use the LAN URL or QR. `ORIGIN` already supports a custom
+  hostname if you set one up yourself.
 - All state in `data/` (SQLite + uploads) — the only thing to back up.
 - **Node bundle:** download release zip → `start.bat` / `start.sh` (checks Node ≥ 22.17, loads `.env`, starts server). Migrations run automatically at app startup.
 - **Docker:** `docker compose up -d` with `./data` volume.
@@ -150,7 +162,7 @@ TV = dedicated large-type layout.
    flashes) driven by the SSE stream (`scene.changed` added). A GM-created **TV account** (role
    `display`) logs in once on the TV. The TV also shows a **join QR** (`/join?code=…`, drawn as SVG
    on the server from the `qrcode-terminal` encoder, so it works offline; hidden when sign-up is
-   closed) and each character's equipped items. *Left out:* the GM toggle to hide the QR, and the
+   closed) and each character's equipped items. The GM can hide the QR from `/admin` (M7). The
    initiative strip arrived with M4.
 4. **Combat** — initiative (ordered + spotlight), combat page, effect countdowns, combat log.
    *Built:* `/initiative` (GM runs the fight, players read-only) and `/combat` (initiative order,
@@ -184,4 +196,8 @@ TV = dedicated large-type layout.
    recipient (not the GM or TV unless they are one of the two); the client invalidates
    `CHAT_DEPENDENCY` and the Chat nav item shows the unread total. Messages are plain text, max 1000
    characters, no editing or deleting.
-7. **Polish & v1.0.0** — animations, optional sounds, LAN QR, docs, first release.
+7. **Polish & v1.0.0** — animations, optional sounds, LAN QR, docs, first release. *Built so far
+   (part B):* the table address (LAN URL + QR) in `/admin`, the GM toggle to hide the join QR on the
+   TV, and a docs accuracy pass against the code. The startup banner with LAN URLs and a terminal QR
+   already shipped in M1. *Not built:* mDNS (see section 8). Animations and sounds are tracked
+   separately and are not part of this entry; the first release is not cut yet.

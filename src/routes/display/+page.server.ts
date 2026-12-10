@@ -1,7 +1,7 @@
 import { PORT } from '$app/env/private';
 import { CHARACTER_DEPENDENCY } from '#lib/events.ts';
 import { joinBase, joinUrl, type QrSvg } from '#lib/qr.ts';
-import { findTemplate } from '#lib/server/campaigns.ts';
+import { findTemplate, isJoinQrHidden } from '#lib/server/campaigns.ts';
 import { getCombatState } from '#lib/server/combat.ts';
 import { getLanUrls } from '#lib/server/lan.ts';
 import { listParty } from '#lib/server/party.ts';
@@ -17,9 +17,9 @@ export const load: PageServerLoad = ({ locals, depends, url }) => {
 	const scene = campaign ? getActiveScene(campaign) : undefined;
 
 	// Players scan this to open the sign-up page with the invite code filled in. Not shown when
-	// sign-up is closed, because the link would lead nowhere.
+	// sign-up is closed (the link would lead nowhere) or the GM hid it.
 	let join: { url: string; code: string; svg: QrSvg } | null = null;
-	if (campaign && campaign.signupMode !== 'closed') {
+	if (campaign && campaign.signupMode !== 'closed' && !isJoinQrHidden(campaign.id)) {
 		const link = joinUrl(joinBase(url.origin, getLanUrls(PORT)), campaign.inviteCode);
 		join = { url: link, code: campaign.inviteCode, svg: qrSvg(link) };
 	}

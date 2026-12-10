@@ -4,12 +4,12 @@
 
 Runs on every pull request and on pushes to `main` (older runs of the same PR/branch are cancelled):
 
-| Job      | What it does                                                                                  |
-| -------- | --------------------------------------------------------------------------------------------- |
-| `lint`   | `npm run lint` (prettier + eslint), `npm run check` (svelte-check), Vitest                    |
-| `e2e`    | Installs Playwright Chromium + WebKit, runs `npm run test:e2e`; uploads the report on failure |
-| `build`  | `npm run build`                                                                               |
-| `docker` | Builds the Docker image for linux/amd64 (no push) to catch Dockerfile breakage                |
+| Job      | What it does                                                                         |
+| -------- | ------------------------------------------------------------------------------------ |
+| `lint`   | `npm run lint` (prettier + eslint), `npm run check` (svelte-check), Vitest           |
+| `e2e`    | Installs Playwright Chromium, runs `npm run test:e2e`; uploads the report on failure |
+| `build`  | `npm run build`                                                                      |
+| `docker` | Builds the Docker image for linux/amd64 (no push) to catch Dockerfile breakage       |
 
 `pr-title.yml` checks that the PR title is a [Conventional Commit](https://www.conventionalcommits.org/).
 

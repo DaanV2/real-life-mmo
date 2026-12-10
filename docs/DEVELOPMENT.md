@@ -68,6 +68,7 @@ src/
   routes/(app)/          app shell (bottom tabs on phones, side nav on tablet+) and pages
   routes/display/        full-screen TV board (no nav); subscribes to the same SSE stream
   routes/api/upload/     one-file-per-request image upload (rules in lib/upload-rules.ts)
+  lib/server/lan.ts      LAN URLs + startup banner; server/qr.ts draws QR codes as SVG (lib/qr.ts)
   lib/server/scenes.ts   scenes + the active scene (emits `scene.changed`)
   lib/initiative.ts      combat rules (turn order, rounds, effect countdown; unit tested)
   lib/server/combat.ts   encounter, combatants and combat log (emits `initiative.updated`)
