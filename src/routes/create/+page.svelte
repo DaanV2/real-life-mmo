@@ -5,6 +5,7 @@
 	import { ABILITIES_MAX, defaultSheet, type Ability, type SheetError } from '#lib/character.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import {
+		abilityFieldLabels,
 		attributeModifier,
 		formatModifier,
 		localize,
@@ -17,6 +18,7 @@
 
 	// The form below holds every step; steps are only hidden, so all fields are submitted at once.
 	const template = $derived(data.template);
+	const abilityLabels = $derived(abilityFieldLabels(data.template));
 	// Starting values only: the player's edits live in this state until the form is submitted.
 	const sheet = $state(untrack(() => defaultSheet(data.template)));
 	let abilities = $state<Ability[]>([]);
@@ -273,14 +275,22 @@
 							{/if}
 						</label>
 						<div class="ability__row">
-							<label>
-								{m.field_ability_cost()}
-								<input name="ability.cost" maxlength="40" bind:value={ability.cost} />
-							</label>
-							<label>
-								{m.field_ability_range()}
-								<input name="ability.range" maxlength="40" bind:value={ability.range} />
-							</label>
+							{#if abilityLabels.cost !== null}
+								<label>
+									{abilityLabels.cost}
+									<input name="ability.cost" maxlength="40" bind:value={ability.cost} />
+								</label>
+							{:else}
+								<input type="hidden" name="ability.cost" value="" />
+							{/if}
+							{#if abilityLabels.range !== null}
+								<label>
+									{abilityLabels.range}
+									<input name="ability.range" maxlength="40" bind:value={ability.range} />
+								</label>
+							{:else}
+								<input type="hidden" name="ability.range" value="" />
+							{/if}
 						</div>
 						<label>
 							{m.field_ability_description()}

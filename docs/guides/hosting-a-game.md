@@ -84,6 +84,12 @@ not blocked by your firewall.
    character in the fight loses one round and disappears at zero. Players see the order, a "your
    turn" alert and the combat log on **Combat**, and the TV shows the same order. **End the fight**
    when it is over; NPCs are removed, the log stays.
+9. **Your own rule system:** besides D&D 5e and Daggerheart you can build one under
+   **Admin > Custom rule systems**: name it, define attributes (range and default), resources (bar or
+   pips, colour, starting maximum), free-entry stats, how modifiers and proficiency are shown, what
+   species and class are called, and the labels of the ability cost and range fields (leave one empty
+   to hide it). Pick it when you create a campaign. You can edit it later; characters keep their
+   values and new rows start at their defaults. A rule system a campaign uses cannot be deleted.
 
 ## 5. Back up and upgrade
 

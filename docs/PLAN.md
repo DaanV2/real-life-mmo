@@ -135,8 +135,11 @@ TV = dedicated large-type layout.
 1. **Foundation** — scaffold, Paraglide, CI, Docker + bundle scripts, DB schema/migrations, auth,
    `/setup`, pixel UI kit (panel, bar, pips, button, slot, tooltip, tabs), responsive shell.
 2. **Characters** — templates (D&D, Daggerheart, custom editor), sign-up wizard, character page,
-   status effects, GM live edit, SSE plumbing. *Built:* all of the above except the custom template
-   editor. Status effects use a per-campaign library (created on first use) with optional rounds left;
+   status effects, GM live edit, SSE plumbing. *Built:* all of the above, including the custom
+   template editor (`/admin/templates`: attributes, resources, stats, modifier/proficiency/initiative
+   modes, species/class labels and suggestions, ability cost/range labels; stored in `templates`,
+   picked when creating a campaign; keys of saved rows stay stable; a template used by a campaign
+   cannot be deleted; no row reordering yet). Status effects use a per-campaign library (created on first use) with optional rounds left;
    icons arrive with uploads (M3), per-round countdown with initiative (M4), and the TV subscribes
    to the same event stream in M3. Events emitted so far: `character.updated`, `effect.applied`,
    `effect.expired`.

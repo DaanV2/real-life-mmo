@@ -4,7 +4,7 @@
 	import { formErrorMessage } from '#lib/form-errors.ts';
 	import { formatInviteCode } from '#lib/invite-code.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { findBuiltinTemplate, localize } from '#lib/templates/index.ts';
+	import { localize } from '#lib/templates/index.ts';
 	import { Button, Panel } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
@@ -18,7 +18,7 @@
 	};
 
 	function templateName(id: string): string {
-		const template = findBuiltinTemplate(id);
+		const template = data.templates.find((t) => t.id === id);
 		return template ? localize(template.name) : id;
 	}
 
@@ -144,6 +144,10 @@
 			{/if}
 		</Panel>
 	{/if}
+
+	<Panel title={m.tpl_title()}>
+		<a href={resolve('/(app)/admin/templates')}>{m.tpl_link()}</a>
+	</Panel>
 
 	{#if active}
 		<Panel title={m.items_title()}>

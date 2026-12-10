@@ -11,6 +11,7 @@ import {
 	setSignupMode
 } from '#lib/server/campaigns.ts';
 import { listCampaignCharacters } from '#lib/server/characters.ts';
+import { listCustomTemplates } from '#lib/server/templates.ts';
 import { createUser, findStaffUser } from '#lib/server/auth.ts';
 import { formString, readCredentials } from '#lib/server/credentials.ts';
 import { SIGNUP_MODES, type SignupMode } from '#lib/server/db/schema.ts';
@@ -21,7 +22,10 @@ export const load: PageServerLoad = ({ locals }) => ({
 	activeId: locals.campaign?.id ?? null,
 	campaigns: listCampaigns(),
 	characters: locals.campaign ? listCampaignCharacters(locals.campaign.id) : [],
-	templates: BUILTIN_TEMPLATES.map((t) => ({ id: t.id, name: t.name })),
+	templates: [...BUILTIN_TEMPLATES, ...listCustomTemplates()].map((t) => ({
+		id: t.id,
+		name: t.name
+	})),
 	signupModes: SIGNUP_MODES
 });
 
