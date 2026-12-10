@@ -84,9 +84,13 @@
 									class="effect"
 									aria-label={m.effects_icon_fallback({ name: effect.name })}
 								>
-									<span class="effect__glyph" aria-hidden="true">
-										{effect.name.charAt(0).toUpperCase()}
-									</span>
+									{#if effect.icon}
+										<img class="effect__icon" src={effect.icon} alt="" width="24" height="24" />
+									{:else}
+										<span class="effect__glyph" aria-hidden="true">
+											{effect.name.charAt(0).toUpperCase()}
+										</span>
+									{/if}
 									<span class="effect__name">{effect.name}</span>
 									{#if effect.roundsLeft !== null}
 										<span class="effect__rounds">{effect.roundsLeft}</span>
@@ -308,6 +312,13 @@
 		font-family: var(--font-display);
 		font-size: var(--text-xs);
 		font-weight: 600;
+	}
+
+	.effect__icon {
+		width: 24px;
+		height: 24px;
+		object-fit: contain;
+		image-rendering: pixelated;
 	}
 
 	.effect__rounds {

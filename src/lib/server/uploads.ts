@@ -1,22 +1,18 @@
 import { randomBytes } from 'node:crypto';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { DATA_DIR } from '$app/env/private';
 import { detectImageType, type ImageType } from '#lib/image-type.ts';
+import type { UploadCategory } from '#lib/upload-rules.ts';
 
 // Uploaded files live in `${DATA_DIR}/uploads/<category>/` and are served by
-// src/routes/uploads/[category]/[file]/+server.ts. More categories (backgrounds, item icons...)
-// arrive with the upload page in milestone 3.
+// src/routes/uploads/[category]/[file]/+server.ts. Categories and who may use them live in
+// #lib/upload-rules.ts.
 
-export const UPLOAD_CATEGORIES = ['portraits'] as const;
-export type UploadCategory = (typeof UPLOAD_CATEGORIES)[number];
+export { UPLOAD_CATEGORIES, isUploadCategory, type UploadCategory } from '#lib/upload-rules.ts';
 
 /** Names we generate ourselves: random hex + known extension. Anything else is rejected. */
 const FILE_NAME = /^[a-z0-9-]+\.(png|jpg|webp|gif)$/;
-
-export function isUploadCategory(value: string): value is UploadCategory {
-	return (UPLOAD_CATEGORIES as readonly string[]).includes(value);
-}
 
 export function isSafeFileName(name: string): boolean {
 	return FILE_NAME.test(name);
@@ -53,6 +49,30 @@ export async function readUpload(category: UploadCategory, name: string): Promis
 	} catch {
 		return null;
 	}
+}
+
+export interface UploadedFile {
+	name: string;
+	url: string;
+}
+
+/** Files in a category, newest first. */
+export async function listUploads(category: UploadCategory): Promise<UploadedFile[]> {
+	const dir = path.resolve(process.cwd(), DATA_DIR, 'uploads', category);
+	let names: string[];
+	try {
+		names = await readdir(dir);
+	} catch {
+		return [];
+	}
+	const files = await Promise.all(
+		names
+			.filter(isSafeFileName)
+			.map(async (name) => ({ name, mtime: (await stat(path.join(dir, name))).mtimeMs }))
+	);
+	return files
+		.sort((a, b) => b.mtime - a.mtime)
+		.map(({ name }) => ({ name, url: uploadUrl(category, name) }));
 }
 
 export async function deleteUpload(category: UploadCategory, name: string): Promise<void> {

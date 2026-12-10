@@ -140,7 +140,13 @@ TV = dedicated large-type layout.
    icons arrive with uploads (M3), per-round countdown with initiative (M4), and the TV subscribes
    to the same event stream in M3. Events emitted so far: `character.updated`, `effect.applied`,
    `effect.expired`.
-3. **Uploads, scenes & TV** — upload page, scene management, `/scene`, `/display`.
+3. **Uploads, scenes & TV** — upload page, scene management, `/scene`, `/display`. *Built:* `/uploads`
+   (GM: backgrounds, item icons, status icons, multi-file drag and drop, delete; players: portrait),
+   `/admin/scenes` (create/edit/delete, one active scene per campaign), `/scene`, and `/display`
+   (scene background + title, party resources and status effects with icons, HP damage/heal
+   flashes) driven by the SSE stream (`scene.changed` added). A GM-created **TV account** (role
+   `display`) logs in once on the TV. *Left out:* the join QR on the TV (M7 with the LAN QR) and the
+   initiative strip (M4); item icons can be uploaded but are used from M5.
 4. **Combat** — initiative (ordered + spotlight), combat page, effect countdowns, combat log.
 5. **Inventory & trade** — item library, inventory grid, trade window. *Built:* per-campaign item
    library (`/admin/items`), GM give/take items and set gold per character

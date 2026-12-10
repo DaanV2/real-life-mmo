@@ -54,8 +54,9 @@ is unavailable on phones. Portrait capture uses a file input with `capture`, whi
 
 ## Data
 
-Everything that matters lives in `DATA_DIR` (default `./data`): the SQLite database `app.db` and,
-later, `uploads/`. Back up that folder to keep your campaign; delete it to start fresh. Stop the
+Everything that matters lives in `DATA_DIR` (default `./data`): the SQLite database `app.db` and
+`uploads/<category>/` (`portraits`, `backgrounds`, `item-icons`, `status-icons`). Images are sent one
+file per request, so `MAX_UPLOAD_MB`/`BODY_SIZE_LIMIT` apply per file. Back up that folder to keep your campaign; delete it to start fresh. Stop the
 server before copying it, or copy the whole folder while idle, so the database is consistent.
 
 ## Upgrading

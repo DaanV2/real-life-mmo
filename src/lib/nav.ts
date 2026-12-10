@@ -59,6 +59,13 @@ export const NAV_ITEMS: NavItem[] = [
 		icon: 'scene',
 		roles: PLAYER_AND_GM
 	},
+	{
+		route: '/(app)/uploads',
+		href: '/uploads',
+		label: m.nav_uploads,
+		icon: 'upload',
+		roles: PLAYER_AND_GM
+	},
 	{ route: '/(app)/admin', href: '/admin', label: m.nav_admin, icon: 'admin', roles: ['gm'] },
 	{ route: '/display', href: '/display', label: m.nav_display, icon: 'display', roles: ['gm'] }
 ];

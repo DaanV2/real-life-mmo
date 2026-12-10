@@ -2,12 +2,47 @@ import { and, asc, eq } from 'drizzle-orm';
 import { getDb } from './db';
 import { characterEffects, statusEffects } from './db/schema';
 import { emit } from './events';
+import { uploadUrl } from './uploads';
 
 export interface ActiveEffect {
 	id: string;
 	name: string;
 	description: string;
 	roundsLeft: number | null;
+	/** URL of the effect's icon from the library, or null (a letter is shown instead). */
+	icon: string | null;
+}
+
+export interface LibraryEffect {
+	id: string;
+	name: string;
+	icon: string | null;
+}
+
+export function listEffectLibrary(campaignId: string): LibraryEffect[] {
+	return getDb()
+		.select({ id: statusEffects.id, name: statusEffects.name, icon: statusEffects.icon })
+		.from(statusEffects)
+		.where(eq(statusEffects.campaignId, campaignId))
+		.orderBy(asc(statusEffects.name))
+		.all()
+		.map((row) => ({ ...row, icon: row.icon ? uploadUrl('status-icons', row.icon) : null }));
+}
+
+/** Sets (or clears, with null) the icon of a library effect. False when it isn't in the campaign. */
+export function setEffectIcon(campaignId: string, effectId: string, icon: string | null): boolean {
+	const result = getDb()
+		.update(statusEffects)
+		.set({ icon })
+		.where(and(eq(statusEffects.id, effectId), eq(statusEffects.campaignId, campaignId)))
+		.run();
+	if (result.changes > 0) emit({ type: 'effect.applied', campaignId, userId: '' });
+	return result.changes > 0;
+}
+
+/** Clears a deleted icon file from every effect that used it. */
+export function clearEffectIcon(icon: string): void {
+	getDb().update(statusEffects).set({ icon: null }).where(eq(statusEffects.icon, icon)).run();
 }
 
 export function listCharacterEffects(userId: string): ActiveEffect[] {
@@ -16,13 +51,15 @@ export function listCharacterEffects(userId: string): ActiveEffect[] {
 			id: characterEffects.id,
 			name: statusEffects.name,
 			description: statusEffects.description,
-			roundsLeft: characterEffects.roundsLeft
+			roundsLeft: characterEffects.roundsLeft,
+			icon: statusEffects.icon
 		})
 		.from(characterEffects)
 		.innerJoin(statusEffects, eq(statusEffects.id, characterEffects.effectId))
 		.where(eq(characterEffects.userId, userId))
 		.orderBy(asc(characterEffects.createdAt), asc(statusEffects.name))
-		.all();
+		.all()
+		.map((row) => ({ ...row, icon: row.icon ? uploadUrl('status-icons', row.icon) : null }));
 }
 
 /** Names already in the campaign's library, offered as suggestions when applying an effect. */
