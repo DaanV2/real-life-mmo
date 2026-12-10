@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Icon from '#lib/components/Icon.svelte';
+	import LiveUpdates from '#lib/components/LiveUpdates.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import { isActive, navItemsFor, splitForPhone } from '#lib/nav.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -26,6 +27,8 @@
 	let moreOpen = $state(false);
 	afterNavigate(() => (moreOpen = false));
 </script>
+
+<LiveUpdates />
 
 <svelte:window onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && (moreOpen = false)} />
 
