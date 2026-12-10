@@ -1,13 +1,20 @@
 import { fail } from '@sveltejs/kit';
+import { PORT } from '$app/env/private';
+import { joinBase, type QrSvg } from '#lib/qr.ts';
+import { emit } from '#lib/server/events.ts';
+import { getLanUrls } from '#lib/server/lan.ts';
+import { qrSvg } from '#lib/server/qr.ts';
 import { BUILTIN_TEMPLATES } from '#lib/templates/index.ts';
 import {
 	cleanCampaignName,
 	createCampaign,
 	findTemplate,
 	getCampaign,
+	isJoinQrHidden,
 	listCampaigns,
 	regenerateInviteCode,
 	setActiveCampaign,
+	setJoinQrHidden,
 	setSignupMode
 } from '#lib/server/campaigns.ts';
 import { listCampaignCharacters } from '#lib/server/characters.ts';
@@ -18,16 +25,25 @@ import { SIGNUP_MODES, type SignupMode } from '#lib/server/db/schema.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 // Only reachable by the GM (route guard in hooks.server.ts).
-export const load: PageServerLoad = ({ locals }) => ({
-	activeId: locals.campaign?.id ?? null,
-	campaigns: listCampaigns(),
-	characters: locals.campaign ? listCampaignCharacters(locals.campaign.id) : [],
-	templates: [...BUILTIN_TEMPLATES, ...listCustomTemplates()].map((t) => ({
-		id: t.id,
-		name: t.name
-	})),
-	signupModes: SIGNUP_MODES
-});
+export const load: PageServerLoad = ({ locals, url }) => {
+	// The address phones open: the LAN URL when the GM browses on the laptop itself.
+	const lanUrls = getLanUrls(PORT);
+	const base = joinBase(url.origin, lanUrls);
+	const lan: { url: string; svg: QrSvg } = { url: base, svg: qrSvg(base) };
+	return {
+		lan,
+		lanUrls,
+		joinQrHidden: locals.campaign ? isJoinQrHidden(locals.campaign.id) : false,
+		activeId: locals.campaign?.id ?? null,
+		campaigns: listCampaigns(),
+		characters: locals.campaign ? listCampaignCharacters(locals.campaign.id) : [],
+		templates: [...BUILTIN_TEMPLATES, ...listCustomTemplates()].map((t) => ({
+			id: t.id,
+			name: t.name
+		})),
+		signupModes: SIGNUP_MODES
+	};
+};
 
 /** Reads the `campaign_id` field and checks the campaign exists. */
 function campaignFrom(data: FormData) {
@@ -79,6 +95,18 @@ export const actions: Actions = {
 		}
 		regenerateInviteCode(campaign.id);
 		return { action: 'regenerate' as const, success: true };
+	},
+
+	// Hides or shows the join QR on the TV.
+	joinQr: async ({ request }) => {
+		const data = await request.formData();
+		const campaign = campaignFrom(data);
+		if (!campaign) {
+			return fail(404, { action: 'joinQr' as const, error: 'campaign_missing' as const });
+		}
+		setJoinQrHidden(campaign.id, data.get('hidden') === '1');
+		emit({ type: 'scene.changed', campaignId: campaign.id, userId: '' });
+		return { action: 'joinQr' as const, success: true };
 	},
 
 	signupMode: async ({ request }) => {
