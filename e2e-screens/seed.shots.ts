@@ -199,7 +199,7 @@ test('seed the demo table', async ({ browser, page: gm }) => {
 	});
 
 	// GM: damage, stress and effects.
-	await test.step("damage, stress, effects", async ()=>{
+	await test.step('damage, stress, effects', async () => {
 		const hurt: Array<[number, string, number]> = [
 			[1, 'HP', 2],
 			[2, 'HP', 5],
@@ -232,10 +232,10 @@ test('seed the demo table', async ({ browser, page: gm }) => {
 			await gm.getByRole('button', { name: 'Apply effect' }).click();
 			await expect(gm.getByRole('button', { name: `Remove ${effect}` })).toBeVisible();
 		}
-	})
+	});
 
 	// Chat: the GM writes to Aria and she has not read it yet.
-	await test.step("chat", async() => {
+	await test.step('chat', async () => {
 		await gm.goto('/chat');
 		await gm
 			.getByRole('link', { name: new RegExp(PLAYERS[0].name) })
@@ -244,17 +244,17 @@ test('seed the demo table', async ({ browser, page: gm }) => {
 		await gm.getByLabel('Message').fill('The harbour bell tolls. Roll for courage, Aria.');
 		await gm.getByRole('button', { name: 'Send' }).click();
 		await expect(gm.getByText('The harbour bell tolls.')).toBeVisible();
-	})
+	});
 
 	// A fight in progress.
-	await test.step("combat", async () => {
+	await test.step('combat', async () => {
 		await gm.goto('/initiative');
 		await gm.getByRole('button', { name: 'Start an ordered fight' }).click();
 		await gm.getByLabel('NPC name').fill('Harbour Drowned');
 		await gm.getByRole('textbox', { name: 'Initiative', exact: true }).first().fill('14');
 		await gm.getByRole('button', { name: 'Add NPC' }).click();
 		await expect(gm.getByRole('list', { name: 'Turn order' })).toContainText('Harbour Drowned');
-	})
+	});
 
 	// An open trade between Aria and Borin.
 	await test.step('trades', async () => {

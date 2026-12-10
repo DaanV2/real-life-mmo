@@ -36,7 +36,7 @@ for (const [device, use] of Object.entries(DEVICES)) {
 
 export default defineConfig({
 	expect: {
-		timeout: 5_000,
+		timeout: 5_000
 	},
 	testDir: 'e2e-screens',
 	workers: 4,

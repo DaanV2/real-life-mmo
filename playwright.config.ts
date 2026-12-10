@@ -5,7 +5,7 @@ const PORT = 4173;
 
 const config = defineConfig({
 	expect: {
-		timeout: 5_000,
+		timeout: 5_000
 	},
 	testDir: 'e2e',
 	testMatch: '**/*.e2e.ts',
