@@ -35,9 +35,12 @@ async function pause(page: Page) {
 
 test('seed the demo table', async ({ browser, page: gm }) => {
 	mkdirSync(statePath('x', true), { recursive: true });
+	gm.setDefaultTimeout(10_000);
+	gm.setDefaultNavigationTimeout(10_000);
 
 	// GM account and campaign.
 	await gm.goto('/');
+
 	await expect(gm).toHaveURL(/\/setup$/);
 	await gm.getByLabel('Username').fill(GM.username);
 	await gm.getByLabel('Password', { exact: true }).fill(GM.password);
@@ -72,9 +75,7 @@ test('seed the demo table', async ({ browser, page: gm }) => {
 
 	// Coins: the D&D preset (copper to platinum) next to the starting gold.
 	await gm.goto('/admin/currencies');
-	await gm
-		.getByLabel('Preset', { exact: true })
-		.selectOption({ label: 'D&D (copper to platinum)' });
+	await gm.locator('select[name="preset"]').selectOption({ label: 'D&D (copper to platinum)' });
 	await gm.getByRole('button', { name: 'Add missing coins' }).click();
 	await expect(gm.getByLabel('Edit Platinum')).toBeVisible();
 
