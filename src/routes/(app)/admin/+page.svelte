@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import Icon from '#lib/components/Icon.svelte';
 	import { formErrorMessage } from '#lib/form-errors.ts';
 	import { formatInviteCode } from '#lib/invite-code.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -16,6 +17,54 @@
 		open: m.signup_mode_open,
 		closed: m.signup_mode_closed
 	};
+
+	// Everything the GM can open from here; the tools needing a campaign are hidden without one.
+	const tools = $derived(
+		[
+			{
+				href: resolve('/(app)/admin/scenes'),
+				icon: 'scene' as const,
+				title: m.admin_scenes,
+				hint: m.admin_tool_scenes
+			},
+			{
+				href: resolve('/(app)/admin/items'),
+				icon: 'inventory' as const,
+				title: m.items_title,
+				hint: m.admin_tool_items
+			},
+			{
+				href: resolve('/(app)/admin/currencies'),
+				icon: 'coin' as const,
+				title: m.currencies_title,
+				hint: m.admin_tool_currencies
+			},
+			{
+				href: resolve('/(app)/admin/trades'),
+				icon: 'trade' as const,
+				title: m.trades_title,
+				hint: m.admin_tool_trades
+			},
+			{
+				href: resolve('/(app)/admin/templates'),
+				icon: 'rules' as const,
+				title: m.tpl_title,
+				hint: m.admin_tool_templates
+			},
+			{
+				href: resolve('/(app)/uploads'),
+				icon: 'upload' as const,
+				title: m.nav_uploads,
+				hint: m.admin_tool_uploads
+			},
+			{
+				href: resolve('/display'),
+				icon: 'display' as const,
+				title: m.nav_display,
+				hint: m.admin_tool_display
+			}
+		].filter((tool) => active || !/\/(scenes|items|currencies|trades)$/.test(tool.href))
+	);
 
 	function templateName(id: string): string {
 		const template = data.templates.find((t) => t.id === id);
@@ -106,22 +155,23 @@
 		</svg>
 	</Panel>
 
-	<Panel title={m.admin_table_tools()}>
-		<ul class="campaigns">
-			<li class="campaigns__item">
-				<span class="campaigns__name">{m.admin_scenes()}</span>
-				<a href={resolve('/(app)/admin/scenes')}>{m.admin_open()}</a>
-			</li>
-			<li class="campaigns__item">
-				<span class="campaigns__name">{m.nav_uploads()}</span>
-				<a href={resolve('/(app)/uploads')}>{m.admin_open()}</a>
-			</li>
-			<li class="campaigns__item">
-				<span class="campaigns__name">{m.nav_display()}</span>
-				<a href={resolve('/display')}>{m.admin_open()}</a>
-			</li>
-		</ul>
-	</Panel>
+	<div class="tools">
+		<Panel title={m.admin_table_tools()}>
+			<ul class="tool-grid">
+				{#each tools as tool (tool.href)}
+					<li>
+						<a class="tool" href={tool.href}>
+							<Icon name={tool.icon} size={28} />
+							<span class="tool__text">
+								<strong>{tool.title()}</strong>
+								<span class="tool__hint">{tool.hint()}</span>
+							</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</Panel>
+	</div>
 
 	<Panel title={m.admin_tv_account()}>
 		<p class="active__meta">{m.admin_tv_account_hint()}</p>
@@ -178,19 +228,6 @@
 					{/each}
 				</ul>
 			{/if}
-		</Panel>
-	{/if}
-
-	<Panel title={m.tpl_title()}>
-		<a href={resolve('/(app)/admin/templates')}>{m.tpl_link()}</a>
-	</Panel>
-
-	{#if active}
-		<Panel title={m.items_title()}>
-			<a href={resolve('/(app)/admin/items')}>{m.items_link()}</a>
-		</Panel>
-		<Panel title={m.trades_title()}>
-			<a href={resolve('/(app)/admin/trades')}>{m.trades_link()}</a>
 		</Panel>
 	{/if}
 
@@ -266,6 +303,55 @@
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			align-items: start;
 		}
+	}
+
+	/* GM tools: one grid of tiles in the admin colour instead of a panel per link. */
+	.tools {
+		grid-column: 1 / -1;
+	}
+
+	.tool-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+		gap: var(--space-3);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.tool {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		height: 100%;
+		min-height: var(--tap-target);
+		padding: var(--space-3);
+		border: 1px solid var(--color-admin-dark);
+		border-radius: var(--radius-control);
+		background: var(--color-surface-sunken);
+		color: var(--color-text);
+		text-decoration: none;
+	}
+
+	.tool :global(svg) {
+		flex: none;
+		color: var(--color-admin);
+	}
+
+	@media (hover: hover) {
+		.tool:hover {
+			border-color: var(--color-admin);
+		}
+	}
+
+	.tool__text {
+		display: grid;
+		min-width: 0;
+	}
+
+	.tool__hint {
+		font-size: var(--text-sm);
+		color: var(--color-text-muted);
 	}
 
 	.active__name {

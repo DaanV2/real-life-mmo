@@ -51,9 +51,23 @@ export async function expectNoHorizontalScroll(page: Page) {
 }
 
 /** Goes through the creation wizard with minimal answers (the e2e campaign is Daggerheart). */
-export async function createCharacter(page: Page, species = 'Faun', className = 'Ranger') {
+export async function createCharacter(
+	page: Page,
+	species = 'Faun',
+	className = 'Ranger',
+	portrait?: Buffer
+) {
 	await expect(page).toHaveURL(/\/create$/);
-	await page.getByRole('button', { name: 'Skip' }).click();
+	if (portrait) {
+		await page
+			.getByLabel('Choose image')
+			.setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: portrait });
+		await page.getByRole('button', { name: 'Use this portrait' }).click();
+		await expect(page.getByRole('img', { name: 'Your portrait' })).toBeVisible();
+		await page.getByRole('button', { name: 'Next' }).click();
+	} else {
+		await page.getByRole('button', { name: 'Skip' }).click();
+	}
 	await page.getByRole('combobox', { name: 'Ancestry' }).fill(species);
 	await page.getByRole('button', { name: 'Next' }).click();
 	await page.getByRole('combobox', { name: 'Class' }).fill(className);

@@ -4,7 +4,6 @@
 export const ITEM_NAME_MAX = 60;
 export const ITEM_DESCRIPTION_MAX = 500;
 export const QUANTITY_MAX = 9999;
-export const GOLD_MAX = 1_000_000;
 
 export type InventoryError =
 	| 'item_name'
@@ -13,7 +12,12 @@ export type InventoryError =
 	| 'item_exists'
 	| 'item_missing'
 	| 'quantity'
-	| 'gold'
+	| 'coin_amount'
+	| 'currency_name'
+	| 'currency_value'
+	| 'currency_exists'
+	| 'currency_missing'
+	| 'item_locked'
 	| 'not_enough'
 	| 'character_missing'
 	| 'trade_missing'
@@ -36,11 +40,6 @@ export function parseWholeNumber(raw: string, min: number, max: number): number 
 export function parseQuantity(raw: string, min = 1): Parsed<number> {
 	const value = parseWholeNumber(raw, min, QUANTITY_MAX);
 	return value === null ? { ok: false, error: 'quantity' } : { ok: true, value };
-}
-
-export function parseGold(raw: string): Parsed<number> {
-	const value = parseWholeNumber(raw, 0, GOLD_MAX);
-	return value === null ? { ok: false, error: 'gold' } : { ok: true, value };
 }
 
 export interface ItemInput {
@@ -67,4 +66,16 @@ export function parseItem(rawName: string, rawDescription: string): Parsed<ItemI
 	const description = rawDescription.trim();
 	if (description.length > ITEM_DESCRIPTION_MAX) return { ok: false, error: 'item_description' };
 	return { ok: true, value: { name, description } };
+}
+
+/**
+ * Whether a player may rename or delete a library item: they made it, and nobody else holds or
+ * offers it. The GM may always edit. `holders` are the user ids with a stack or a trade offer.
+ */
+export function canPlayerEditItem(
+	item: { createdBy: string | null },
+	userId: string,
+	holders: readonly string[]
+): boolean {
+	return item.createdBy === userId && holders.every((holder) => holder === userId);
 }

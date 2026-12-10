@@ -1,0 +1,70 @@
+import { expect, test } from '@playwright/test';
+import { createCharacter, joinAsCharacter, logInAsGm, readInviteCode } from './fixtures';
+
+test('players make items, keep a multi-coin purse and add their own status effects', async ({
+	browser
+}, testInfo) => {
+	// Everything here is campaign-wide, so run it once, not per device size.
+	test.skip(testInfo.project.name !== 'laptop');
+	const tag = `${testInfo.retry}`;
+	const name = `Self Alice ${tag}`;
+	const item = `Moon Lute ${tag}`;
+	const coin = `Moonstone ${tag}`;
+	const effect = `Inspired ${tag}`;
+	const code = await readInviteCode(browser);
+
+	// The GM adds a second kind of coin to the campaign.
+	const gmContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+	const gm = await gmContext.newPage();
+	await logInAsGm(gm);
+	await gm.goto('/admin/currencies');
+	const newCoin = gm.getByRole('region', { name: 'New coin' });
+	await newCoin.getByLabel('Name').fill(coin);
+	await newCoin.getByLabel('Short label (optional)').fill('ms');
+	await newCoin.getByRole('button', { name: 'Add coin' }).click();
+	await expect(gm.getByLabel(`Name of ${coin}`)).toBeVisible();
+
+	const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+	const page = await context.newPage();
+	await joinAsCharacter(page, code, name, 'secret-123');
+	await createCharacter(page);
+
+	// A new item lands in the library and the backpack; its maker can edit it.
+	await page.goto('/inventory');
+	const add = page.getByRole('region', { name: 'Add items' });
+	await add.getByText('Make a new item').click();
+	await add.getByLabel('Item name').fill(item);
+	await add.getByLabel('Quantity').last().fill('2');
+	await add.getByRole('button', { name: 'Create and add' }).click();
+	const slot = page.getByRole('button', { name: item });
+	await expect(slot).toBeVisible();
+	await slot.click();
+	await expect(page.getByRole('heading', { name: 'Edit this item' })).toBeVisible();
+
+	// Set the stack to 5, then put the item away entirely.
+	await page.getByLabel('How many').fill('5');
+	await page.getByRole('button', { name: 'Update', exact: true }).click();
+	await expect(page.getByText('Owned: 5')).toBeVisible();
+	await page.getByLabel('How many').fill('0');
+	await page.getByRole('button', { name: 'Update', exact: true }).click();
+	await expect(page.getByRole('button', { name: item })).toHaveCount(0);
+
+	// The purse lists every coin of the campaign.
+	const purse = page.getByRole('region', { name: 'Purse' });
+	await purse.getByLabel(`${coin} amount`).fill('7');
+	await purse
+		.locator('form', { has: page.getByLabel(`${coin} amount`) })
+		.getByRole('button', { name: 'Set' })
+		.click();
+	await page.reload();
+	await expect(purse.getByLabel(`${coin} amount`)).toHaveValue('7');
+
+	// Players put status effects on themselves and take them off again.
+	await page.goto('/character');
+	await page.getByText('Add a status effect').click();
+	await page.getByLabel('Effect name').fill(effect);
+	await page.getByRole('button', { name: 'Apply effect' }).click();
+	await expect(page.getByRole('button', { name: `Effect: ${effect}` })).toBeVisible();
+	await page.getByRole('button', { name: `Remove ${effect}` }).click();
+	await expect(page.getByRole('button', { name: `Effect: ${effect}` })).toHaveCount(0);
+});

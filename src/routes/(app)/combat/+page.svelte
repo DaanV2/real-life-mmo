@@ -36,6 +36,7 @@
 
 <div class="layout">
 	<Panel
+		class="area-turn"
 		title={state?.active
 			? `${m.initiative_order()} · ${m.initiative_round({ round: state.round })}`
 			: m.initiative_order()}
@@ -56,16 +57,16 @@
 					</Button>
 				</form>
 			{:else if !me && !data.isGm}
-				<p class="hint">{m.combat_not_in_fight()}</p>
+				<p class="muted">{m.combat_not_in_fight()}</p>
 			{/if}
 		{:else}
-			<p class="hint">{m.initiative_none()}</p>
+			<p class="muted">{m.initiative_none()}</p>
 		{/if}
 	</Panel>
 
 	{#if data.template && !data.isGm}
 		{@const template = data.template}
-		<Panel title={m.combat_resources()}>
+		<Panel title={m.combat_resources()} class="area-resources">
 			<ul class="resources">
 				{#each template.resources as res (res.key)}
 					{@const value = data.resources[res.key] ?? { current: 0, max: 0 }}
@@ -114,9 +115,9 @@
 			</ul>
 		</Panel>
 
-		<Panel title={m.combat_abilities()}>
+		<Panel title={m.combat_abilities()} class="area-actions">
 			{#if data.abilities.length === 0}
-				<p class="hint">{m.combat_abilities_none()}</p>
+				<p class="muted">{m.combat_abilities_none()}</p>
 			{:else}
 				<ul class="abilities">
 					{#each data.abilities as ability, i (i)}
@@ -144,10 +145,27 @@
 		margin-bottom: var(--space-4);
 	}
 
+	/* Turn order and actions stack on the left, the resource controls sit beside them. */
 	@media (min-width: 1024px) {
 		.layout {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-areas:
+				'turn resources'
+				'actions resources';
+			grid-template-rows: auto 1fr;
 			align-items: start;
+		}
+
+		.layout :global(.area-turn) {
+			grid-area: turn;
+		}
+
+		.layout :global(.area-resources) {
+			grid-area: resources;
+		}
+
+		.layout :global(.area-actions) {
+			grid-area: actions;
 		}
 	}
 
@@ -175,11 +193,6 @@
 		.alert {
 			animation: none;
 		}
-	}
-
-	.hint {
-		margin: 0;
-		color: var(--color-text-muted);
 	}
 
 	.fear {

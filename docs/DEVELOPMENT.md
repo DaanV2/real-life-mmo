@@ -22,20 +22,21 @@ Master account. After that, players register at `/signup` and log in at `/login`
 
 ## Scripts
 
-| Script                | What it does                                                       |
-| --------------------- | ------------------------------------------------------------------ |
-| `npm run dev`         | Vite dev server                                                    |
-| `npm run build`       | Production build into `build/`                                     |
-| `npm run preview`     | Preview the production build with Vite                             |
-| `npm start`           | Run the production build (`node build`)                            |
-| `npm run check`       | `svelte-kit sync` + `svelte-check` (types)                         |
-| `npm run lint`        | Prettier check + ESLint                                            |
-| `npm run format`      | Prettier write (whole repo; prefer `npx prettier --write <paths>`) |
-| `npm run test:unit`   | Vitest (unit tests in `src/**/*.spec.ts`)                          |
-| `npm run test:e2e`    | Playwright (phone / tablet / laptop projects against `node build`) |
-| `npm test`            | Unit + e2e                                                         |
-| `npm run db:generate` | Generate a new migration in `drizzle/` from the schema             |
-| `npm run paraglide`   | Recompile i18n messages (also done by `npm install` and Vite)      |
+| Script                | What it does                                                         |
+| --------------------- | -------------------------------------------------------------------- |
+| `npm run dev`         | Vite dev server                                                      |
+| `npm run build`       | Production build into `build/`                                       |
+| `npm run preview`     | Preview the production build with Vite                               |
+| `npm start`           | Run the production build (`node build`)                              |
+| `npm run check`       | `svelte-kit sync` + `svelte-check` (types)                           |
+| `npm run lint`        | Prettier check + ESLint                                              |
+| `npm run format`      | Prettier write (whole repo; prefer `npx prettier --write <paths>`)   |
+| `npm run test:unit`   | Vitest (unit tests in `src/**/*.spec.ts`)                            |
+| `npm run test:e2e`    | Playwright (phone / tablet / laptop projects against `node build`)   |
+| `npm run screenshots` | Design review: demo table, every page on 9 devices in light and dark |
+| `npm test`            | Unit + e2e                                                           |
+| `npm run db:generate` | Generate a new migration in `drizzle/` from the schema               |
+| `npm run paraglide`   | Recompile i18n messages (also done by `npm install` and Vite)        |
 
 `just` recipes: `try`, `reset`, `start`, `dev`, `check`, `e2e`, `format`. Run `just` to list them.
 `just try` builds and starts on `./data-try` so your real `data/` stays untouched.
@@ -63,7 +64,7 @@ src/
   lib/events.ts          realtime event types and the pure `shouldDeliver` rules (unit tested)
   lib/server/events.ts   in-process event bus; `emit()` after a write, SSE streams subscribe
   routes/api/events/     the Server-Sent Events stream, opened once by the (app) layout
-  lib/ui/                pixel UI kit (Panel, Bar, Pips, Button, Slot, Tooltip, Tabs, tokens.css)
+  lib/ui/                glass UI kit (Panel, Bar, Pips, Button, Slot, Tooltip, Tabs, tokens.css)
   routes/(auth)/         /setup, /login, /signup
   routes/(app)/          app shell (bottom tabs on phones, side nav on tablet+) and pages
   routes/display/        full-screen TV board (no nav); subscribes to the same SSE stream
@@ -74,10 +75,11 @@ src/
   lib/server/combat.ts   encounter, combatants and combat log (emits `initiative.updated`)
 lib/feedback.ts        animation/sound rules: sound table, event-to-sound mapping (unit tested)
   lib/sound.svelte.ts    WebAudio blips + per-device preference (localStorage, off by default)
-  lib/ui/motion.ts       stepped pixel easing and the `pop` transition (honours reduced motion)
+  lib/ui/motion.ts       the `pop` transition (honours reduced motion)
 messages/en.json         UI strings (Paraglide)
 drizzle/                 generated migrations (commit them, never edit old ones)
 e2e/                     Playwright tests
+e2e-screens/             Screenshot harness: seed.shots.ts builds a demo table, shoot.shots.ts photographs it
 docs/                    documentation (see docs/README.md)
 scripts/                 package-bundle.mjs, reset-data.mjs
 ```

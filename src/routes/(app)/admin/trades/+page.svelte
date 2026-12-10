@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { formatCoin } from '#lib/currency.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { TradeSideView } from '#lib/server/trades.ts';
 	import { Panel, Slot } from '#lib/ui/index.ts';
@@ -30,10 +31,12 @@
 				</li>
 			{/each}
 		</ul>
-		{#if offer.items.length === 0 && offer.gold === 0}
+		{#if offer.items.length === 0 && offer.coins.length === 0}
 			<p class="muted">{m.trade_nothing_offered()}</p>
 		{/if}
-		{#if offer.gold > 0}<p class="gold">{m.inventory_gold_amount({ amount: offer.gold })}</p>{/if}
+		{#each offer.coins as coin (coin.id)}
+			<p class="gold">{formatCoin(coin.amount, coin)}</p>
+		{/each}
 	</section>
 {/snippet}
 

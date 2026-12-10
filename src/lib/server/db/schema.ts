@@ -1,7 +1,14 @@
 import { sql } from 'drizzle-orm';
 import type { Ability, Resource } from '#lib/character.ts';
 import type { TemplateBody } from '#lib/templates/custom.ts';
-import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import {
+	index,
+	integer,
+	primaryKey,
+	sqliteTable,
+	text,
+	uniqueIndex
+} from 'drizzle-orm/sqlite-core';
 
 // After changing this file run `npm run db:generate` to create a new migration in ./drizzle.
 // Migrations are applied automatically when the server starts.
@@ -101,8 +108,6 @@ export const characters = sqliteTable('characters', {
 		.default({}),
 	stats: text('stats', { mode: 'json' }).$type<Record<string, number>>().notNull().default({}),
 	abilities: text('abilities', { mode: 'json' }).$type<Ability[]>().notNull().default([]),
-	/** Currency carried by the character (a single coin type). */
-	gold: integer('gold').notNull().default(0),
 	/** Set when the creation wizard is finished; until then players are sent to /create. */
 	completedAt: integer('completed_at', { mode: 'timestamp' }),
 	updatedAt: integer('updated_at', { mode: 'timestamp' })
@@ -219,6 +224,8 @@ export const items = sqliteTable(
 		description: text('description').notNull().default(''),
 		/** File name in `${DATA_DIR}/uploads/item-icons`; null shows the item's first letter. */
 		icon: text('icon'),
+		/** The player who made it (they may edit it while nobody else holds it); null for GM items. */
+		createdBy: text('created_by').references(() => users.id, { onDelete: 'set null' }),
 		createdAt: integer('created_at', { mode: 'timestamp' })
 			.notNull()
 			.default(sql`(unixepoch())`)
@@ -269,8 +276,6 @@ export const trades = sqliteTable(
 			.notNull()
 			.references(() => users.id, { onDelete: 'cascade' }),
 		status: text('status', { enum: TRADE_STATUSES }).notNull().default('open'),
-		initiatorGold: integer('initiator_gold').notNull().default(0),
-		partnerGold: integer('partner_gold').notNull().default(0),
 		initiatorLocked: integer('initiator_locked', { mode: 'boolean' }).notNull().default(false),
 		partnerLocked: integer('partner_locked', { mode: 'boolean' }).notNull().default(false),
 		initiatorAccepted: integer('initiator_accepted', { mode: 'boolean' }).notNull().default(false),
@@ -309,7 +314,65 @@ export const tradeOffers = sqliteTable(
 	(t) => [uniqueIndex('trade_offers_unique').on(t.tradeId, t.userId, t.itemId)]
 );
 
+/**
+ * A coin type of a campaign's currency system (copper, silver, gold...). `value` is what one coin
+ * is worth in the smallest unit; it only orders and totals coins, trades never convert.
+ */
+export const currencies = sqliteTable(
+	'currencies',
+	{
+		id: text('id')
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		campaignId: text('campaign_id')
+			.notNull()
+			.references(() => campaigns.id, { onDelete: 'cascade' }),
+		name: text('name').notNull(),
+		/** Short label shown next to amounts (`gp`); may be empty. */
+		abbreviation: text('abbreviation').notNull().default(''),
+		value: integer('value').notNull().default(1),
+		createdAt: integer('created_at', { mode: 'timestamp' })
+			.notNull()
+			.default(sql`(unixepoch())`)
+	},
+	(t) => [uniqueIndex('currencies_campaign_name_unique').on(t.campaignId, t.name)]
+);
+
+/** How many coins of one type a character carries. Rows with 0 are deleted. */
+export const characterCoins = sqliteTable(
+	'character_coins',
+	{
+		userId: text('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		currencyId: text('currency_id')
+			.notNull()
+			.references(() => currencies.id, { onDelete: 'cascade' }),
+		amount: integer('amount').notNull()
+	},
+	(t) => [primaryKey({ columns: [t.userId, t.currencyId] })]
+);
+
+/** Coins one side has put on the table. */
+export const tradeCoinOffers = sqliteTable(
+	'trade_coin_offers',
+	{
+		tradeId: text('trade_id')
+			.notNull()
+			.references(() => trades.id, { onDelete: 'cascade' }),
+		userId: text('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		currencyId: text('currency_id')
+			.notNull()
+			.references(() => currencies.id, { onDelete: 'cascade' }),
+		amount: integer('amount').notNull()
+	},
+	(t) => [primaryKey({ columns: [t.tradeId, t.userId, t.currencyId] })]
+);
+
 export type Item = typeof items.$inferSelect;
+export type Currency = typeof currencies.$inferSelect;
 export type InventoryEntry = typeof inventoryEntries.$inferSelect;
 export type Trade = typeof trades.$inferSelect;
 

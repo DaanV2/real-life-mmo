@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { formatCoin } from '#lib/currency.ts';
 	import { inventoryErrorMessage } from '#lib/inventory-errors.ts';
 	import { createChangeTracker } from '#lib/feedback.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -25,6 +26,10 @@
 		return side.items.find((item) => item.itemId === itemId)?.quantity ?? 0;
 	}
 
+	function offeredCoins(side: TradeSideView, currencyId: string): number {
+		return side.coins.find((coin) => coin.id === currencyId)?.amount ?? 0;
+	}
+
 	function badge(side: TradeSideView): string {
 		if (side.accepted) return m.trade_status_accepted();
 		return side.locked ? m.trade_status_locked() : m.trade_status_open();
@@ -43,12 +48,12 @@
 			</li>
 		{/each}
 	</ul>
-	{#if side.items.length === 0 && side.gold === 0}
+	{#if side.items.length === 0 && side.coins.length === 0}
 		<p class="muted">{m.trade_nothing_offered()}</p>
 	{/if}
-	{#if side.gold > 0}
-		<p class="gold">{m.inventory_gold_amount({ amount: side.gold })}</p>
-	{/if}
+	{#each side.coins as coin (coin.id)}
+		<p class="gold">{formatCoin(coin.amount, coin)}</p>
+	{/each}
 {/snippet}
 
 {#if !data.active}
@@ -89,25 +94,28 @@
 				</li>
 			{/each}
 		</ul>
-		<form class="row" method="POST" action="?/offerGold" use:enhance>
-			<span class="row__name">{m.inventory_gold()} ({data.gold})</span>
-			<input
-				class="row__input"
-				name="gold"
-				type="number"
-				inputmode="numeric"
-				min="0"
-				max={data.gold}
-				defaultValue={trade.mine.gold}
-				aria-label={m.trade_offer_gold()}
-			/>
-			<Button type="submit" variant="secondary">{m.trade_offer_gold_submit()}</Button>
-		</form>
+		{#each data.currencies as coin (coin.id)}
+			<form class="row" method="POST" action="?/offerCoin" use:enhance>
+				<input type="hidden" name="currency_id" value={coin.id} />
+				<span class="row__name">{coin.name} ({data.coins[coin.id] ?? 0})</span>
+				<input
+					class="row__input"
+					name="amount"
+					type="number"
+					inputmode="numeric"
+					min="0"
+					max={data.coins[coin.id] ?? 0}
+					defaultValue={offeredCoins(trade.mine, coin.id)}
+					aria-label={m.trade_offer_coin({ name: coin.name })}
+				/>
+				<Button type="submit" variant="secondary">{m.trade_offer_coin_submit()}</Button>
+			</form>
+		{/each}
 	</Panel>
 
 	{#if error}<p class="form-error" role="alert">{error}</p>{/if}
 
-	<p class="muted" role="status">
+	<p class="muted hint" role="status">
 		{#if trade.mine.accepted}
 			{m.trade_hint_waiting_accept()}
 		{:else if trade.canAccept}
@@ -247,12 +255,6 @@
 		color: var(--color-hope);
 	}
 
-	.muted {
-		margin: 0;
-		font-size: var(--text-sm);
-		color: var(--color-text-muted);
-	}
-
 	.notice {
 		margin: 0 0 var(--space-4);
 		padding: var(--space-2) var(--space-3);
@@ -260,10 +262,19 @@
 		background: var(--color-surface);
 	}
 
+	.hint {
+		margin-top: var(--space-4);
+	}
+
+	/* Equal-width buttons that wrap as a tidy grid on a phone. */
 	.actions {
-		display: flex;
-		flex-wrap: wrap;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
 		gap: var(--space-3);
 		margin-top: var(--space-4);
+	}
+
+	.actions :global(button) {
+		width: 100%;
 	}
 </style>

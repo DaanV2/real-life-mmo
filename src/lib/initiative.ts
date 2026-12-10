@@ -149,3 +149,12 @@ export interface LogEntry {
 	data: LogData;
 	createdAt: number;
 }
+
+/**
+ * The entries of the current (or last) fight from a newest-first log: everything up to and
+ * including its start. Without a start entry (older rows were trimmed) the whole log is returned.
+ */
+export function latestFight<T extends { kind: string }>(log: readonly T[]): T[] {
+	const start = log.findIndex((entry) => entry.kind === 'started');
+	return start === -1 ? [...log] : log.slice(0, start + 1);
+}
