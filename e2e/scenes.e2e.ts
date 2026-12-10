@@ -25,7 +25,7 @@ test('GM uploads a background, sets a scene, and the table and TV follow live', 
 	await backgrounds
 		.locator('input[type=file]')
 		.setInputFiles({ name: 'tavern.png', mimeType: 'image/png', buffer: PNG });
-	await expect(backgrounds.getByText('Uploaded')).toBeVisible();
+	await expect(backgrounds.getByText('Uploaded', { exact: true })).toBeVisible();
 	await expect(backgrounds.locator('li img').first()).toBeVisible();
 
 	// The shared upload endpoint refuses portraits (they belong to a character sheet).

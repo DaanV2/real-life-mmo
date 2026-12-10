@@ -3,6 +3,7 @@ import { MAX_UPLOAD_MB } from '$app/env/private';
 import { canDeleteUpload, isSharedCategory, uploadCategoriesFor } from '#lib/upload-rules.ts';
 import { formString } from '#lib/server/credentials.ts';
 import { clearEffectIcon, listEffectLibrary, setEffectIcon } from '#lib/server/effects.ts';
+import { clearItemIcon } from '#lib/server/items.ts';
 import { getCharacter } from '#lib/server/characters.ts';
 import { clearBackground } from '#lib/server/scenes.ts';
 import {
@@ -54,6 +55,7 @@ export const actions: Actions = {
 		// Nothing may keep pointing at a file that is gone.
 		if (category === 'backgrounds' && locals.campaign) clearBackground(locals.campaign.id, file);
 		if (category === 'status-icons') clearEffectIcon(file);
+		if (category === 'item-icons' && locals.campaign) clearItemIcon(locals.campaign.id, file);
 		return { success: true };
 	},
 

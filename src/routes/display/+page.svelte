@@ -57,6 +57,22 @@
 				<h1 class="scene__title">{data.campaignName ?? m.app_name()}</h1>
 				<p class="scene__description">{m.display_waiting()}</p>
 			{/if}
+			{#if data.join}
+				<aside class="join" aria-label={m.display_join_title()}>
+					<svg
+						class="join__qr"
+						viewBox="0 0 {data.join.svg.size} {data.join.svg.size}"
+						shape-rendering="crispEdges"
+						role="img"
+						aria-label={m.display_join_qr_label({ url: data.join.url })}
+					>
+						<rect width={data.join.svg.size} height={data.join.svg.size} fill="#fff" />
+						<path d={data.join.svg.path} fill="#000" />
+					</svg>
+					<p class="join__title">{m.display_join_title()}</p>
+					<p class="join__code">{data.join.code}</p>
+				</aside>
+			{/if}
 		</header>
 
 		{#if data.combat?.active}
@@ -124,6 +140,22 @@
 								{/if}
 							{/each}
 						</div>
+						{#if member.equipped.length > 0}
+							<ul class="gear" aria-label={m.display_equipped()}>
+								{#each member.equipped as piece (piece.itemId)}
+									<li class="gear__item">
+										{#if piece.icon}
+											<img src={piece.icon} alt="" width="28" height="28" />
+										{:else}
+											<span class="effect__glyph" aria-hidden="true">
+												{piece.name.charAt(0).toUpperCase()}
+											</span>
+										{/if}
+										<span>{piece.name}</span>
+									</li>
+								{/each}
+							</ul>
+						{/if}
 						{#if member.effects.length > 0}
 							<ul class="effects">
 								{#each member.effects as effect (effect.id)}
@@ -355,7 +387,41 @@
 		gap: 0.6cqw;
 	}
 
-	.effects {
+	.join {
+		position: absolute;
+		top: 2.5cqw;
+		right: 3cqw;
+		display: grid;
+		justify-items: center;
+		gap: 0.4cqw;
+		padding: 0.8cqw;
+		background: var(--color-surface-solid);
+		box-shadow: 0 0 0 2px var(--color-border-strong);
+		text-shadow: none;
+	}
+
+	/* A QR code must stay black on white to scan, whatever the theme. */
+	.join__qr {
+		display: block;
+		width: 11cqw;
+		height: 11cqw;
+	}
+
+	.join__title {
+		margin: 0;
+		font-family: var(--font-pixel);
+		font-size: 1.2cqw;
+	}
+
+	.join__code {
+		margin: 0;
+		font-family: var(--font-pixel);
+		font-size: 1.4cqw;
+		color: var(--color-accent);
+	}
+
+	.effects,
+	.gear {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.5cqw;
@@ -364,7 +430,8 @@
 		list-style: none;
 	}
 
-	.effect {
+	.effect,
+	.gear__item {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5cqw;
@@ -373,7 +440,8 @@
 		box-shadow: 0 0 0 1px var(--color-border-strong);
 	}
 
-	.effect img {
+	.effect img,
+	.gear__item img {
 		width: 2cqw;
 		height: 2cqw;
 		object-fit: contain;

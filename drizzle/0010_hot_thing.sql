@@ -1,0 +1,1 @@
+ALTER TABLE `inventory_entries` ADD `equipped` integer DEFAULT false NOT NULL;

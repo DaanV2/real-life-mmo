@@ -3,6 +3,8 @@ export interface SlotItem {
 	/** Image URL for the item icon. */
 	icon?: string;
 	quantity?: number;
+	/** Worn or wielded: draws a marker in the corner. */
+	equipped?: boolean;
 }
 
 export interface TabItem {

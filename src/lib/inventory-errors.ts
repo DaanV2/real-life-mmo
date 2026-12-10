@@ -4,6 +4,7 @@ import type { InventoryError } from './inventory';
 const messages: Record<InventoryError, () => string> = {
 	item_name: m.error_item_name,
 	item_description: m.error_item_description,
+	item_icon: m.error_item_icon,
 	item_exists: m.error_item_exists,
 	item_missing: m.error_item_missing,
 	quantity: m.error_quantity,
