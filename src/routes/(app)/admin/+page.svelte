@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { resolve } from '$app/paths';
 	import { formErrorMessage } from '#lib/form-errors.ts';
 	import { formatInviteCode } from '#lib/invite-code.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -68,6 +69,39 @@
 			<p>{m.admin_no_campaign()}</p>
 		{/if}
 	</Panel>
+
+	{#if active}
+		<Panel title={m.admin_characters()}>
+			{#if data.characters.length === 0}
+				<p class="active__meta">{m.admin_no_characters()}</p>
+			{:else}
+				<ul class="campaigns">
+					{#each data.characters as character (character.userId)}
+						<li class="campaigns__item">
+							<span class="campaigns__name">{character.name}</span>
+							<span class="campaigns__meta">
+								{character.completed
+									? m.character_meta({
+											species: character.species,
+											className: character.className,
+											level: character.level
+										})
+									: m.admin_character_unfinished()}
+							</span>
+							{#if character.completed}
+								<a
+									href={resolve('/(app)/admin/characters/[id]', { id: character.userId })}
+									aria-label={m.admin_character_edit({ name: character.name })}
+								>
+									{m.admin_edit()}
+								</a>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</Panel>
+	{/if}
 
 	{#if data.campaigns.length > 0}
 		<Panel title={m.admin_campaigns()}>
