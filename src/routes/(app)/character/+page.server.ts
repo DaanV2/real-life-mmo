@@ -1,3 +1,4 @@
+import { withTemplateDefaults } from '#lib/character.ts';
 import { CHARACTER_DEPENDENCY } from '#lib/events.ts';
 import { findTemplate } from '#lib/server/campaigns.ts';
 import { listCharacterEffects } from '#lib/server/effects.ts';
@@ -12,6 +13,7 @@ export const load: PageServerLoad = ({ locals, depends }) => {
 	const character = user.role === 'player' ? getCharacter(user.id) : undefined;
 	const template = locals.campaign ? findTemplate(locals.campaign.templateId) : undefined;
 	if (!character || !template) return { sheet: null };
+	const filled = withTemplateDefaults(template, character);
 
 	return {
 		sheet: {
@@ -20,9 +22,9 @@ export const load: PageServerLoad = ({ locals, depends }) => {
 			species: character.species,
 			className: character.className,
 			level: character.level,
-			attributes: character.attributes,
-			resources: character.resources,
-			stats: character.stats,
+			attributes: filled.attributes,
+			resources: filled.resources,
+			stats: filled.stats,
 			abilities: character.abilities,
 			effects: listCharacterEffects(user.id)
 		},

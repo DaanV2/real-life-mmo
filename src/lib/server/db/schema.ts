@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { Ability, Resource } from '#lib/character.ts';
+import type { TemplateBody } from '#lib/templates/custom.ts';
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 // After changing this file run `npm run db:generate` to create a new migration in ./drizzle.
@@ -113,6 +114,20 @@ export const characters = sqliteTable('characters', {
 export const settings = sqliteTable('settings', {
 	key: text('key').primaryKey(),
 	value: text('value').notNull(),
+	updatedAt: integer('updated_at', { mode: 'timestamp' })
+		.notNull()
+		.default(sql`(unixepoch())`)
+});
+
+/** Custom rule templates made by the GM (built-ins live in code). Referenced by `campaigns.templateId`. */
+export const templates = sqliteTable('templates', {
+	id: text('id')
+		.primaryKey()
+		.$defaultFn(() => crypto.randomUUID()),
+	body: text('body', { mode: 'json' }).$type<TemplateBody>().notNull(),
+	createdAt: integer('created_at', { mode: 'timestamp' })
+		.notNull()
+		.default(sql`(unixepoch())`),
 	updatedAt: integer('updated_at', { mode: 'timestamp' })
 		.notNull()
 		.default(sql`(unixepoch())`)

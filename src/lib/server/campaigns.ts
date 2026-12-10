@@ -1,6 +1,7 @@
 import { asc, eq } from 'drizzle-orm';
 import { generateInviteCode } from '#lib/invite-code.ts';
 import { findBuiltinTemplate, type RuleTemplate } from '#lib/templates/index.ts';
+import { getCustomTemplate } from './templates';
 import { getDb, type DbExecutor } from './db';
 import { campaigns, settings, type Campaign, type SignupMode } from './db/schema';
 
@@ -14,9 +15,9 @@ export function cleanCampaignName(raw: string): string | null {
 	return name.length > 0 && name.length <= CAMPAIGN_NAME_MAX ? name : null;
 }
 
-/** Template for an id. Custom templates (stored in the DB) arrive in a later milestone. */
+/** Template for an id: a built-in one, or a custom one stored in the DB. */
 export function findTemplate(id: string): RuleTemplate | undefined {
-	return findBuiltinTemplate(id);
+	return findBuiltinTemplate(id) ?? getCustomTemplate(id);
 }
 
 function readSetting<T>(db: DbExecutor, key: string): T | undefined {

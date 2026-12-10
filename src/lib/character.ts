@@ -59,6 +59,22 @@ export function defaultSheet(template: RuleTemplate): CharacterSheet {
 	};
 }
 
+/**
+ * A stored sheet with the template's current defaults filled in for attributes, resources and stats
+ * it has no value for, e.g. rows the GM added to a custom template after the character was made.
+ */
+export function withTemplateDefaults<
+	T extends Pick<CharacterSheet, 'attributes' | 'resources' | 'stats'>
+>(template: RuleTemplate, sheet: T): T {
+	const defaults = defaultSheet(template);
+	return {
+		...sheet,
+		attributes: { ...defaults.attributes, ...sheet.attributes },
+		resources: { ...defaults.resources, ...sheet.resources },
+		stats: { ...defaults.stats, ...sheet.stats }
+	};
+}
+
 /** Minimal FormData-like reader so the parser can be unit tested with plain objects. */
 export interface FormReader {
 	get(name: string): FormDataEntryValue | null;
@@ -123,10 +139,11 @@ export function parseSheet(
 	const ranges = form.getAll('ability.range');
 	const descriptions = form.getAll('ability.description');
 	names.forEach((rawName, i) => {
+		// A field the template hides is dropped, whatever was posted.
 		const ability = {
 			name: text(rawName),
-			cost: text(costs[i]),
-			range: text(ranges[i]),
+			cost: template.abilityFields?.cost === null ? '' : text(costs[i]),
+			range: template.abilityFields?.range === null ? '' : text(ranges[i]),
 			description: text(descriptions[i])
 		};
 		// Rows left completely empty are ignored (an "add ability" row the player didn't fill in).

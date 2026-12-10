@@ -62,6 +62,11 @@ export interface RuleTemplate {
 	/** What the system calls species / class, e.g. "Ancestry" in Daggerheart. */
 	speciesLabel: LocalizedText;
 	classLabel: LocalizedText;
+	/**
+	 * Labels of the optional ability fields; `null` hides a field. Absent (built-ins) shows both
+	 * with the default "Cost" and "Range" labels.
+	 */
+	abilityFields?: { cost: LocalizedText | null; range: LocalizedText | null };
 	attributes: AttributeDef[];
 	resources: ResourceDef[];
 	stats: StatDef[];
