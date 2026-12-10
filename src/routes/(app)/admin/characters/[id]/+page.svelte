@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import type { EffectError, SheetError } from '#lib/character.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localize } from '#lib/templates/index.ts';
@@ -36,6 +37,11 @@
 
 <p><a href={resolve('/(app)/admin')}>{m.admin_back_to_admin()}</a></p>
 <h1>{m.gm_edit_title({ name: data.name })}</h1>
+<p>
+	<a href={resolve('/(app)/admin/characters/[id]/inventory', { id: page.params.id! })}>
+		{m.items_manage_inventory({ name: data.name })}
+	</a>
+</p>
 
 <div class="edit">
 	<Panel title={m.gm_edit_quick()} variant="accent">

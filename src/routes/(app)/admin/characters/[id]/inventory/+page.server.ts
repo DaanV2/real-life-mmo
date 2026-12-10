@@ -1,0 +1,66 @@
+import { error, fail } from '@sveltejs/kit';
+import { CHARACTER_DEPENDENCY } from '#lib/events.ts';
+import { parseGold, parseQuantity, type InventoryError } from '#lib/inventory.ts';
+import { findEditableCharacter } from '#lib/server/characters.ts';
+import { formString } from '#lib/server/credentials.ts';
+import {
+	findItem,
+	getGold,
+	giveItem,
+	listInventory,
+	listItems,
+	setGold,
+	takeItem
+} from '#lib/server/items.ts';
+import type { Actions, PageServerLoad } from './$types';
+
+/** The GM can only edit finished player characters of the active campaign. */
+function target(locals: App.Locals, id: string) {
+	const campaign = locals.campaign;
+	const found = campaign && findEditableCharacter(campaign.id, id);
+	if (!campaign || !found) error(404, 'Character not found');
+	return { campaign, user: found.user };
+}
+
+export const load: PageServerLoad = ({ locals, params, depends }) => {
+	depends(CHARACTER_DEPENDENCY);
+	const { campaign, user } = target(locals, params.id);
+	return {
+		name: user.displayName,
+		inventory: listInventory(user.id),
+		gold: getGold(user.id),
+		library: listItems(campaign.id).map(({ id, name }) => ({ id, name }))
+	};
+};
+
+const failure = (action: string, code: InventoryError) => fail(400, { action, error: code });
+
+export const actions: Actions = {
+	give: async ({ request, locals, params }) => {
+		const { campaign, user } = target(locals, params.id);
+		const data = await request.formData();
+		const quantity = parseQuantity(formString(data, 'quantity'));
+		if (!quantity.ok) return failure('give', quantity.error);
+		const item = findItem(campaign.id, formString(data, 'item_id'));
+		if (!item) return failure('give', 'item_missing');
+		const result = giveItem(campaign.id, user.id, item.id, quantity.value);
+		return result.ok ? { action: 'give', success: true } : failure('give', result.error);
+	},
+
+	take: async ({ request, locals, params }) => {
+		const { campaign, user } = target(locals, params.id);
+		const data = await request.formData();
+		const quantity = parseQuantity(formString(data, 'quantity'));
+		if (!quantity.ok) return failure('take', quantity.error);
+		const result = takeItem(campaign.id, user.id, formString(data, 'item_id'), quantity.value);
+		return result.ok ? { action: 'take', success: true } : failure('take', result.error);
+	},
+
+	gold: async ({ request, locals, params }) => {
+		const { campaign, user } = target(locals, params.id);
+		const gold = parseGold(formString(await request.formData(), 'gold'));
+		if (!gold.ok) return failure('gold', gold.error);
+		setGold(campaign.id, user.id, gold.value);
+		return { action: 'gold', success: true };
+	}
+};

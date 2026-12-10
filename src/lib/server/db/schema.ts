@@ -98,6 +98,8 @@ export const characters = sqliteTable('characters', {
 		.default({}),
 	stats: text('stats', { mode: 'json' }).$type<Record<string, number>>().notNull().default({}),
 	abilities: text('abilities', { mode: 'json' }).$type<Ability[]>().notNull().default([]),
+	/** Currency carried by the character (a single coin type). */
+	gold: integer('gold').notNull().default(0),
 	/** Set when the creation wizard is finished; until then players are sent to /create. */
 	completedAt: integer('completed_at', { mode: 'timestamp' }),
 	updatedAt: integer('updated_at', { mode: 'timestamp' })
@@ -163,3 +165,108 @@ export const characterEffects = sqliteTable(
 
 export type StatusEffect = typeof statusEffects.$inferSelect;
 export type CharacterEffect = typeof characterEffects.$inferSelect;
+
+/** Per-campaign item library the GM hands out. `icon` is filled once item icon uploads exist. */
+export const items = sqliteTable(
+	'items',
+	{
+		id: text('id')
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		campaignId: text('campaign_id')
+			.notNull()
+			.references(() => campaigns.id, { onDelete: 'cascade' }),
+		name: text('name').notNull(),
+		description: text('description').notNull().default(''),
+		icon: text('icon'),
+		createdAt: integer('created_at', { mode: 'timestamp' })
+			.notNull()
+			.default(sql`(unixepoch())`)
+	},
+	(t) => [uniqueIndex('items_campaign_name_unique').on(t.campaignId, t.name)]
+);
+
+/** A stack of one item in a character's inventory. Quantity is always at least 1. */
+export const inventoryEntries = sqliteTable(
+	'inventory_entries',
+	{
+		id: text('id')
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		userId: text('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		itemId: text('item_id')
+			.notNull()
+			.references(() => items.id, { onDelete: 'cascade' }),
+		quantity: integer('quantity').notNull()
+	},
+	(t) => [uniqueIndex('inventory_entries_user_item_unique').on(t.userId, t.itemId)]
+);
+
+export const TRADE_STATUSES = ['open', 'completed', 'cancelled'] as const;
+export type TradeStatus = (typeof TRADE_STATUSES)[number];
+
+/**
+ * A trade between two characters. Either side changing its offer clears every lock and accept;
+ * when both have accepted the swap runs in one transaction (see server/trades.ts).
+ */
+export const trades = sqliteTable(
+	'trades',
+	{
+		id: text('id')
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		campaignId: text('campaign_id')
+			.notNull()
+			.references(() => campaigns.id, { onDelete: 'cascade' }),
+		initiatorId: text('initiator_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		partnerId: text('partner_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		status: text('status', { enum: TRADE_STATUSES }).notNull().default('open'),
+		initiatorGold: integer('initiator_gold').notNull().default(0),
+		partnerGold: integer('partner_gold').notNull().default(0),
+		initiatorLocked: integer('initiator_locked', { mode: 'boolean' }).notNull().default(false),
+		partnerLocked: integer('partner_locked', { mode: 'boolean' }).notNull().default(false),
+		initiatorAccepted: integer('initiator_accepted', { mode: 'boolean' }).notNull().default(false),
+		partnerAccepted: integer('partner_accepted', { mode: 'boolean' }).notNull().default(false),
+		createdAt: integer('created_at', { mode: 'timestamp' })
+			.notNull()
+			.default(sql`(unixepoch())`),
+		updatedAt: integer('updated_at', { mode: 'timestamp' })
+			.notNull()
+			.default(sql`(unixepoch())`)
+	},
+	(t) => [
+		index('trades_initiator_idx').on(t.initiatorId),
+		index('trades_partner_idx').on(t.partnerId)
+	]
+);
+
+/** Items one side has put on the table. */
+export const tradeOffers = sqliteTable(
+	'trade_offers',
+	{
+		id: text('id')
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		tradeId: text('trade_id')
+			.notNull()
+			.references(() => trades.id, { onDelete: 'cascade' }),
+		userId: text('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		itemId: text('item_id')
+			.notNull()
+			.references(() => items.id, { onDelete: 'cascade' }),
+		quantity: integer('quantity').notNull()
+	},
+	(t) => [uniqueIndex('trade_offers_unique').on(t.tradeId, t.userId, t.itemId)]
+);
+
+export type Item = typeof items.$inferSelect;
+export type InventoryEntry = typeof inventoryEntries.$inferSelect;
+export type Trade = typeof trades.$inferSelect;

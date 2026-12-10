@@ -1,13 +1,18 @@
 // Realtime events pushed to browsers over SSE (see src/routes/api/events/+server.ts).
 // Pure logic so the delivery rules can be unit tested.
 
-export const EVENT_TYPES = ['character.updated', 'effect.applied', 'effect.expired'] as const;
+export const EVENT_TYPES = [
+	'character.updated',
+	'effect.applied',
+	'effect.expired',
+	'trade.updated'
+] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
 export interface AppEvent {
 	type: EventType;
 	campaignId: string;
-	/** Character (player user id) the event is about. */
+	/** Character (player user id) the event is about; trades emit one event per participant. */
 	userId: string;
 }
 
