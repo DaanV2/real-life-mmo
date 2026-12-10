@@ -69,10 +69,7 @@ test('a new character goes through the wizard with a portrait', async ({
 	await expect(page.getByText('Clank Sky Pirate, level 1')).toBeVisible();
 	await expect(page.getByText('Grappling Hook')).toBeVisible();
 	await expectNoHorizontalScroll(page);
-	await expect(page.locator('.hero img')).toHaveAttribute(
-		'src',
-		/\/uploads\/portraits\//
-	);
+	await expect(page.locator('.hero img')).toHaveAttribute('src', /\/uploads\/portraits\//);
 	await expect(
 		page.getByRole('group', { name: 'Hope' }).or(page.getByText('Hope 2/2'))
 	).toBeVisible();
