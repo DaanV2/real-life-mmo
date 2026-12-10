@@ -32,6 +32,15 @@ replace your portrait later with a new photo.
 Your sheet updates by itself when the GM changes your resources or applies a status effect. Status
 effects show on your character page; tap or focus one to see its description and rounds left.
 
+### Combat
+
+**Combat** shows the turn order and round while the GM runs a fight, and a banner when it is your
+turn (or the spotlight is on you). Below are quick **+/-** buttons for your resources (spend Hope,
+mark Stress, use a slot) and your actions from the sheet. In a spotlight fight, **Ask for the
+spotlight** raises your hand so the GM sees you are next in line. The combat log lists turns,
+rounds and effects that ran out. **Initiative** shows the same order read-only. Effects with a
+number of rounds tick down by themselves at the end of each round.
+
 ### Inventory and trading
 
 **Inventory** shows your items as a grid of slots plus your gold. Tap an item to read its

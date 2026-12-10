@@ -145,9 +145,20 @@ TV = dedicated large-type layout.
    `/admin/scenes` (create/edit/delete, one active scene per campaign), `/scene`, and `/display`
    (scene background + title, party resources and status effects with icons, HP damage/heal
    flashes) driven by the SSE stream (`scene.changed` added). A GM-created **TV account** (role
-   `display`) logs in once on the TV. *Left out:* the join QR on the TV (M7 with the LAN QR) and the
-   initiative strip (M4); item icons can be uploaded but are used from M5.
+   `display`) logs in once on the TV. *Left out:* the join QR on the TV (M7 with the LAN QR); the
+   initiative strip arrived with M4; item icons can be uploaded but are used from M5.
 4. **Combat** — initiative (ordered + spotlight), combat page, effect countdowns, combat log.
+   *Built:* `/initiative` (GM runs the fight, players read-only) and `/combat` (initiative order,
+   "your turn" / spotlight alert, quick +/- on resources, action cards from the sheet, raise a hand
+   for the spotlight). **Ordered:** combatants (every finished PC plus NPCs the GM adds) sorted by
+   initiative, manual up/down for ties, next turn, round counter. **Spotlight:** the GM hands the
+   spotlight to anyone, players raise a hand (a first-come queue), a Fear tracker (0-24), and "end
+   the round". When a round ends (ordered: the order wraps; spotlight: the GM ends it) every effect
+   with rounds left on a PC in the fight loses one and expires at 0 (`effect.expired`). The combat
+   log (last 200 rows per campaign, stored as kind + data and translated on display) and an
+   initiative strip on `/display` follow the new shared `initiative.updated` event. Tables:
+   `encounters` (one row per campaign, reused), `combatants`, `combat_log`. *Left out:* NPC HP or
+   effects (NPCs are names and an initiative number only), dice, rule-aware action costs.
 5. **Inventory & trade** — item library, inventory grid, trade window. *Built:* per-campaign item
    library (`/admin/items`), GM give/take items and set gold per character
    (`/admin/characters/[id]/inventory`), `/inventory` slot grid with item details and a single gold

@@ -1,6 +1,289 @@
 <script lang="ts">
-	import Placeholder from '#lib/components/Placeholder.svelte';
+	import { enhance } from '$app/forms';
+	import CombatLog from '#lib/components/CombatLog.svelte';
+	import TurnOrder from '#lib/components/TurnOrder.svelte';
+	import {
+		COMBATANT_NAME_MAX,
+		INITIATIVE_MAX,
+		INITIATIVE_MIN,
+		queueOrder,
+		type CombatError,
+		type CombatantView
+	} from '#lib/initiative.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { Button, Panel } from '#lib/ui/index.ts';
+	import type { PageProps } from './$types';
+
+	let { data, form }: PageProps = $props();
+
+	const errors: Record<CombatError, () => string> = {
+		combat_name: m.error_combat_name,
+		combat_initiative: m.error_combat_initiative,
+		combat_invalid: m.error_combat_invalid
+	};
+
+	const state = $derived(data.state);
+	const queue = $derived(state ? queueOrder(state.combatants) : []);
+	const otherMode = $derived(data.defaultMode === 'ordered' ? 'spotlight' : 'ordered');
 </script>
 
-<Placeholder title={m.nav_initiative()} />
+{#snippet startForm(mode: 'ordered' | 'spotlight', primary: boolean)}
+	<form method="POST" action="?/start" use:enhance>
+		<input type="hidden" name="mode" value={mode} />
+		<Button type="submit" variant={primary ? 'primary' : 'secondary'}>
+			{mode === 'ordered' ? m.initiative_start_ordered() : m.initiative_start_spotlight()}
+		</Button>
+	</form>
+{/snippet}
+
+{#snippet post(
+	action: string,
+	label: string,
+	fields: Record<string, string>,
+	variant?: 'secondary' | 'ghost' | 'danger',
+	aria?: string
+)}
+	<form method="POST" action={`?/${action}`} use:enhance>
+		{#each Object.entries(fields) as [name, value] (name)}
+			<input type="hidden" {name} {value} />
+		{/each}
+		<Button type="submit" {variant} aria-label={aria}>{label}</Button>
+	</form>
+{/snippet}
+
+<svelte:head><title>{m.nav_initiative()} · {m.app_name()}</title></svelte:head>
+
+<h1>{m.nav_initiative()}</h1>
+
+{#if form && 'error' in form && form.error}
+	<p class="form-error" role="alert">{errors[form.error]?.() ?? ''}</p>
+{/if}
+
+{#if !state || !state.active}
+	<Panel variant="inset">
+		<p>{m.initiative_none()}</p>
+		{#if data.isGm && state}
+			<p class="hint">{m.initiative_start_hint()}</p>
+			<div class="row">
+				{@render startForm(data.defaultMode, true)}
+				{@render startForm(otherMode, false)}
+			</div>
+		{/if}
+	</Panel>
+{:else}
+	<div class="layout">
+		<Panel
+			title={`${m.initiative_round({ round: state.round })} · ${
+				state.mode === 'spotlight' ? m.initiative_mode_spotlight() : m.initiative_mode_ordered()
+			}`}
+			variant="accent"
+		>
+			{#if data.isGm}
+				<div class="row">
+					{#if state.mode === 'ordered'}
+						{@render post('next', m.initiative_next_turn(), {})}
+					{:else}
+						{@render post('round', m.initiative_next_round(), {})}
+					{/if}
+					{@render post('end', m.initiative_end(), {}, 'danger')}
+				</div>
+			{:else}
+				<p class="hint">{m.initiative_readonly()}</p>
+			{/if}
+
+			{#if state.mode === 'spotlight'}
+				<div class="fear">
+					<span class="fear__label">{m.initiative_fear()}</span>
+					<strong class="fear__value" role="status" aria-label={m.initiative_fear()}>
+						{state.fear}
+					</strong>
+					{#if data.isGm}
+						{@render post('fear', m.initiative_fear_down(), { delta: '-1' }, 'secondary')}
+						{@render post('fear', m.initiative_fear_up(), { delta: '1' }, 'secondary')}
+					{/if}
+				</div>
+			{/if}
+		</Panel>
+
+		<Panel title={m.initiative_order()}>
+			<TurnOrder
+				combatants={state.combatants}
+				activeId={state.activeCombatantId}
+				showInitiative={state.mode === 'ordered'}
+			>
+				{#snippet controls(c: CombatantView)}
+					{#if data.isGm}
+						{#if state.mode === 'ordered'}
+							<form class="inline" method="POST" action="?/initiative" use:enhance>
+								<input type="hidden" name="id" value={c.id} />
+								<input
+									class="number"
+									name="initiative"
+									inputmode="numeric"
+									aria-label={m.initiative_set_named({ name: c.name })}
+									defaultValue={String(c.initiative)}
+									min={INITIATIVE_MIN}
+									max={INITIATIVE_MAX}
+								/>
+								<Button type="submit" variant="secondary">{m.initiative_set()}</Button>
+							</form>
+							{@render post(
+								'move',
+								'↑',
+								{ id: c.id, direction: 'up' },
+								'ghost',
+								m.initiative_up_named({ name: c.name })
+							)}
+							{@render post(
+								'move',
+								'↓',
+								{ id: c.id, direction: 'down' },
+								'ghost',
+								m.initiative_down_named({ name: c.name })
+							)}
+						{:else}
+							<form method="POST" action="?/spotlight" use:enhance>
+								<input type="hidden" name="id" value={c.id} />
+								<Button
+									type="submit"
+									variant="secondary"
+									aria-label={m.initiative_give_named({ name: c.name })}
+								>
+									{m.initiative_give()}
+								</Button>
+							</form>
+						{/if}
+						<form method="POST" action="?/remove" use:enhance>
+							<input type="hidden" name="id" value={c.id} />
+							<Button
+								type="submit"
+								variant="ghost"
+								aria-label={m.initiative_remove_named({ name: c.name })}
+							>
+								×
+							</Button>
+						</form>
+					{/if}
+				{/snippet}
+			</TurnOrder>
+		</Panel>
+
+		{#if state.mode === 'spotlight'}
+			<Panel title={m.initiative_queue()}>
+				{#if queue.length === 0}
+					<p class="hint">{m.initiative_queue_empty()}</p>
+				{:else}
+					<ol class="queue">
+						{#each queue as c (c.id)}<li>{c.name}</li>{/each}
+					</ol>
+					{#if data.isGm}
+						{@render post('queue', m.initiative_next_queue(), {}, 'secondary')}
+					{/if}
+				{/if}
+			</Panel>
+		{/if}
+
+		{#if data.isGm}
+			<Panel title={m.initiative_add()}>
+				<form class="form" method="POST" action="?/add" use:enhance>
+					<label>
+						{m.initiative_npc_name()}
+						<input name="name" maxlength={COMBATANT_NAME_MAX} />
+					</label>
+					<label>
+						{m.initiative_value()}
+						<input name="initiative" inputmode="numeric" defaultValue="0" />
+					</label>
+					<Button type="submit">{m.initiative_add_npc()}</Button>
+				</form>
+				{#if data.addable.length > 0}
+					<form class="form" method="POST" action="?/add" use:enhance>
+						<label>
+							{m.initiative_character()}
+							<select name="userId">
+								{#each data.addable as who (who.userId)}
+									<option value={who.userId}>{who.name}</option>
+								{/each}
+							</select>
+						</label>
+						<label>
+							{m.initiative_value()}
+							<input name="initiative" inputmode="numeric" defaultValue="0" />
+						</label>
+						<Button type="submit" variant="secondary">{m.initiative_add_character()}</Button>
+					</form>
+				{/if}
+			</Panel>
+		{/if}
+	</div>
+{/if}
+
+{#if state}
+	<div class="log"><CombatLog log={state.log} /></div>
+{/if}
+
+<style>
+	.layout {
+		display: grid;
+		gap: var(--space-4);
+		margin-bottom: var(--space-4);
+	}
+
+	@media (min-width: 1024px) {
+		.layout {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			align-items: start;
+		}
+	}
+
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+	}
+
+	.hint {
+		color: var(--color-text-muted);
+	}
+
+	.fear {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3);
+		margin-top: var(--space-4);
+	}
+
+	.fear__label {
+		font-family: var(--font-display);
+		color: var(--color-text-muted);
+	}
+
+	.fear__value {
+		font-family: var(--font-display);
+		font-size: var(--text-2xl);
+		color: var(--color-accent);
+	}
+
+	.inline {
+		display: flex;
+		gap: var(--space-2);
+		align-items: end;
+	}
+
+	.number {
+		width: 5rem;
+		min-height: var(--tap-target);
+		padding: var(--space-2) var(--space-3);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-control);
+		background: var(--color-surface);
+		color: var(--color-text);
+		font: inherit;
+	}
+
+	.queue {
+		margin: 0 0 var(--space-3);
+		padding-left: var(--space-5);
+	}
+</style>
