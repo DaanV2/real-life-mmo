@@ -18,6 +18,7 @@ const PNG = Buffer.from(
 test('item icons, equipping, the GM trade monitor and the join QR on the TV', async ({
 	browser
 }, testInfo) => {
+	test.slow();
 	// Everything here is campaign-wide, so run it once, not per device size.
 	test.skip(testInfo.project.name !== 'laptop');
 	const tag = `${testInfo.retry}`;

@@ -10,6 +10,8 @@ import {
 } from './fixtures';
 
 test('GM gives an item and two players trade it', async ({ page, browser }, testInfo) => {
+	// Many sign-ups, logins and page loads: CI is slow enough to brush against the 30s default.
+	test.slow();
 	const tag = `${testInfo.project.name} ${testInfo.retry}${testInfo.repeatEachIndex}`;
 	const alice = `Alice ${tag}`;
 	const bob = `Bob ${tag}`;

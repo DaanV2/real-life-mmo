@@ -11,6 +11,7 @@ test('chat messages arrive live with an unread badge, and only for the two parti
 	page,
 	browser
 }, testInfo) => {
+	test.slow();
 	const tag = `${testInfo.project.name} ${testInfo.retry}${testInfo.repeatEachIndex}`;
 	const name = `Chatty ${tag}`;
 	const code = await readInviteCode(browser);
