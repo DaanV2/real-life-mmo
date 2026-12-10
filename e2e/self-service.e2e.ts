@@ -25,11 +25,13 @@ test('players make items, keep a multi-coin purse and add their own status effec
 	await test.step('the GM adds a second kind of coin to the campaign', async () => {
 		await logInAsGm(gm);
 		await gm.goto('/admin/currencies');
-		const newCoin = gm.getByRole('region', { name: 'New coin' });
+		await gm.getByRole('button', { name: 'New coin', exact: true }).click();
+		const newCoin = gm.getByRole('dialog', { name: 'New coin' });
 		await newCoin.getByLabel('Name').fill(coin);
 		await newCoin.getByLabel('Short label (optional)').fill('ms');
 		await newCoin.getByRole('button', { name: 'Add coin' }).click();
-		await expect(gm.getByLabel(`Name of ${coin}`)).toBeVisible();
+		await expect(newCoin).toBeHidden();
+		await expect(gm.getByLabel(`Edit ${coin}`)).toBeVisible();
 	});
 
 	await test.step('a player joins and creates a character', async () => {
@@ -39,15 +41,15 @@ test('players make items, keep a multi-coin purse and add their own status effec
 
 	await test.step('a new item lands in the library and the backpack, and its maker can edit it', async () => {
 		await page.goto('/inventory');
-		const add = page.getByRole('region', { name: 'Add items' });
-		await add.getByText('Make a new item').click();
+		await page.getByRole('button', { name: 'Make a new item' }).click();
+		const add = page.getByRole('dialog', { name: 'Make a new item' });
 		await add.getByLabel('Item name').fill(item);
-		await add.getByLabel('Quantity').last().fill('2');
+		await add.getByLabel('Quantity').fill('2');
 		await add.getByRole('button', { name: 'Create and add' }).click();
 		const slot = page.getByRole('button', { name: item });
 		await expect(slot).toBeVisible();
 		await slot.click();
-		await expect(page.getByRole('heading', { name: 'Edit this item' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Edit this item' })).toBeVisible();
 	});
 
 	await test.step('the stack is set to 5, then the item is put away entirely', async () => {

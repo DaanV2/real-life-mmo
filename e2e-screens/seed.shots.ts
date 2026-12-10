@@ -1,6 +1,13 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { CAMPAIGN, GM, createCharacter, joinAsCharacter, logIn } from '../e2e/fixtures';
+import {
+	CAMPAIGN,
+	GM,
+	addLibraryItem,
+	createCharacter,
+	joinAsCharacter,
+	logIn
+} from '../e2e/fixtures';
 import { gradientPng } from './png';
 import { PASSWORD, PLAYERS, TV, statePath } from './paths';
 
@@ -65,9 +72,9 @@ test('seed the demo table', async ({ browser, page: gm }) => {
 
 	// Coins: the D&D preset (copper to platinum) next to the starting gold.
 	await gm.goto('/admin/currencies');
-	await gm.getByLabel('Preset').selectOption({ label: 'D&D (copper to platinum)' });
+	await gm.getByLabel('Preset', { exact: true }).selectOption({ label: 'D&D (copper to platinum)' });
 	await gm.getByRole('button', { name: 'Add missing coins' }).click();
-	await expect(gm.getByLabel('Name of Platinum')).toBeVisible();
+	await expect(gm.getByLabel('Edit Platinum')).toBeVisible();
 
 	// Items.
 	await gm.goto('/admin/items');
@@ -78,26 +85,20 @@ test('seed the demo table', async ({ browser, page: gm }) => {
 		['Rope of Whispers', 'Fifty feet of rope that murmurs secrets.']
 	];
 	for (const [i, [name, description]] of items.entries()) {
-		const form = gm.getByRole('region', { name: 'New item' });
-		await form.getByLabel('Item name').fill(name);
-		await form.getByLabel('Description (optional)').fill(description);
-		await form
-			.getByRole('radio')
-			.nth(i + 1)
-			.check({ force: true });
-		await form.getByRole('button', { name: 'Add item' }).click();
-		await expect(gm.getByLabel(`Edit ${name}`)).toBeVisible();
+		await addLibraryItem(gm, name, { description, iconIndex: i });
 	}
 
 	// Scene, shown on screen.
 	await gm.goto('/admin/scenes');
-	const scene = gm.getByRole('region', { name: 'New scene' });
+	await gm.getByRole('button', { name: 'New scene', exact: true }).click();
+	const scene = gm.getByRole('dialog', { name: 'New scene' });
 	await scene.getByLabel('Title').fill('The Moonlit Harbour');
 	await scene
 		.getByLabel('Flavour text')
 		.fill('Lanterns sway over black water. Something rings a bell below.');
 	await scene.getByLabel('Background').selectOption({ index: 1 });
 	await scene.getByRole('button', { name: 'Create scene' }).click();
+	await expect(scene).toBeHidden();
 	await gm.getByRole('button', { name: 'Show The Moonlit Harbour on screen' }).click();
 
 	// TV account.
@@ -169,9 +170,10 @@ test('seed the demo table', async ({ browser, page: gm }) => {
 		.getByRole('button', { name: 'Set' })
 		.click();
 	await dax.goto('/inventory');
-	await dax.getByText('Make a new item').click();
-	await dax.getByLabel('Item name').fill('Lucky Coin');
-	await dax.getByRole('button', { name: 'Create and add' }).click();
+	await dax.getByRole('button', { name: 'Make a new item' }).click();
+	const luckyCoin = dax.getByRole('dialog', { name: 'Make a new item' });
+	await luckyCoin.getByLabel('Item name').fill('Lucky Coin');
+	await luckyCoin.getByRole('button', { name: 'Create and add' }).click();
 	await expect(dax.getByRole('button', { name: 'Lucky Coin' })).toBeVisible();
 	await dax.goto('/character');
 	await dax.getByText('Add a status effect').click();

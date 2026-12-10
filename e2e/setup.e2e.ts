@@ -52,7 +52,8 @@ test('GM can regenerate the invite code and switch campaigns', async ({ page }) 
 	});
 
 	await test.step('a second campaign is created and made active', async () => {
-		const create = page.getByRole('region', { name: 'New campaign' });
+		await page.getByRole('button', { name: 'New campaign', exact: true }).click();
+		const create = page.getByRole('dialog', { name: 'New campaign' });
 		await create.getByLabel('Campaign name').fill('Side Quest');
 		await create.getByLabel('Rule system').selectOption({ label: 'D&D 5e' });
 		await create.getByLabel('Make this the active campaign').check();

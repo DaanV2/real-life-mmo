@@ -85,6 +85,34 @@ export async function openDesktop(
 	return { context, page: await context.newPage() };
 }
 
+/**
+ * GM: adds an item to the library through the "New item" modal on /admin/items, optionally with a
+ * description and the n-th uploaded icon (0 is the first icon, after "None").
+ */
+export async function addLibraryItem(
+	gm: Page,
+	name: string,
+	options: { description?: string; iconIndex?: number } = {}
+) {
+	await gm.goto('/admin/items');
+	await gm.getByRole('button', { name: 'New item', exact: true }).click();
+	const dialog = gm.getByRole('dialog', { name: 'New item' });
+	await dialog.getByLabel('Item name').fill(name);
+	if (options.description) {
+		await dialog.getByLabel('Description (optional)').fill(options.description);
+	}
+	// The first radio is "None"; the next ones are the uploaded icons.
+	if (options.iconIndex !== undefined) {
+		await dialog
+			.getByRole('radio')
+			.nth(options.iconIndex + 1)
+			.check({ force: true });
+	}
+	await dialog.getByRole('button', { name: 'Add item' }).click();
+	await expect(dialog).toBeHidden();
+	await expect(gm.getByLabel(`Edit ${name}`)).toBeVisible();
+}
+
 /** GM: gives one of a library item to a character, through the character's inventory page. */
 export async function giveItem(gm: Page, character: string, item: string) {
 	await gm.goto('/admin');

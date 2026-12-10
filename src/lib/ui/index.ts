@@ -5,6 +5,8 @@ export { default as Button } from './Button.svelte';
 export { default as Slot } from './Slot.svelte';
 export { default as Tooltip } from './Tooltip.svelte';
 export { default as Tabs } from './Tabs.svelte';
+export { default as Modal } from './Modal.svelte';
+export { closeOnSuccess } from './modal';
 export { default as PortraitFrame } from './PortraitFrame.svelte';
 export { default as NumberInput } from './NumberInput.svelte';
 export { barPercent, clampPips, RESOURCE_COLORS, type ResourceColor } from './bar';

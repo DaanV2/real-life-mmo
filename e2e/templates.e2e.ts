@@ -71,7 +71,8 @@ test('GM builds a custom rule system and the table plays with it', async ({
 
 		await test.step('a new campaign uses the rule system and becomes the active one', async () => {
 			await gm.goto('/admin');
-			const create = gm.getByRole('region', { name: 'New campaign' });
+			await gm.getByRole('button', { name: 'New campaign', exact: true }).click();
+			const create = gm.getByRole('dialog', { name: 'New campaign' });
 			await create.getByLabel('Campaign name').fill(campaignName);
 			await create.getByLabel('Rule system').selectOption({ label: templateName });
 			await create.getByLabel('Make this the active campaign').check();

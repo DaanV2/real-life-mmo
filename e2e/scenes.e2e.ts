@@ -52,18 +52,20 @@ test('GM uploads a background, sets a scene, and the table and TV follow live', 
 	await test.step('the GM creates two scenes and puts the first on screen', async () => {
 		await gm.goto('/admin/scenes');
 		const create = async (title: string, description: string) => {
-			const panel = gm.getByRole('region', { name: 'New scene' });
-			await panel.getByLabel('Title').fill(title);
-			await panel.getByLabel('Flavour text').fill(description);
-			await panel.getByLabel('Background').selectOption({ index: 1 });
-			await panel.getByRole('button', { name: 'Create scene' }).click();
-			await expect(gm.getByRole('region', { name: title })).toBeVisible();
+			await gm.getByRole('button', { name: 'New scene', exact: true }).click();
+			const dialog = gm.getByRole('dialog', { name: 'New scene' });
+			await dialog.getByLabel('Title').fill(title);
+			await dialog.getByLabel('Flavour text').fill(description);
+			await dialog.getByLabel('Background').selectOption({ index: 1 });
+			await dialog.getByRole('button', { name: 'Create scene' }).click();
+			await expect(dialog).toBeHidden();
+			await expect(gm.getByRole('row', { name: title })).toBeVisible();
 		};
 		await create(`Tavern ${suffix}`, 'Smoke and laughter.');
 		await create(`Dungeon ${suffix}`, 'Dripping stone.');
 		await gm.getByRole('button', { name: `Show Tavern ${suffix} on screen` }).click();
 		await expect(
-			gm.getByRole('region', { name: `Tavern ${suffix}` }).getByText('On screen')
+			gm.getByRole('row', { name: `Tavern ${suffix}` }).getByText('On screen')
 		).toBeVisible();
 	});
 

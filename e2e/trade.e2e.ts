@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
+	addLibraryItem,
 	createCharacter,
 	giveItem,
 	joinAsCharacter,
@@ -31,10 +32,7 @@ test('GM gives an item and two players trade it', async ({ page, browser }, test
 
 	await test.step('the GM adds the item to the library and gives it to Alice', async () => {
 		await logInAsGm(gm);
-		await gm.goto('/admin/items');
-		await gm.getByLabel('Item name').fill(item);
-		await gm.getByRole('button', { name: 'Add item' }).click();
-		await expect(gm.getByLabel(`Edit ${item}`)).toBeVisible();
+		await addLibraryItem(gm, item);
 		await giveItem(gm, alice, item);
 	});
 

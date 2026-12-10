@@ -6,7 +6,7 @@
 	import { totalValue } from '#lib/currency.ts';
 	import { inventoryErrorMessage } from '#lib/inventory-errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { Button, Panel, Slot } from '#lib/ui/index.ts';
+	import { Button, Modal, Panel, Slot, closeOnSuccess } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -20,6 +20,12 @@
 	const MIN_SLOTS = 12;
 
 	let selectedId = $state<string | null>(null);
+	let addOpen = $state(false);
+	let createOpen = $state(false);
+	let editOpen = $state(false);
+	const closeAdd = closeOnSuccess(() => (addOpen = false));
+	const closeCreate = closeOnSuccess(() => (createOpen = false));
+	const closeEdit = closeOnSuccess(() => (editOpen = false));
 	const items = $derived(data.inventory?.items ?? []);
 	const selected = $derived(items.find((item) => item.itemId === selectedId) ?? null);
 	const emptySlots = $derived(
@@ -103,38 +109,9 @@
 				{/if}
 
 				{#if selected.editable}
-					<form class="form" method="POST" action="?/update" use:enhance>
-						<h4>{m.inventory_edit_item()}</h4>
-						<input type="hidden" name="item_id" value={selected.itemId} />
-						<label>
-							{m.items_field_name()}
-							<input name="name" required maxlength="60" defaultValue={selected.name} />
-						</label>
-						<label>
-							{m.items_field_description()}
-							<textarea
-								name="description"
-								rows="2"
-								maxlength="500"
-								defaultValue={selected.description}></textarea>
-						</label>
-						<IconPicker
-							legend={m.items_field_icon()}
-							icons={data.inventory.icons}
-							selected={selected.iconFile}
-						/>
-						{#if errorFor('update', selected.itemId) || errorFor('delete', selected.itemId)}
-							<p class="form-error" role="alert">
-								{errorFor('update', selected.itemId) ?? errorFor('delete', selected.itemId)}
-							</p>
-						{/if}
-						<div class="buttons">
-							<Button type="submit" variant="secondary">{m.items_save()}</Button>
-							<Button type="submit" variant="danger" formaction="?/delete">
-								{m.inventory_delete_item()}
-							</Button>
-						</div>
-					</form>
+					<Button variant="secondary" onclick={() => (editOpen = true)}>
+						{m.inventory_edit_item()}
+					</Button>
 				{:else}
 					<p class="muted">{m.inventory_item_locked()}</p>
 				{/if}
@@ -181,65 +158,101 @@
 		</Panel>
 
 		<Panel title={m.inventory_add_title()} variant="accent" class="inv-add">
-			{#if data.inventory.library.length > 0}
-				<details class="disclosure" open={!!errorFor('add')}>
-					<summary class="disclosure__button">
+			<div class="add-buttons">
+				{#if data.inventory.library.length > 0}
+					<Button variant="secondary" onclick={() => (addOpen = true)}>
 						<Icon name="plus" size={20} />{m.inventory_add_library()}
-					</summary>
-					<form class="form" method="POST" action="?/add" use:enhance>
-						<label>
-							{m.gm_inventory_item()}
-							<select name="item_id" required>
-								{#each data.inventory.library as item (item.id)}
-									<option value={item.id}>{item.name}</option>
-								{/each}
-							</select>
-						</label>
-						<label>
-							{m.gm_inventory_quantity()}
-							<input name="quantity" type="number" min="1" max="9999" defaultValue="1" required />
-						</label>
-						{#if errorFor('add')}<p class="form-error" role="alert">{errorFor('add')}</p>{/if}
-						<Button type="submit" variant="secondary">{m.inventory_add_submit()}</Button>
-					</form>
-				</details>
-			{/if}
-
-			<details class="disclosure" open={!!errorFor('create')}>
-				<summary class="disclosure__button">
+					</Button>
+				{/if}
+				<Button variant="secondary" onclick={() => (createOpen = true)}>
 					<Icon name="plus" size={20} />{m.inventory_create_title()}
-				</summary>
-				<form class="form" method="POST" action="?/create" use:enhance>
-					<label>
-						{m.items_field_name()}
-						<input
-							name="name"
-							required
-							maxlength="60"
-							defaultValue={form && 'name' in form && form.action === 'create' ? form.name : ''}
-						/>
-					</label>
-					<label>
-						{m.items_field_description()}
-						<textarea
-							name="description"
-							rows="2"
-							maxlength="500"
-							defaultValue={form && 'description' in form && form.action === 'create'
-								? String(form.description)
-								: ''}></textarea>
-					</label>
-					<label>
-						{m.gm_inventory_quantity()}
-						<input name="quantity" type="number" min="1" max="9999" defaultValue="1" required />
-					</label>
-					<IconPicker legend={m.items_field_icon()} icons={data.inventory.icons} />
-					{#if errorFor('create')}<p class="form-error" role="alert">{errorFor('create')}</p>{/if}
-					<Button type="submit">{m.inventory_create_submit()}</Button>
-				</form>
-			</details>
+				</Button>
+			</div>
 		</Panel>
 	</div>
+
+	<Modal bind:open={addOpen} title={m.inventory_add_library()}>
+		<form class="form" method="POST" action="?/add" use:enhance={closeAdd}>
+			<label>
+				{m.gm_inventory_item()}
+				<select name="item_id" required>
+					{#each data.inventory.library as item (item.id)}
+						<option value={item.id}>{item.name}</option>
+					{/each}
+				</select>
+			</label>
+			<label>
+				{m.gm_inventory_quantity()}
+				<input name="quantity" type="number" min="1" max="9999" defaultValue="1" required />
+			</label>
+			{#if errorFor('add')}<p class="form-error" role="alert">{errorFor('add')}</p>{/if}
+			<Button type="submit">{m.inventory_add_submit()}</Button>
+		</form>
+	</Modal>
+
+	<Modal bind:open={createOpen} title={m.inventory_create_title()}>
+		<form class="form" method="POST" action="?/create" use:enhance={closeCreate}>
+			<label>
+				{m.items_field_name()}
+				<input
+					name="name"
+					required
+					maxlength="60"
+					defaultValue={form && 'name' in form && form.action === 'create' ? String(form.name) : ''}
+				/>
+			</label>
+			<label>
+				{m.items_field_description()}
+				<textarea
+					name="description"
+					rows="2"
+					maxlength="500"
+					defaultValue={form && 'description' in form && form.action === 'create'
+						? String(form.description)
+						: ''}></textarea>
+			</label>
+			<label>
+				{m.gm_inventory_quantity()}
+				<input name="quantity" type="number" min="1" max="9999" defaultValue="1" required />
+			</label>
+			<IconPicker legend={m.items_field_icon()} icons={data.inventory.icons} />
+			{#if errorFor('create')}<p class="form-error" role="alert">{errorFor('create')}</p>{/if}
+			<Button type="submit">{m.inventory_create_submit()}</Button>
+		</form>
+	</Modal>
+
+	{#if selected?.editable}
+		<Modal bind:open={editOpen} title={m.inventory_edit_item()}>
+			<form class="form" method="POST" action="?/update" use:enhance={closeEdit}>
+				<input type="hidden" name="item_id" value={selected.itemId} />
+				<label>
+					{m.items_field_name()}
+					<input name="name" required maxlength="60" defaultValue={selected.name} />
+				</label>
+				<label>
+					{m.items_field_description()}
+					<textarea name="description" rows="2" maxlength="500" defaultValue={selected.description}
+					></textarea>
+				</label>
+				<IconPicker
+					legend={m.items_field_icon()}
+					icons={data.inventory.icons}
+					selected={selected.iconFile}
+				/>
+				{#if errorFor('update', selected.itemId) || errorFor('delete', selected.itemId)}
+					<p class="form-error" role="alert">
+						{errorFor('update', selected.itemId) ?? errorFor('delete', selected.itemId)}
+					</p>
+				{/if}
+				<div class="buttons">
+					<Button type="submit">{m.items_save()}</Button>
+					<Button type="submit" variant="danger" formaction="?/delete">
+						{m.inventory_delete_item()}
+					</Button>
+				</div>
+			</form>
+		</Modal>
+	{/if}
 {/if}
 
 <style>
@@ -276,51 +289,9 @@
 		}
 	}
 
-	/* Button-shaped disclosures keep the long item forms out of the way until they are needed. */
-	.disclosure + .disclosure {
-		margin-top: var(--space-3);
-	}
-
-	.disclosure__button {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-		min-height: var(--tap-target);
-		padding: 0 var(--space-4);
-		border: 1px solid var(--color-border-strong);
-		border-radius: var(--radius-control);
-		background: var(--color-surface-2);
-		font-family: var(--font-display);
-		font-weight: 600;
-		cursor: pointer;
-		list-style: none;
-	}
-
-	.disclosure__button::-webkit-details-marker {
-		display: none;
-	}
-
-	.disclosure__button :global(svg) {
-		color: var(--color-accent);
-	}
-
-	.disclosure[open] .disclosure__button {
-		margin-bottom: var(--space-4);
-	}
-
-	.grid {
+	.add-buttons {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
-		gap: var(--space-2);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		--slot-size: 100%;
-	}
-
-	/* Slots need the 44px tap target; 56px cells keep them comfortable. */
-	.grid :global(.slot) {
-		min-height: var(--tap-target);
+		gap: var(--space-3);
 	}
 
 	.qty {

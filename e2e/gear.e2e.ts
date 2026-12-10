@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
+	addLibraryItem,
 	createCharacter,
 	giveItem,
 	joinAsCharacter,
@@ -45,13 +46,7 @@ test('item icons, equipping, the GM trade monitor and the join QR on the TV', as
 			.setInputFiles({ name: 'shield.png', mimeType: 'image/png', buffer: PNG });
 		await expect(icons.getByText('Uploaded', { exact: true })).toBeVisible();
 
-		await gm.goto('/admin/items');
-		const form = gm.getByRole('region', { name: 'New item' });
-		await form.getByLabel('Item name').fill(item);
-		// The first radio is "None"; the next one is an uploaded icon.
-		await form.getByRole('radio').nth(1).check({ force: true });
-		await form.getByRole('button', { name: 'Add item' }).click();
-		await expect(gm.getByLabel(`Edit ${item}`)).toBeVisible();
+		await addLibraryItem(gm, item, { iconIndex: 0 });
 
 		await giveItem(gm, alice, item);
 	});

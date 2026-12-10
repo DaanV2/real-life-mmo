@@ -6,6 +6,7 @@
 	import '@fontsource/atkinson-hyperlegible/700.css';
 	import '#lib/ui/tokens.css';
 	import '#lib/ui/forms.css';
+	import '#lib/ui/table.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { LayoutProps } from './$types';

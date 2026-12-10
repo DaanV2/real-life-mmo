@@ -4,15 +4,35 @@
 	import IconPicker from '#lib/components/IconPicker.svelte';
 	import { inventoryErrorMessage } from '#lib/inventory-errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { Button, Panel } from '#lib/ui/index.ts';
+	import { Button, Modal, Panel, closeOnSuccess } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
-	const errorFor = (action: string, itemId: string | null) =>
-		form && 'error' in form && form.action === action && form.itemId === itemId
+	type Row = PageProps['data']['items'][number];
+
+	let open = $state(false);
+	/** The item being edited, or null while creating a new one. */
+	let editing = $state<Row | null>(null);
+	let filter = $state('');
+
+	const rows = $derived(
+		data.items.filter((item) =>
+			`${item.name} ${item.description}`.toLowerCase().includes(filter.trim().toLowerCase())
+		)
+	);
+
+	function show(item: Row | null) {
+		editing = item;
+		open = true;
+	}
+
+	const errorMessage = $derived(
+		form && 'error' in form && (form.itemId ?? null) === (editing?.id ?? null)
 			? inventoryErrorMessage(form.error)
-			: null;
+			: null
+	);
+	const submit = closeOnSuccess(() => (open = false));
 </script>
 
 <svelte:head><title>{m.items_title()} · {m.app_name()}</title></svelte:head>
@@ -20,115 +40,110 @@
 <p><a href={resolve('/(app)/admin')}>{m.admin_back_to_admin()}</a></p>
 <h1>{m.items_title()}</h1>
 
-<div class="items">
-	<Panel title={m.items_new()} variant="accent">
-		<form class="form" method="POST" action="?/create" use:enhance>
-			<label>
-				{m.items_field_name()}
-				<input
-					name="name"
-					required
-					maxlength="60"
-					defaultValue={form && 'name' in form && form.action === 'create' ? form.name : ''}
-				/>
-			</label>
-			<label>
-				{m.items_field_description()}
-				<textarea
-					name="description"
-					rows="2"
-					maxlength="500"
-					defaultValue={form && 'description' in form && form.action === 'create'
-						? form.description
-						: ''}></textarea>
-			</label>
-			<IconPicker legend={m.items_field_icon()} icons={data.icons} />
-			{#if errorFor('create', null)}
-				<p class="form-error" role="alert">{errorFor('create', null)}</p>
-			{/if}
-			<Button type="submit">{m.items_create()}</Button>
-		</form>
-	</Panel>
+<Panel title={m.items_all()}>
+	<div class="toolbar">
+		<input
+			type="search"
+			bind:value={filter}
+			placeholder={m.items_filter()}
+			aria-label={m.items_filter()}
+		/>
+		<Button onclick={() => show(null)}>{m.items_new()}</Button>
+	</div>
 
-	<Panel title={m.items_all()}>
-		{#if data.items.length === 0}
-			<p class="muted">{m.items_none()}</p>
-		{:else}
-			<ul class="list">
-				{#each data.items as item (item.id)}
-					<li class="list__item">
-						<form class="form" method="POST" action="?/update" use:enhance>
-							<input type="hidden" name="item_id" value={item.id} />
-							<label>
-								{m.items_edit_named({ name: item.name })}
-								<input name="name" required maxlength="60" defaultValue={item.name} />
-							</label>
-							<label>
-								{m.items_field_description()}
-								<textarea
-									name="description"
-									rows="2"
-									maxlength="500"
-									defaultValue={item.description}></textarea>
-							</label>
-							<IconPicker legend={m.items_field_icon()} icons={data.icons} selected={item.icon} />
-							{#if errorFor('update', item.id) || errorFor('delete', item.id)}
-								<p class="form-error" role="alert">
-									{errorFor('update', item.id) ?? errorFor('delete', item.id)}
-								</p>
-							{/if}
-							<div class="buttons">
-								<Button type="submit" variant="secondary">{m.items_save()}</Button>
+	{#if data.items.length === 0}
+		<p class="muted">{m.items_none()}</p>
+	{:else}
+		<div class="table-wrap">
+			<table class="table">
+				<thead>
+					<tr>
+						<th scope="col"><span class="visually-hidden">{m.items_field_icon()}</span></th>
+						<th scope="col">{m.items_col_item()}</th>
+						<th scope="col" class="table__wide">{m.items_col_held()}</th>
+						<th scope="col" class="table__wide">{m.items_col_made_by()}</th>
+						<th scope="col"><span class="visually-hidden">{m.items_col_actions()}</span></th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each rows as item (item.id)}
+						<tr>
+							<td>
+								{#if item.iconUrl}
+									<img class="table__icon" src={item.iconUrl} alt="" />
+								{:else}
+									<span class="table__glyph" aria-hidden="true">
+										{item.name.charAt(0).toUpperCase()}
+									</span>
+								{/if}
+							</td>
+							<td>
+								<span class="table__name">
+									{item.name}
+									{#if item.description}<span class="table__sub">{item.description}</span>{/if}
+								</span>
+							</td>
+							<td class="table__wide">{item.holders}</td>
+							<td class="table__wide">{item.madeBy ?? m.items_made_by_gm()}</td>
+							<td class="table__actions">
 								<Button
-									type="submit"
-									variant="danger"
-									formaction="?/delete"
-									aria-label={m.items_delete_named({ name: item.name })}
+									variant="secondary"
+									onclick={() => show(item)}
+									aria-label={m.items_edit_named({ name: item.name })}
 								>
-									{m.items_delete()}
+									{m.admin_edit()}
 								</Button>
-							</div>
-						</form>
-					</li>
-				{/each}
-			</ul>
+							</td>
+						</tr>
+					{:else}
+						<tr><td colspan="5" class="muted">{m.items_no_match()}</td></tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	{/if}
+</Panel>
+
+<Modal bind:open title={editing ? m.items_edit_named({ name: editing.name }) : m.items_new()}>
+	<form class="form" method="POST" action={editing ? '?/update' : '?/create'} use:enhance={submit}>
+		{#if editing}<input type="hidden" name="item_id" value={editing.id} />{/if}
+		<label>
+			{m.items_field_name()}
+			<input name="name" required maxlength="60" defaultValue={editing?.name ?? ''} />
+		</label>
+		<label>
+			{m.items_field_description()}
+			<textarea
+				name="description"
+				rows="3"
+				maxlength="500"
+				defaultValue={editing?.description ?? ''}></textarea>
+		</label>
+		<IconPicker legend={m.items_field_icon()} icons={data.icons} selected={editing?.icon ?? null} />
+		{#if editing && editing.holders > 0}
+			<p class="muted">{m.items_held_warning({ count: editing.holders })}</p>
 		{/if}
-	</Panel>
-</div>
+		{#if errorMessage}<p class="form-error" role="alert">{errorMessage}</p>{/if}
+		<div class="buttons">
+			<Button type="submit">{editing ? m.items_save() : m.items_create()}</Button>
+			{#if editing}
+				<Button
+					type="submit"
+					variant="danger"
+					formaction="?/delete"
+					aria-label={m.items_delete_named({ name: editing.name })}
+				>
+					{m.items_delete()}
+				</Button>
+			{/if}
+		</div>
+	</form>
+</Modal>
 
 <style>
-	.items {
-		display: grid;
-		gap: var(--space-5);
-	}
-
-	@media (min-width: 1024px) {
-		.items {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			align-items: start;
-		}
-	}
-
-	.list {
-		display: grid;
-		gap: var(--space-4);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.list__item {
-		padding-bottom: var(--space-4);
-		border-bottom: 1px solid var(--color-border);
-	}
-
 	.buttons {
 		display: flex;
+		flex-wrap: wrap;
 		gap: var(--space-3);
-	}
-
-	.muted {
-		margin: 0;
-		color: var(--color-text-muted);
 	}
 </style>
