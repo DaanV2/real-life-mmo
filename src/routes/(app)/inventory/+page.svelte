@@ -91,7 +91,7 @@
 							<h3 class="details__name">{selected.name}</h3>
 							<p class="muted">
 								{m.inventory_owned({ quantity: selected.quantity })}
-								{#if selected.equipped}· {m.inventory_equipped_status()}{/if}
+								{#if selected.equipped}· <span>{m.inventory_equipped_status()}</span>{/if}
 							</p>
 						</div>
 					</div>
