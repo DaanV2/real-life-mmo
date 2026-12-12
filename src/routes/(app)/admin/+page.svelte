@@ -174,7 +174,7 @@
 	</div>
 
 	<Panel title={m.admin_tv_account()}>
-		<p class="active__meta">{m.admin_tv_account_hint()}</p>
+		<p class="active__meta tv-hint">{m.admin_tv_account_hint()}</p>
 		<form class="form" method="POST" action="?/createDisplay" use:enhance>
 			<label>
 				{m.field_username()}
@@ -367,6 +367,10 @@
 		margin: 0;
 		font-size: var(--text-sm);
 		color: var(--color-text-muted);
+	}
+
+	.tv-hint {
+		margin-bottom: var(--space-3);
 	}
 
 	.invite {
