@@ -4,6 +4,9 @@ const CI = process.env.CI === 'true' || false;
 const PORT = 4173;
 
 const config = defineConfig({
+	expect: {
+		timeout: 5_000
+	},
 	testDir: 'e2e',
 	testMatch: '**/*.e2e.ts',
 	forbidOnly: !!process.env.CI,
@@ -15,7 +18,9 @@ const config = defineConfig({
 	use: {
 		baseURL: `http://localhost:${PORT}`,
 		trace: 'retain-on-failure',
-		screenshot: 'only-on-failure'
+		screenshot: 'only-on-failure',
+		actionTimeout: 10_000,
+		navigationTimeout: 10_000
 	},
 	// Runs the real production build against a throw-away data directory.
 	webServer: {

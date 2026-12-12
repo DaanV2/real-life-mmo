@@ -17,6 +17,7 @@ bun.lockb
 
 # Miscellaneous
 /static/
+.claude
 
 # Project plan is kept verbatim
 /docs/PLAN.md

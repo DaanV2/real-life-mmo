@@ -6,10 +6,13 @@
 	import { formatInviteCode } from '#lib/invite-code.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localize } from '#lib/templates/index.ts';
-	import { Button, Panel } from '#lib/ui/index.ts';
+	import { Button, Modal, Panel, closeOnSuccess } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+
+	let campaignOpen = $state(false);
+	const closeCampaign = closeOnSuccess(() => (campaignOpen = false));
 
 	const active = $derived(data.campaigns.find((c) => c.id === data.activeId));
 	const signupLabels = {
@@ -201,96 +204,125 @@
 	{#if active}
 		<Panel title={m.admin_characters()}>
 			{#if data.characters.length === 0}
-				<p class="active__meta">{m.admin_no_characters()}</p>
+				<p class="muted">{m.admin_no_characters()}</p>
 			{:else}
-				<ul class="campaigns">
-					{#each data.characters as character (character.userId)}
-						<li class="campaigns__item">
-							<span class="campaigns__name">{character.name}</span>
-							<span class="campaigns__meta">
-								{character.completed
-									? m.character_meta({
-											species: character.species,
-											className: character.className,
-											level: character.level
-										})
-									: m.admin_character_unfinished()}
-							</span>
-							{#if character.completed}
-								<a
-									href={resolve('/(app)/admin/characters/[id]', { id: character.userId })}
-									aria-label={m.admin_character_edit({ name: character.name })}
-								>
-									{m.admin_edit()}
-								</a>
-							{/if}
-						</li>
-					{/each}
-				</ul>
+				<div class="table-wrap">
+					<table class="table">
+						<thead>
+							<tr>
+								<th scope="col">{m.items_col_item_character()}</th>
+								<th scope="col" class="table__wide">{m.admin_col_class()}</th>
+								<th scope="col"><span class="visually-hidden">{m.items_col_actions()}</span></th>
+							</tr>
+						</thead>
+						<tbody>
+							{#each data.characters as character (character.userId)}
+								<tr>
+									<td><span class="table__name">{character.name}</span></td>
+									<td class="table__wide">
+										{character.completed
+											? m.character_meta({
+													species: character.species,
+													className: character.className,
+													level: character.level
+												})
+											: m.admin_character_unfinished()}
+									</td>
+									<td class="table__actions">
+										{#if character.completed}
+											<a
+												class="table__link"
+												href={resolve('/(app)/admin/characters/[id]', { id: character.userId })}
+												aria-label={m.admin_character_edit({ name: character.name })}
+											>
+												{m.admin_edit()}
+											</a>
+										{/if}
+									</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
 			{/if}
 		</Panel>
 	{/if}
 
-	{#if data.campaigns.length > 0}
-		<Panel title={m.admin_campaigns()}>
-			<ul class="campaigns">
-				{#each data.campaigns as campaign (campaign.id)}
-					<li class="campaigns__item">
-						<span class="campaigns__name">{campaign.name}</span>
-						<span class="campaigns__meta">{templateName(campaign.templateId)}</span>
-						{#if campaign.id === data.activeId}
-							<span class="badge">{m.admin_active_badge()}</span>
-						{:else}
-							<form method="POST" action="?/activate" use:enhance>
-								<input type="hidden" name="campaign_id" value={campaign.id} />
-								<Button
-									type="submit"
-									variant="ghost"
-									aria-label={m.admin_activate_campaign({ name: campaign.name })}
-								>
-									{m.admin_activate()}
-								</Button>
-							</form>
-						{/if}
-					</li>
-				{/each}
-			</ul>
-			{#if errorFor('activate')}<p class="form-error" role="alert">{errorFor('activate')}</p>{/if}
-		</Panel>
-	{/if}
-
-	<Panel title={m.admin_create_campaign()}>
-		<form class="form" method="POST" action="?/create" use:enhance>
-			<label>
-				{m.field_campaign_name()}
-				<input
-					name="campaign_name"
-					required
-					maxlength="60"
-					defaultValue={form?.action === 'create' && 'campaignName' in form
-						? form.campaignName
-						: ''}
-				/>
-			</label>
-			<label>
-				{m.field_template()}
-				<select name="template_id" required>
-					{#each data.templates as template (template.id)}
-						<option value={template.id}>{localize(template.name)}</option>
-					{/each}
-				</select>
-			</label>
-			{#if active}
-				<label class="checkbox">
-					<input type="checkbox" name="activate" />
-					{m.field_make_active()}
-				</label>
-			{/if}
-			{#if errorFor('create')}<p class="form-error" role="alert">{errorFor('create')}</p>{/if}
-			<Button type="submit">{m.admin_create_submit()}</Button>
-		</form>
+	<Panel title={m.admin_campaigns()}>
+		<div class="toolbar">
+			<span></span>
+			<Button onclick={() => (campaignOpen = true)}>{m.admin_create_campaign()}</Button>
+		</div>
+		{#if data.campaigns.length > 0}
+			<div class="table-wrap">
+				<table class="table">
+					<thead>
+						<tr>
+							<th scope="col">{m.items_col_item_campaign()}</th>
+							<th scope="col" class="table__wide">{m.field_template()}</th>
+							<th scope="col"><span class="visually-hidden">{m.items_col_actions()}</span></th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each data.campaigns as campaign (campaign.id)}
+							<tr>
+								<td><span class="table__name">{campaign.name}</span></td>
+								<td class="table__wide">{templateName(campaign.templateId)}</td>
+								<td class="table__actions">
+									{#if campaign.id === data.activeId}
+										<span class="badge">{m.admin_active_badge()}</span>
+									{:else}
+										<form method="POST" action="?/activate" use:enhance>
+											<input type="hidden" name="campaign_id" value={campaign.id} />
+											<Button
+												type="submit"
+												variant="secondary"
+												aria-label={m.admin_activate_campaign({ name: campaign.name })}
+											>
+												{m.admin_activate()}
+											</Button>
+										</form>
+									{/if}
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		{/if}
+		{#if errorFor('activate')}<p class="form-error" role="alert">{errorFor('activate')}</p>{/if}
 	</Panel>
 </div>
+
+<Modal bind:open={campaignOpen} title={m.admin_create_campaign()}>
+	<form class="form" method="POST" action="?/create" use:enhance={closeCampaign}>
+		<label>
+			{m.field_campaign_name()}
+			<input
+				name="campaign_name"
+				required
+				maxlength="60"
+				defaultValue={form?.action === 'create' && 'campaignName' in form ? form.campaignName : ''}
+			/>
+		</label>
+		<label>
+			{m.field_template()}
+			<select name="template_id" required>
+				{#each data.templates as template (template.id)}
+					<option value={template.id}>{localize(template.name)}</option>
+				{/each}
+			</select>
+		</label>
+		{#if active}
+			<label class="checkbox">
+				<input type="checkbox" name="activate" />
+				{m.field_make_active()}
+			</label>
+		{/if}
+		{#if errorFor('create')}<p class="form-error" role="alert">{errorFor('create')}</p>{/if}
+		<Button type="submit">{m.admin_create_submit()}</Button>
+	</form>
+</Modal>
 
 <style>
 	.admin {
@@ -362,7 +394,6 @@
 	}
 
 	.active__meta,
-	.campaigns__meta,
 	.invite__hint {
 		margin: 0;
 		font-size: var(--text-sm);
@@ -425,34 +456,11 @@
 		align-items: end;
 	}
 
-	.campaigns {
-		display: grid;
-		gap: var(--space-2);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.campaigns__item {
-		display: grid;
-		grid-template-columns: 1fr auto;
+	.table__link {
+		display: inline-flex;
 		align-items: center;
-		gap: 0 var(--space-3);
-		padding: var(--space-2) 0;
-		border-bottom: 1px solid var(--color-border);
-	}
-
-	.campaigns__name {
-		font-weight: 700;
-	}
-
-	.campaigns__meta {
-		grid-column: 1;
-	}
-
-	.campaigns__item > :is(form, .badge) {
-		grid-column: 2;
-		grid-row: 1 / span 2;
+		min-height: var(--tap-target);
+		padding: 0 var(--space-3);
 	}
 
 	.badge {

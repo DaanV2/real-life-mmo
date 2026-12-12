@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
 export const GM = { username: 'gamemaster', password: 'dragon-hoard-42' };
 export const CAMPAIGN = { name: 'The Lost Server', template: 'Daggerheart' };
@@ -75,4 +75,60 @@ export async function createCharacter(
 	for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Next' }).click();
 	await page.getByRole('button', { name: 'Enter the world' }).click();
 	await expect(page).toHaveURL(/\/character$/);
+}
+
+/** Opens a fresh laptop-sized browser context with one page (its own cookies and session). */
+export async function openDesktop(
+	browser: Browser
+): Promise<{ context: BrowserContext; page: Page }> {
+	const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+	return { context, page: await context.newPage() };
+}
+
+/**
+ * GM: adds an item to the library through the "New item" modal on /admin/items, optionally with a
+ * description and the n-th uploaded icon (0 is the first icon, after "None").
+ */
+export async function addLibraryItem(
+	gm: Page,
+	name: string,
+	options: { description?: string; iconIndex?: number } = {}
+) {
+	await gm.goto('/admin/items');
+	await gm.getByRole('button', { name: 'New item', exact: true }).click();
+	const dialog = gm.getByRole('dialog', { name: 'New item' });
+	await dialog.getByLabel('Item name').fill(name);
+	if (options.description) {
+		await dialog.getByLabel('Description (optional)').fill(options.description);
+	}
+	// The first radio is "None"; the next ones are the uploaded icons.
+	if (options.iconIndex !== undefined) {
+		await dialog
+			.getByRole('radio')
+			.nth(options.iconIndex + 1)
+			.check({ force: true });
+	}
+	await dialog.getByRole('button', { name: 'Add item' }).click();
+	await expect(dialog).toBeHidden();
+	await expect(gm.getByLabel(`Edit ${name}`)).toBeVisible();
+}
+
+/** GM: gives one of a library item to a character, through the character's inventory page. */
+export async function giveItem(gm: Page, character: string, item: string) {
+	await gm.goto('/admin');
+	await gm.getByRole('link', { name: `Edit ${character}` }).click();
+	await gm.getByRole('link', { name: `Inventory of ${character}` }).click();
+	await gm.locator('select[name="item_id"]').selectOption({ label: item });
+	await gm.getByRole('button', { name: 'Give', exact: true }).click();
+}
+
+/** GM: creates the TV account from the admin page. */
+export async function createTvAccount(gm: Page, username: string, password: string) {
+	await gm.goto('/admin');
+	const tv = gm.getByRole('region', { name: 'TV account' });
+	await tv.getByLabel('Username').fill(username);
+	await tv.getByLabel('Password', { exact: true }).fill(password);
+	await tv.getByLabel('Confirm password').fill(password);
+	await tv.getByRole('button', { name: 'Create TV account' }).click();
+	await expect(tv.getByText('TV account created.')).toBeVisible();
 }

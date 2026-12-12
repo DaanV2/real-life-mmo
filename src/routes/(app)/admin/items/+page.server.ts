@@ -1,7 +1,7 @@
 import { error, fail } from '@sveltejs/kit';
 import { parseItem, parseItemIcon, type InventoryError, type ItemInput } from '#lib/inventory.ts';
 import { formString } from '#lib/server/credentials.ts';
-import { createItem, deleteItem, listItems, updateItem } from '#lib/server/items.ts';
+import { createItem, deleteItem, listItemRows, updateItem } from '#lib/server/items.ts';
 import { listUploads, uploadUrl } from '#lib/server/uploads.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -12,12 +12,9 @@ function activeCampaignId(locals: App.Locals): string {
 }
 
 export const load: PageServerLoad = async ({ locals }) => ({
-	items: listItems(activeCampaignId(locals)).map(({ id, name, description, icon }) => ({
-		id,
-		name,
-		description,
-		icon,
-		iconUrl: icon ? uploadUrl('item-icons', icon) : null
+	items: listItemRows(activeCampaignId(locals)).map((item) => ({
+		...item,
+		iconUrl: item.icon ? uploadUrl('item-icons', item.icon) : null
 	})),
 	icons: await listUploads('item-icons')
 });

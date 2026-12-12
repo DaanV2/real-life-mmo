@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { createCharacter, joinAsCharacter, logInAsGm, readInviteCode } from './fixtures';
+import {
+	addLibraryItem,
+	createCharacter,
+	giveItem,
+	joinAsCharacter,
+	logInAsGm,
+	openDesktop,
+	readInviteCode
+} from './fixtures';
 
 // 1x1 transparent PNG.
 const PNG = Buffer.from(
@@ -10,6 +18,7 @@ const PNG = Buffer.from(
 test('item icons, equipping, the GM trade monitor and the join QR on the TV', async ({
 	browser
 }, testInfo) => {
+	test.slow();
 	// Everything here is campaign-wide, so run it once, not per device size.
 	test.skip(testInfo.project.name !== 'laptop');
 	const tag = `${testInfo.retry}`;
@@ -18,93 +27,90 @@ test('item icons, equipping, the GM trade monitor and the join QR on the TV', as
 	const item = `Sun Shield ${tag}`;
 	const code = await readInviteCode(browser);
 
-	const aliceContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-	const page = await aliceContext.newPage();
-	await joinAsCharacter(page, code, alice, 'secret-123');
-	await createCharacter(page);
-	const bobContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-	const bobPage = await bobContext.newPage();
-	await joinAsCharacter(bobPage, code, bob, 'secret-123');
-	await createCharacter(bobPage);
+	const { context: aliceContext, page } = await openDesktop(browser);
+	const { context: bobContext, page: bobPage } = await openDesktop(browser);
+	const { context: gmContext, page: gm } = await openDesktop(browser);
 
-	// GM: upload an item icon, create an item that uses it, give it to Alice.
-	const gmContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-	const gm = await gmContext.newPage();
-	await logInAsGm(gm);
-	await gm.goto('/uploads');
-	const icons = gm.getByRole('region', { name: 'Item icons' });
-	await icons
-		.locator('input[type=file]')
-		.setInputFiles({ name: 'shield.png', mimeType: 'image/png', buffer: PNG });
-	await expect(icons.getByText('Uploaded', { exact: true })).toBeVisible();
+	await test.step('Alice and Bob join and create characters', async () => {
+		await joinAsCharacter(page, code, alice, 'secret-123');
+		await createCharacter(page);
+		await joinAsCharacter(bobPage, code, bob, 'secret-123');
+		await createCharacter(bobPage);
+	});
 
-	await gm.goto('/admin/items');
-	const form = gm.getByRole('region', { name: 'New item' });
-	await form.getByLabel('Item name').fill(item);
-	// The first radio is "None"; the next one is an uploaded icon.
-	await form.getByRole('radio').nth(1).check({ force: true });
-	await form.getByRole('button', { name: 'Add item' }).click();
-	await expect(gm.getByLabel(`Edit ${item}`)).toBeVisible();
+	await test.step('the GM uploads an item icon, creates an item that uses it and gives it to Alice', async () => {
+		await logInAsGm(gm);
+		await gm.goto('/uploads');
+		const icons = gm.getByRole('region', { name: 'Item icons' });
+		await icons
+			.locator('input[type=file]')
+			.setInputFiles({ name: 'shield.png', mimeType: 'image/png', buffer: PNG });
+		await expect(icons.getByText('Uploaded', { exact: true })).toBeVisible();
 
-	await gm.goto('/admin');
-	await gm.getByRole('link', { name: `Edit ${alice}` }).click();
-	await gm.getByRole('link', { name: `Inventory of ${alice}` }).click();
-	await gm.locator('select[name="item_id"]').selectOption({ label: item });
-	await gm.getByRole('button', { name: 'Give', exact: true }).click();
+		await addLibraryItem(gm, item, { iconIndex: 0 });
 
-	// The icon renders in Alice's grid and details; she equips the item.
-	await page.goto('/inventory');
-	const slot = page.getByRole('button', { name: item });
-	await expect(slot.locator('img')).toBeVisible();
-	await slot.click();
-	await expect(page.locator('img.details__icon')).toBeVisible();
-	await page.getByRole('button', { name: 'Equip', exact: true }).click();
-	await expect(page.getByRole('button', { name: `${item} (equipped)` })).toBeVisible();
-	await expect(page.getByText('Equipped', { exact: true })).toBeVisible();
+		await giveItem(gm, alice, item);
+	});
 
-	// The TV board shows the worn item and a join QR that points at /join with the code.
-	await gm.goto('/display');
-	await expect(gm.getByRole('list', { name: 'Equipped' }).getByText(item).first()).toBeVisible();
-	const qr = gm.getByRole('img', { name: /QR code that opens/ });
-	await expect(qr).toBeVisible();
-	await expect(qr).toHaveAttribute(
-		'aria-label',
-		new RegExp(`/join\\?code=${code.replace('-', '')}`)
-	);
+	await test.step("the icon renders in Alice's grid and details, and she equips the item", async () => {
+		await page.goto('/inventory');
+		const slot = page.getByRole('button', { name: item });
+		await expect(slot.locator('img')).toBeVisible();
+		await slot.click();
+		await expect(page.locator('img.details__icon')).toBeVisible();
+		await page.getByRole('button', { name: 'Equip', exact: true }).click();
+		await expect(page.getByRole('button', { name: `${item} (equipped)` })).toBeVisible();
+		await expect(page.getByText('Equipped', { exact: true })).toBeVisible();
+	});
 
-	// The admin page shows the table address with its own QR, and can hide the join QR on the TV.
-	await gm.goto('/admin');
-	await expect(gm.getByRole('img', { name: /QR code that opens http/ })).toBeVisible();
-	await gm.getByRole('button', { name: 'Hide QR' }).click();
-	await expect(gm.getByRole('button', { name: 'Show QR' })).toBeVisible();
-	await gm.goto('/display');
-	await expect(gm.getByRole('list', { name: 'Equipped' }).first()).toBeVisible();
-	await expect(gm.getByRole('img', { name: /QR code that opens/ })).toHaveCount(0);
-	await gm.goto('/admin');
-	await gm.getByRole('button', { name: 'Show QR' }).click();
-	await expect(gm.getByRole('button', { name: 'Hide QR' })).toBeVisible();
+	await test.step('the TV board shows the worn item and a join QR with the code', async () => {
+		await gm.goto('/display');
+		await expect(gm.getByRole('list', { name: 'Equipped' }).getByText(item).first()).toBeVisible();
+		const qr = gm.getByRole('img', { name: /QR code that opens/ });
+		await expect(qr).toBeVisible();
+		await expect(qr).toHaveAttribute(
+			'aria-label',
+			new RegExp(`/join\\?code=${code.replace('-', '')}`)
+		);
+	});
 
-	// Alice puts the item on the table; the GM's read-only monitor lists the trade with its icon.
-	await bobPage.goto('/trade');
-	await page.goto('/trade');
-	await page.getByRole('button', { name: `Trade with ${bob}` }).click();
-	await expect(page.getByRole('heading', { name: `Trade with ${bob}` })).toBeVisible();
-	await page.getByLabel(`How many of ${item} to offer`).fill('1');
-	await page
-		.getByRole('listitem')
-		.filter({ hasText: item })
-		.getByRole('button', { name: 'Offer' })
-		.click();
-	await expect(page.getByRole('button', { name: item }).locator('img')).toBeVisible();
+	await test.step('the admin page shows the table address and can hide the join QR on the TV', async () => {
+		await gm.goto('/admin');
+		await expect(gm.getByRole('img', { name: /QR code that opens http/ })).toBeVisible();
+		await gm.getByRole('button', { name: 'Hide QR' }).click();
+		await expect(gm.getByRole('button', { name: 'Show QR' })).toBeVisible();
+		await gm.goto('/display');
+		await expect(gm.getByRole('list', { name: 'Equipped' }).first()).toBeVisible();
+		await expect(gm.getByRole('img', { name: /QR code that opens/ })).toHaveCount(0);
+		await gm.goto('/admin');
+		await gm.getByRole('button', { name: 'Show QR' }).click();
+		await expect(gm.getByRole('button', { name: 'Hide QR' })).toBeVisible();
+	});
 
-	await gm.goto('/admin/trades');
 	const trade = gm.getByRole('region', { name: `${alice} and ${bob}` });
-	await expect(trade.getByRole('button', { name: item }).locator('img')).toBeVisible();
-	await expect(trade.getByRole('button', { name: 'Offer' })).toHaveCount(0);
 
-	// Walking away empties the monitor without a reload.
-	await page.getByRole('button', { name: 'Cancel trade' }).click();
-	await expect(trade).toHaveCount(0);
+	await test.step("Alice offers the item and the GM's read-only monitor lists the trade with its icon", async () => {
+		await bobPage.goto('/trade');
+		await page.goto('/trade');
+		await page.getByRole('button', { name: `Trade with ${bob}` }).click();
+		await expect(page.getByRole('heading', { name: `Trade with ${bob}` })).toBeVisible();
+		await page.getByLabel(`How many of ${item} to offer`).fill('1');
+		await page
+			.getByRole('listitem')
+			.filter({ hasText: item })
+			.getByRole('button', { name: 'Offer' })
+			.click();
+		await expect(page.getByRole('button', { name: item }).locator('img')).toBeVisible();
+
+		await gm.goto('/admin/trades');
+		await expect(trade.getByRole('button', { name: item }).locator('img')).toBeVisible();
+		await expect(trade.getByRole('button', { name: 'Offer' })).toHaveCount(0);
+	});
+
+	await test.step('walking away empties the monitor without a reload', async () => {
+		await page.getByRole('button', { name: 'Cancel trade' }).click();
+		await expect(trade).toHaveCount(0);
+	});
 
 	await Promise.all([aliceContext.close(), bobContext.close(), gmContext.close()]);
 });

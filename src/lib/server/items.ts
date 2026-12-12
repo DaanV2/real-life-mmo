@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, eq, inArray } from 'drizzle-orm';
 import {
 	QUANTITY_MAX,
 	canPlayerEditItem,
@@ -6,7 +6,7 @@ import {
 	type ItemInput
 } from '#lib/inventory.ts';
 import { getDb, type DbExecutor } from './db';
-import { inventoryEntries, items, tradeOffers, trades, type Item } from './db/schema';
+import { inventoryEntries, items, tradeOffers, trades, users, type Item } from './db/schema';
 import { emit } from './events';
 import { uploadUrl } from './uploads';
 
@@ -41,6 +41,47 @@ export function listItems(campaignId: string): Item[] {
 		.where(eq(items.campaignId, campaignId))
 		.orderBy(asc(items.name))
 		.all();
+}
+
+export interface ItemRow {
+	id: string;
+	name: string;
+	description: string;
+	/** Icon file name, or null. */
+	icon: string | null;
+	/** How many characters carry it. */
+	holders: number;
+	/** Display name of the player who made it, or null for GM items. */
+	madeBy: string | null;
+}
+
+/** The library with how many characters hold each item and who made it, for the GM table. */
+export function listItemRows(campaignId: string): ItemRow[] {
+	const db = getDb();
+	const holders = new Map(
+		db
+			.select({ itemId: inventoryEntries.itemId, count: count() })
+			.from(inventoryEntries)
+			.innerJoin(items, eq(items.id, inventoryEntries.itemId))
+			.where(eq(items.campaignId, campaignId))
+			.groupBy(inventoryEntries.itemId)
+			.all()
+			.map((row) => [row.itemId, row.count])
+	);
+	return db
+		.select({
+			id: items.id,
+			name: items.name,
+			description: items.description,
+			icon: items.icon,
+			madeBy: users.displayName
+		})
+		.from(items)
+		.leftJoin(users, eq(users.id, items.createdBy))
+		.where(eq(items.campaignId, campaignId))
+		.orderBy(asc(items.name))
+		.all()
+		.map((row) => ({ ...row, holders: holders.get(row.id) ?? 0 }));
 }
 
 export function findItem(campaignId: string, itemId: string): Item | undefined {

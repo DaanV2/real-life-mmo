@@ -77,3 +77,17 @@ test.describe('tv', () => {
 		await capture(page, testInfo.project.name, 'tv-display', '/display');
 	});
 });
+
+test.describe('modals', () => {
+	test.use({ storageState: statePath('gm') });
+	test('gm item editor', async ({ page }, testInfo) => {
+		await page.goto('/admin/items');
+		await page.getByLabel('Edit Moon Blade').click();
+		const dialog = page.getByRole('dialog');
+		await expect(dialog).toBeVisible();
+		await page.waitForTimeout(400);
+		const dir = `screenshots/${testInfo.project.name}`;
+		mkdirSync(dir, { recursive: true });
+		await page.screenshot({ path: `${dir}/gm-item-modal.png` });
+	});
+});
