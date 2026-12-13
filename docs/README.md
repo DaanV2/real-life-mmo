@@ -1,16 +1,23 @@
-# Documentation index
+# Documentation
 
-## Guides (step by step)
+## Playing
 
-- [Hosting a game](guides/hosting-a-game.md): install and run the server, get phones connected, back up.
+- [Hosting a game](guides/hosting-a-game.md): install and start the server, get phones connected,
+  first-time setup, back up and upgrade.
+- [Running a game](guides/running-a-game.md): the Game Master's tools during play: characters,
+  rule systems, scenes, items and coins, the TV board, fights.
 - [Joining as a player](guides/joining-as-a-player.md): what players do on their phone.
-- [Development setup](guides/development-setup.md): clone, install, run, test and open your first PR.
+- [Deployment](deployment.md): configuration (env vars), runtime files, LAN access, data, upgrading.
 
-## Reference
+## Contributing
 
-- [DEVELOPMENT.md](DEVELOPMENT.md): scripts, project layout, testing, adding a language.
-- [DEPLOYMENT.md](DEPLOYMENT.md): production run, files needed, configuration, LAN/CSRF/cookies, data.
-- [RELEASING.md](RELEASING.md): CI, commit conventions, release flow, installing from a release.
-- [PLAN.md](PLAN.md): scope, roles, routes, data model and milestones (the source of truth).
+- [Setup](development/setup.md): clone, install, run, test and open your first pull request.
+- [Architecture](development/architecture.md): roles, routes, data model, request pipeline and
+  live updates.
+- [Conventions](development/conventions.md): how code is organised and written.
+- [Development reference](development/reference.md): scripts, testing, project layout, database
+  changes, adding a language.
+- [Releasing](development/releasing.md): CI, commit conventions and the release flow.
+- [Roadmap](roadmap.md): planned work and known issues.
 
-Code conventions for contributors and agents live in [../AGENTS.md](../AGENTS.md).
+See also [CONTRIBUTING.md](../CONTRIBUTING.md).

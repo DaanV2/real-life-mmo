@@ -21,18 +21,17 @@ The server prints its LAN address and a QR code. Open it on a phone. On first st
 
 ## Documentation
 
-| I want to...                                | Read                                                      |
-| ------------------------------------------- | --------------------------------------------------------- |
-| Host a game for my group                    | [Hosting a game](docs/guides/hosting-a-game.md)           |
-| Join a game as a player                     | [Joining as a player](docs/guides/joining-as-a-player.md) |
-| Set up the project to hack on it            | [Development setup](docs/guides/development-setup.md)     |
-| Look up scripts, layout and conventions     | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)                |
-| Configure, deploy, back up or upgrade       | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)                  |
-| Understand CI and cut a release             | [docs/RELEASING.md](docs/RELEASING.md)                    |
-| See the scope, roles, routes and milestones | [docs/PLAN.md](docs/PLAN.md)                              |
+| I want to...                                  | Read                                                      |
+| --------------------------------------------- | --------------------------------------------------------- |
+| Host a game for my group                      | [Hosting a game](docs/guides/hosting-a-game.md)           |
+| Run the game as Game Master                   | [Running a game](docs/guides/running-a-game.md)           |
+| Join a game as a player                       | [Joining as a player](docs/guides/joining-as-a-player.md) |
+| Change the port, data folder or other options | [Deployment](docs/deployment.md)                          |
+| Contribute code or docs                       | [CONTRIBUTING.md](CONTRIBUTING.md)                        |
+| Understand how it works                       | [Architecture](docs/development/architecture.md)          |
+| See what is planned                           | [Roadmap](docs/roadmap.md)                                |
 
-The full index is in [docs/README.md](docs/README.md). AI coding agents should start with
-[AGENTS.md](AGENTS.md).
+All documentation is listed in [docs/README.md](docs/README.md).
 
 ## Built with
 

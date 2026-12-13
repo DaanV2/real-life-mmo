@@ -1,4 +1,4 @@
-# CI, releases and installation
+# CI and releases
 
 ## CI (`.github/workflows/ci.yml`)
 
@@ -52,7 +52,7 @@ The labels themselves are defined in `.github/labels.yml` and created by the "Sy
 3. **Publish** — publishing creates the tag and triggers `release.yml`, which:
    - sets the version from the tag (`npm version X.Y.Z --no-git-tag-version`, nothing is committed;
      `package.json` in git stays as is);
-   - builds and pushes a multi-arch (amd64 + arm64) image to `ghcr.io/<owner>/real-life-mmo` with
+   - builds and pushes a multi-arch (amd64 + arm64) image to `ghcr.io/daanv2/real-life-mmo` with
      tags `X.Y.Z`, `X.Y` and `latest` (`latest` and `X.Y` are skipped for pre-releases);
    - builds the app once, then packages a zip per platform on native runners (`linux-x64`,
      `linux-arm64`, `windows-x64`, `macos-arm64`) and uploads them to the release. Native modules
@@ -70,39 +70,16 @@ The labels themselves are defined in `.github/labels.yml` and created by the "Sy
 - After the first image is pushed: **Packages → real-life-mmo → Package settings**, set visibility
   to **Public** (GHCR packages start private) and check it is linked to the repository.
 
-### Cutting the first release
+### Cutting a release
 
-Merge a `feat: …` PR to `main`. With no earlier release, release-drafter proposes `v0.1.0`
+Merge PRs to `main`; release-drafter proposes the next version from their labels
 (edit the tag in the draft if you want something else). Publish the draft — the image and bundles
 follow within a few minutes.
 
-## Installing
+## Installing a release
 
-Step-by-step instructions for hosts are in [Hosting a game](guides/hosting-a-game.md); configuration
-is in [DEPLOYMENT.md](DEPLOYMENT.md). A summary:
+Installing from a release bundle or the Docker image is covered step by step in
+[Hosting a game](../guides/hosting-a-game.md); configuration, data and upgrades are in
+[Deployment](../deployment.md).
 
-All state (SQLite database and uploads) lives in the data directory. Back that up and you're done.
-
-### Node bundle
-
-Requires Node.js 22 or newer.
-
-1. Download `real-life-mmo-vX.Y.Z-<platform>.zip` for your OS from the GitHub Release and unzip it.
-2. Optional: copy `.env.example` to `.env` and adjust (`PORT`, `HOST`, `DATA_DIR`, `ORIGIN`, `MAX_UPLOAD_MB`).
-3. Run `start.bat` (Windows) or `./start.sh` (Linux/macOS). Database migrations run automatically.
-
-To upgrade, unzip the new version and copy your `data/` folder (and `.env`) over.
-
-To build a bundle locally for your own machine: `node scripts/package-bundle.mjs` (writes `dist/*.zip`).
-
-### Docker
-
-```sh
-curl -O https://raw.githubusercontent.com/<owner>/real-life-mmo/main/docker-compose.yml
-docker compose up -d
-```
-
-The app listens on port 3000 and stores its data in `./data`. That directory must be writable by
-uid 1000 (the container runs as the `node` user): `mkdir -p data && sudo chown 1000:1000 data`.
-To upgrade: `docker compose pull && docker compose up -d`. To build from source, uncomment
-`build: .` in `docker-compose.yml` and run `docker compose up -d --build`.
+To build a bundle for your own machine: `npm run package:bundle` (writes `dist/*.zip`).

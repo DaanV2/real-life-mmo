@@ -1,7 +1,7 @@
-# Deployment reference
+# Deployment
 
 For a step-by-step install see [Hosting a game](guides/hosting-a-game.md). Release bundles and the
-Docker image are produced as described in [RELEASING.md](RELEASING.md).
+Docker image are produced as described in [Releasing](development/releasing.md).
 
 ## Running from source
 
