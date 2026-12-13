@@ -82,7 +82,9 @@ not blocked by your firewall.
    status effects, equipped items, damage/heal flashes, and the initiative order while a fight runs) that follows the game live. A QR code in
    the corner opens the sign-up page with the invite code filled in (it uses your LAN address
    even when the TV browser runs on the laptop itself, and is hidden when sign-up is closed, or when
-   you press **Hide QR** in **Admin** once everyone has joined). As GM you can also open `/display`
+   you press **Hide QR** in **Admin** once everyone has joined). The **TV board** card in **Admin**
+   also hides or shows the title and description, the players and the initiative, and the TV
+   updates at once. As GM you can also open `/display`
    yourself. A small speaker button in the bottom-right corner turns sound effects on for that TV
    browser (off by default; tap or click it once so the browser allows audio).
 8. **Fights:** open **Initiative** and start an **ordered** fight (D&D style) or a **spotlight**

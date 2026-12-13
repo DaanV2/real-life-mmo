@@ -32,8 +32,10 @@ the app tracks characters, combat, inventory, trade, chat and shows a party boar
 - Each campaign has a template, an **invite code** (6 chars, no look-alike characters) and a
   sign-up mode: `invite` (default) / `open` / `closed`.
 - **Joining:** the TV display shows a QR code for `/join?code=…` (code pre-filled); players can also
-  type the code on `/signup`. The GM can regenerate the code and hide the QR (a per-campaign
-  `join_qr_hidden:<campaign id>` row in `settings`; `/admin`).
+  type the code on `/signup`. The GM can regenerate the code. The GM can also hide or show four
+  parts of the TV board from `/admin` (scene title and description, players, join QR, initiative),
+  one per-campaign `settings` row each (`join_qr_hidden:<id>` for the QR, `tv_hidden:<panel>:<id>`
+  for the rest).
 
 ## 3. Rule systems
 

@@ -9,14 +9,12 @@
 		/** The active campaign, if there is one. */
 		campaign: Campaign | undefined;
 		templateName: (id: string) => string;
-		joinQrHidden: boolean;
 		signupModes: readonly SignupMode[];
-		joinQrError: string | null;
 		/** Error from regenerating the code or saving the sign-up mode. */
 		error: string | null;
 	}
 
-	let { campaign, templateName, joinQrHidden, signupModes, joinQrError, error }: Props = $props();
+	let { campaign, templateName, signupModes, error }: Props = $props();
 
 	const active = $derived(campaign);
 	const signupLabels = {
@@ -52,20 +50,6 @@
 				{/snippet}
 			</Form>
 		</div>
-
-		<Form action="?/joinQr" bare class="join-qr">
-			{#snippet children({ pending })}
-				<input type="hidden" name="campaign_id" value={active.id} />
-				<input type="hidden" name="hidden" value={joinQrHidden ? '0' : '1'} />
-				<p class="invite__hint">
-					{joinQrHidden ? m.admin_join_qr_hidden() : m.admin_join_qr_shown()}
-				</p>
-				<Button type="submit" variant="secondary" disabled={pending}>
-					{joinQrHidden ? m.admin_join_qr_show() : m.admin_join_qr_hide()}
-				</Button>
-			{/snippet}
-		</Form>
-		<FormError message={joinQrError} />
 
 		<Form action="?/signupMode" class="inline-form">
 			{#snippet children({ pending })}
@@ -118,14 +102,6 @@
 		font-family: var(--font-display);
 		font-size: var(--text-2xl);
 		color: var(--color-text);
-	}
-
-	:global(.join-qr) {
-		display: grid;
-		grid-template-columns: 1fr auto;
-		align-items: center;
-		gap: var(--space-3);
-		margin-bottom: var(--space-4);
 	}
 
 	:global(.inline-form) {

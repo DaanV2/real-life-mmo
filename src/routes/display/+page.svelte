@@ -54,19 +54,21 @@
 		<div class="stage__shade"></div>
 		<div class="stage__sound"><SoundToggle compact /></div>
 
-		<SceneHeader scene={data.scene} campaignName={data.campaignName} />
+		{#if !data.hidden.includes('scene')}
+			<SceneHeader scene={data.scene} campaignName={data.campaignName} />
+		{/if}
 
 		<aside class="right">
 			{#if data.join}
 				<JoinCard join={data.join} />
 			{/if}
 
-			{#if data.combat?.active}
+			{#if data.combat?.active && !data.hidden.includes('initiative')}
 				<InitiativePanel combat={data.combat} arrived={turn.arrived} />
 			{/if}
 		</aside>
 
-		{#if data.template && data.party.length > 0}
+		{#if data.template && data.party.length > 0 && !data.hidden.includes('party')}
 			{@const template = data.template}
 			<ul class={['party', data.party.length > 3 && 'party--two']} aria-label={m.display_party()}>
 				{#each data.party as member (member.userId)}

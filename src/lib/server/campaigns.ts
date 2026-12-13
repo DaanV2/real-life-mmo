@@ -1,5 +1,6 @@
 import { asc, eq } from 'drizzle-orm';
 import { generateInviteCode } from '#lib/domain/auth/invite-code.ts';
+import { TV_PANELS, type TvPanel } from '#lib/domain/scene/tv-panels.ts';
 import { findBuiltinTemplate, type RuleTemplate } from '#lib/domain/template/index.ts';
 import { seedCurrencies } from './currencies';
 import { getCustomTemplate } from './templates';
@@ -89,13 +90,18 @@ export function setSignupMode(id: string, mode: SignupMode): void {
 	getDb().update(campaigns).set({ signupMode: mode }).where(eq(campaigns.id, id)).run();
 }
 
-const joinQrKey = (campaignId: string) => `join_qr_hidden:${campaignId}`;
+// The QR keeps its original key so campaigns that already hid it stay hidden.
+const tvPanelKey = (campaignId: string, panel: TvPanel) =>
+	panel === 'qr' ? `join_qr_hidden:${campaignId}` : `tv_hidden:${panel}:${campaignId}`;
 
-/** Whether the GM hid the join QR on the TV for this campaign (stored in `settings`). */
-export function isJoinQrHidden(campaignId: string): boolean {
-	return readSetting<boolean>(getDb(), joinQrKey(campaignId)) === true;
+/** The TV panels the GM hid for this campaign (stored in `settings`). */
+export function hiddenTvPanels(campaignId: string): TvPanel[] {
+	const db = getDb();
+	return TV_PANELS.filter(
+		(panel) => readSetting<boolean>(db, tvPanelKey(campaignId, panel)) === true
+	);
 }
 
-export function setJoinQrHidden(campaignId: string, hidden: boolean): void {
-	writeSetting(getDb(), joinQrKey(campaignId), hidden);
+export function setTvPanelHidden(campaignId: string, panel: TvPanel, hidden: boolean): void {
+	writeSetting(getDb(), tvPanelKey(campaignId, panel), hidden);
 }

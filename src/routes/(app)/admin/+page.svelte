@@ -5,6 +5,7 @@
 	import LanCard from '#lib/components/admin/LanCard.svelte';
 	import NewCampaignForm from '#lib/components/admin/NewCampaignForm.svelte';
 	import ToolGrid from '#lib/components/admin/ToolGrid.svelte';
+	import TvPanelsCard from '#lib/components/admin/TvPanelsCard.svelte';
 	import TvAccountForm from '#lib/components/admin/TvAccountForm.svelte';
 	import { formErrorMessage } from '#lib/domain/auth/form-errors.ts';
 	import { localize } from '#lib/domain/template/index.ts';
@@ -33,11 +34,13 @@
 	<CampaignCard
 		campaign={active}
 		{templateName}
-		joinQrHidden={data.joinQrHidden}
 		signupModes={data.signupModes}
-		joinQrError={errorFor('joinQr')}
 		error={errorFor('regenerate') ?? errorFor('signupMode')}
 	/>
+
+	{#if active}
+		<TvPanelsCard campaignId={active.id} hidden={data.hiddenPanels} error={errorFor('tvPanel')} />
+	{/if}
 
 	<LanCard lan={data.lan} lanUrls={data.lanUrls} />
 

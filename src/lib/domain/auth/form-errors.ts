@@ -12,6 +12,7 @@ export type FormErrorCode =
 	| 'template_invalid'
 	| 'campaign_missing'
 	| 'signup_mode_invalid'
+	| 'tv_panel_invalid'
 	| 'name_length'
 	| 'name_chars'
 	| 'name_taken'
@@ -30,6 +31,7 @@ const messages: Record<FormErrorCode, () => string> = {
 	template_invalid: m.error_template_invalid,
 	campaign_missing: m.error_campaign_missing,
 	signup_mode_invalid: m.error_signup_mode_invalid,
+	tv_panel_invalid: m.error_tv_panel_invalid,
 	name_length: m.error_name_length,
 	name_chars: m.error_name_chars,
 	name_taken: m.error_name_taken,

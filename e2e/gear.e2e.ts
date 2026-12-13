@@ -83,6 +83,13 @@ test('item icons, equipping, the GM trade monitor and the join QR on the TV', as
 	await expect(gm.getByRole('list', { name: 'Equipped' }).first()).toBeVisible();
 	await expect(gm.getByRole('img', { name: /QR code that opens/ })).toHaveCount(0);
 	await gm.goto('/admin');
+	await gm.getByRole('button', { name: 'Hide players' }).click();
+	await expect(gm.getByRole('button', { name: 'Show players' })).toBeVisible();
+	await gm.goto('/display');
+	await expect(gm.getByRole('list', { name: 'Equipped' })).toHaveCount(0);
+	await gm.goto('/admin');
+	await gm.getByRole('button', { name: 'Show players' }).click();
+	await expect(gm.getByRole('button', { name: 'Hide players' })).toBeVisible();
 	await gm.getByRole('button', { name: 'Show QR' }).click();
 	await expect(gm.getByRole('button', { name: 'Hide QR' })).toBeVisible();
 
