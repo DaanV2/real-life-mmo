@@ -76,6 +76,37 @@ Everything lives in the data folder (`data/` by default): the SQLite database an
 folder to keep your campaign. To upgrade, unzip the new bundle (or `docker compose pull`) and keep
 the same data folder. Migrations run automatically. Back up before upgrading.
 
+## 6. Export and import (presets and backups)
+
+**Admin > Import and export** saves one campaign to a JSON file and loads it again, on this laptop or
+another one.
+
+**Export:** pick the campaign, choose what goes in, and press **Download JSON**. The file always holds
+the campaign's name, rule system, sign-up mode, TV settings, coin types, item library, status effects
+and scenes.
+
+- **Include characters** adds every character: sheet, inventory, coins, status effects and password
+  hash, so players keep their password. Turn it on for a backup and off for a preset you hand to
+  others. Keep a file with characters private.
+- **Include images** (on by default) adds the icons, backgrounds and portraits the campaign uses.
+  Without them the file is small, but the pictures only show on a laptop that already has them.
+
+**Import** always creates a new campaign and never changes an existing one. You choose whether to
+take the characters and whether to switch to the new campaign right away. A character whose name is
+also the GM or TV account is left out, and the page says so.
+
+Not in the file: chat, the combat log, a running fight, open trades, the invite code (a new one is
+made) and the GM and TV accounts. For a full copy of everything, copy the data folder (step 5).
+
+Import accepts files up to the upload limit (10 MB with the start scripts and Docker; only 512 KB if
+you run `node build` or `npm start` without `BODY_SIZE_LIMIT`). If a file with many images is larger,
+raise `MAX_UPLOAD_MB` and `BODY_SIZE_LIMIT` in `.env` (for example `50` and `50M`) and restart.
+
+**Item list (CSV):** the same page downloads the item library of the active campaign as a
+spreadsheet with the columns `name` and `description`, and imports it back. New names are added.
+Existing items are left alone unless you tick **Overwrite the description of items that already
+exist**. Comma and semicolon separated files both work; save as UTF-8.
+
 ## Troubleshooting
 
 | Symptom                                | Likely cause and fix                                                 |

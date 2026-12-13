@@ -21,15 +21,15 @@ longer apply:
 
 ## Where code lives
 
-| Folder                   | Holds                                                                                                                                                      |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/lib/domain/<name>/` | Pure rules, parsers, error mappers and their specs: `auth`, `character`, `chat`, `combat`, `currency`, `inventory`, `scene`, `template`, `trade`, `upload` |
-| `src/lib/platform/`      | Cross-cutting runtime helpers: events, nav, theme, sound, feedback, QR, env parsing                                                                        |
-| `src/lib/server/`        | I/O only (database, files). Large modules are folders behind a re-export file: import `server/combat.ts` and `server/items.ts`                             |
-| `src/lib/ui/`            | The design system. No domain knowledge                                                                                                                     |
-| `src/lib/components/`    | App-aware components grouped by screen (`admin/`, `character/`, `create/`, `display/`, `inventory/`, `shell/`); shared ones at the root                    |
-| `src/lib/result.ts`      | `Result<T, E>` and `Outcome<E>`                                                                                                                            |
-| `src/routes/`            | Thin route files: state and data stay in the page, markup and styles go into components                                                                    |
+| Folder                   | Holds                                                                                                                                                                  |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/domain/<name>/` | Pure rules, parsers, error mappers and their specs: `auth`, `character`, `chat`, `combat`, `currency`, `inventory`, `scene`, `template`, `trade`, `transfer`, `upload` |
+| `src/lib/platform/`      | Cross-cutting runtime helpers: events, nav, theme, sound, feedback, QR, env parsing                                                                                    |
+| `src/lib/server/`        | I/O only (database, files). Large modules are folders behind a re-export file: import `server/combat.ts` and `server/items.ts`                                         |
+| `src/lib/ui/`            | The design system. No domain knowledge                                                                                                                                 |
+| `src/lib/components/`    | App-aware components grouped by screen (`admin/`, `character/`, `create/`, `display/`, `inventory/`, `shell/`); shared ones at the root                                |
+| `src/lib/result.ts`      | `Result<T, E>` and `Outcome<E>`                                                                                                                                        |
+| `src/routes/`            | Thin route files: state and data stay in the page, markup and styles go into components                                                                                |
 
 - Put pure logic in plain `.ts` modules with a `*.spec.ts` beside them, in the matching `domain/`
   folder. Keep `.svelte` files thin.
@@ -56,6 +56,9 @@ longer apply:
 - Use `getDb()`. Never open the database at module top level: the build imports server modules.
 - Server specs run against an in-memory database (see `server/trades.spec.ts`). Add one with each
   new write rule.
+- A new campaign table or column that belongs in a backup must be added to export and import
+  (`domain/transfer/document.ts`, `server/transfer.ts` and their specs). Raise `EXPORT_VERSION` when
+  older files would no longer load.
 - Coin amounts are always maps of `currency id -> amount` (`#lib/domain/currency/currency.ts`).
 
 ## Realtime
@@ -84,8 +87,8 @@ Build forms from the UI kit, not raw markup:
   editing in a `Modal`.
 - A destructive action uses `ConfirmButton` (`#lib/components/ConfirmButton.svelte`, a native
   `<dialog>`) inside a `Form`.
-- Compact inline inputs may stay raw, with an `aria-label`. Only `/logout` and the template editor
-  still use raw forms or controls.
+- Compact inline inputs may stay raw, with an `aria-label`. Only `/logout`, the template editor
+  and the export download (a plain GET) still use raw forms or controls.
 
 ## UI kit and styling
 

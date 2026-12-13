@@ -57,6 +57,12 @@
 				hint: m.admin_tool_uploads
 			},
 			{
+				href: resolve('/(app)/admin/data'),
+				icon: 'data' as const,
+				title: m.data_title,
+				hint: m.admin_tool_data
+			},
+			{
 				href: resolve('/display'),
 				icon: 'display' as const,
 				title: m.nav_display,
