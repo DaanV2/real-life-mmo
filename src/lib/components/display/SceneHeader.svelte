@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
-	import { pop } from '#lib/ui/motion.ts';
+	import { edge, pop } from '#lib/ui/motion.ts';
+	import { smoothSize } from '#lib/ui/smooth-size.ts';
 
 	interface Props {
 		/** The active scene, or null while the table waits for one. */
@@ -11,7 +12,7 @@
 	let { scene, campaignName }: Props = $props();
 </script>
 
-<header class="scene tv-plate">
+<header class="scene tv-plate" transition:edge|global={{ x: -6 }} use:smoothSize>
 	{#if scene}
 		{#key scene.title}
 			<h1 class="scene__title" in:pop={{ duration: 500 }}>{scene.title}</h1>

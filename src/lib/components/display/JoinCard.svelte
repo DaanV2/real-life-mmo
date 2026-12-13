@@ -2,6 +2,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import type { QrSvg } from '#lib/platform/qr.ts';
 	import { QrCode } from '#lib/ui/index.ts';
+	import { edge } from '#lib/ui/motion.ts';
 
 	interface Props {
 		join: { url: string; code: string; svg: QrSvg };
@@ -10,7 +11,12 @@
 	let { join }: Props = $props();
 </script>
 
-<div class="join tv-plate" aria-label={m.display_join_title()} role="group">
+<div
+	class="join tv-plate"
+	aria-label={m.display_join_title()}
+	role="group"
+	transition:edge|global={{ x: 6 }}
+>
 	<QrCode
 		class="join__qr"
 		size={join.svg.size}

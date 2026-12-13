@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
 	import type { CombatState } from '#lib/server/combat.ts';
+	import { edge } from '#lib/ui/motion.ts';
+	import { smoothSize } from '#lib/ui/smooth-size.ts';
 
 	interface Props {
 		combat: CombatState;
@@ -11,7 +13,12 @@
 	let { combat, arrived }: Props = $props();
 </script>
 
-<section class="initiative tv-plate" aria-label={m.display_initiative()}>
+<section
+	class="initiative tv-plate"
+	aria-label={m.display_initiative()}
+	transition:edge|global={{ x: 6 }}
+	use:smoothSize
+>
 	<header class="initiative__head">
 		<span>{m.display_round({ round: combat.round })}</span>
 		{#if combat.mode === 'spotlight'}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { m } from '#lib/paraglide/messages.js';
-	import { isActive, type NavItem } from '#lib/platform/nav.ts';
+	import { activeHref, type NavItem } from '#lib/platform/nav.ts';
 	import type { Theme } from '#lib/platform/theme.ts';
 	import NavControls from './NavControls.svelte';
 	import NavLink from './NavLink.svelte';
@@ -18,6 +18,7 @@
 
 	let { items, userName, roleLabel, unreadChat, theme }: Props = $props();
 
+	const current = $derived(activeHref(page.url.pathname, items));
 	const mainItems = $derived(items.filter((item) => !item.admin));
 	const adminItems = $derived(items.filter((item) => item.admin));
 </script>
@@ -28,7 +29,7 @@
 			route={item.route}
 			icon={item.icon}
 			label={item.label()}
-			active={isActive(page.url.pathname, item.href)}
+			active={item.href === current}
 			admin={item.admin}
 		>
 			{#if item.href === '/chat'}

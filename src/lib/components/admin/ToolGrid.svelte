@@ -15,6 +15,12 @@
 	const tools = $derived(
 		[
 			{
+				href: resolve('/(app)/admin/tv'),
+				icon: 'display' as const,
+				title: m.tv_title,
+				hint: m.admin_tool_tv
+			},
+			{
 				href: resolve('/(app)/admin/scenes'),
 				icon: 'scene' as const,
 				title: m.admin_scenes,
@@ -56,7 +62,7 @@
 				title: m.nav_display,
 				hint: m.admin_tool_display
 			}
-		].filter((tool) => hasCampaign || !/\/(scenes|items|currencies|trades)$/.test(tool.href))
+		].filter((tool) => hasCampaign || !/\/(tv|scenes|items|currencies|trades)$/.test(tool.href))
 	);
 </script>
 

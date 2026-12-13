@@ -33,7 +33,7 @@ the app tracks characters, combat, inventory, trade, chat and shows a party boar
   sign-up mode: `invite` (default) / `open` / `closed`.
 - **Joining:** the TV display shows a QR code for `/join?code=…` (code pre-filled); players can also
   type the code on `/signup`. The GM can regenerate the code. The GM can also hide or show four
-  parts of the TV board from `/admin` (scene title and description, players, join QR, initiative),
+  parts of the TV board from `/admin/tv` (scene title and description, players, join QR, initiative),
   one per-campaign `settings` row each (`join_qr_hidden:<id>` for the QR, `tv_hidden:<panel>:<id>`
   for the rest).
 
@@ -84,7 +84,7 @@ No rules validation; the GM can edit anything afterwards in admin.
 | `/initiative`  | GM (players read-only) | Combatants (PCs + NPCs), reorder, next turn/round, effect durations tick per round |
 | `/scene`       | all                 | Current scene background, title, flavour text |
 | `/uploads`     | GM (players: portraits only) | Drag-and-drop multi-file upload by category: backgrounds, portraits, item icons, status icons. Files land in `data/uploads/<category>/` |
-| `/admin`       | GM                  | Campaigns (create, switch, invite code, sign-up mode, hide the TV join QR), TV account, table address (LAN URL + QR), character list. Sub-pages: `/admin/characters/[id]` (live edit, status effects) and `/admin/characters/[id]/inventory` (give/take items, set coins), `/admin/templates` (custom rule systems), `/admin/items` (item library), `/admin/currencies` (coin types), `/admin/scenes`, `/admin/trades` (read-only open-trade monitor). Combat is run from `/initiative`. |
+| `/admin`       | GM                  | Campaigns (create, switch, invite code, sign-up mode), TV account, table address (LAN URL + QR), character list. Sub-pages: `/admin/tv` (TV control: live view of the board, scene switcher, hide/show title, players, QR and initiative), `/admin/characters/[id]` (live edit, status effects) and `/admin/characters/[id]/inventory` (give/take items, set coins), `/admin/templates` (custom rule systems), `/admin/items` (item library), `/admin/currencies` (coin types), `/admin/scenes`, `/admin/trades` (read-only open-trade monitor). Combat is run from `/initiative`. |
 | `/display`     | TV (and GM)         | 16:9 full-screen party board: scene background, party HP/resources + status icons, equipped items, initiative/spotlight order, join QR, damage/heal flashes |
 | `/logout`, `/uploads/[category]/[file]`, `/api/events`, `/api/upload`, `/api/portrait` | - | Sign out; serves uploaded images; the SSE stream; one-file-per-request upload; portrait upload |
 
@@ -161,7 +161,7 @@ event. Delivery rules: `shouldDeliver` in `src/lib/platform/events.ts`.
    `effect.expired`.
 3. **Uploads, scenes & TV** — upload page, scene management, `/scene`, `/display`. *Built:* `/uploads`
    (GM: backgrounds, item icons, status icons, multi-file drag and drop, delete; players: portrait),
-   `/admin/scenes` (create/edit/delete, one active scene per campaign), `/scene`, and `/display`
+   `/admin/scenes` (a table with a thumbnail per scene and show/hide on the TV, edit and delete; `/admin/scenes/new` and `/admin/scenes/[id]` are the edit pages, with a live preview and a save-and-show-on-TV button; one active scene per campaign), `/scene`, and `/display`
    (scene background + title, party resources and status effects with icons, HP damage/heal
    flashes) driven by the SSE stream (`scene.changed` added). A GM-created **TV account** (role
    `display`) logs in once on the TV. The TV also shows a **join QR** (`/join?code=…`, drawn as SVG

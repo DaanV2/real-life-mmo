@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import Icon from '#lib/components/Icon.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { isActive, type NavItem } from '#lib/platform/nav.ts';
+	import { activeHref, type NavItem } from '#lib/platform/nav.ts';
 	import type { Theme } from '#lib/platform/theme.ts';
 	import NavControls from './NavControls.svelte';
 	import NavLink from './NavLink.svelte';
@@ -24,7 +24,8 @@
 
 	let { primary, more, userName, roleLabel, unreadChat, theme }: Props = $props();
 
-	const moreActive = $derived(more.some((item) => isActive(page.url.pathname, item.href)));
+	const current = $derived(activeHref(page.url.pathname, [...primary, ...more]));
+	const moreActive = $derived(more.some((item) => item.href === current));
 
 	let moreOpen = $state(false);
 	afterNavigate(() => (moreOpen = false));
@@ -49,7 +50,7 @@
 							route={item.route}
 							icon={item.icon}
 							label={item.label()}
-							active={isActive(page.url.pathname, item.href)}
+							active={item.href === current}
 							admin={item.admin}
 						/>
 					</li>
@@ -62,7 +63,7 @@
 	{/if}
 	<ul class="tabs__bar">
 		{#each primary as item (item.href)}
-			{@const active = isActive(page.url.pathname, item.href)}
+			{@const active = item.href === current}
 			<li>
 				<a
 					class={['tab', active && 'tab--active', item.admin && 'tab--admin']}

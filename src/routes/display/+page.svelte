@@ -8,6 +8,7 @@
 	import SoundToggle from '#lib/components/SoundToggle.svelte';
 	import { partyFlashes, type Flash } from '#lib/platform/display.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { edge } from '#lib/ui/motion.ts';
 	import { watchTurn } from '#lib/platform/turn-cue.svelte.ts';
 	import type { PageProps } from './$types';
 
@@ -70,7 +71,11 @@
 
 		{#if data.template && data.party.length > 0 && !data.hidden.includes('party')}
 			{@const template = data.template}
-			<ul class={['party', data.party.length > 3 && 'party--two']} aria-label={m.display_party()}>
+			<ul
+				class={['party', data.party.length > 3 && 'party--two']}
+				aria-label={m.display_party()}
+				transition:edge={{ x: -6 }}
+			>
 				{#each data.party as member (member.userId)}
 					<PartyCard {member} resources={template.resources} flash={flashes[member.userId]} />
 				{/each}

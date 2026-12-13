@@ -16,6 +16,8 @@ type NavRoute = Extract<
 	| '/(app)/scene'
 	| '/(app)/uploads'
 	| '/(app)/admin'
+	| '/(app)/admin/tv'
+	| '/(app)/admin/scenes'
 	| '/display'
 >;
 
@@ -66,7 +68,7 @@ export const NAV_ITEMS: NavItem[] = [
 		href: '/scene',
 		label: m.nav_scene,
 		icon: 'scene',
-		roles: PLAYER_AND_GM
+		roles: PLAYER
 	},
 	{
 		route: '/(app)/uploads',
@@ -80,6 +82,22 @@ export const NAV_ITEMS: NavItem[] = [
 		href: '/admin',
 		label: m.nav_admin,
 		icon: 'admin',
+		roles: ['gm'],
+		admin: true
+	},
+	{
+		route: '/(app)/admin/tv',
+		href: '/admin/tv',
+		label: m.tv_title,
+		icon: 'display',
+		roles: ['gm'],
+		admin: true
+	},
+	{
+		route: '/(app)/admin/scenes',
+		href: '/admin/scenes',
+		label: m.admin_scenes,
+		icon: 'scene',
 		roles: ['gm'],
 		admin: true
 	},
@@ -101,10 +119,18 @@ export function isActive(pathname: string, href: string): boolean {
 	return pathname === href || pathname.startsWith(href + '/');
 }
 
+/** The item whose page is open: the longest match, so `/admin/tv` does not also light up `/admin`. */
+export function activeHref(pathname: string, items: NavItem[]): string | undefined {
+	return items
+		.map((item) => item.href)
+		.filter((href) => isActive(pathname, href))
+		.sort((a, b) => b.length - a.length)[0];
+}
+
 /** Tabs that stay on the phone's bottom bar (or side rail); everything else goes under "More". */
 const PHONE_TABS: Record<GuardRole, string[]> = {
 	player: ['/character', '/combat', '/inventory', '/trade', '/chat'],
-	gm: ['/admin', '/initiative', '/scene', '/chat'],
+	gm: ['/admin', '/initiative', '/admin/scenes', '/chat'],
 	display: []
 };
 

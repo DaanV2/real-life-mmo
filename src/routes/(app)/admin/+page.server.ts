@@ -1,7 +1,6 @@
 import { formFail } from '#lib/server/actions.ts';
 import { PORT } from '$app/env/private';
 import { joinBase, type QrSvg } from '#lib/platform/qr.ts';
-import { emit } from '#lib/server/events.ts';
 import { getLanUrls } from '#lib/server/lan.ts';
 import { qrSvg } from '#lib/server/qr.ts';
 import { BUILTIN_TEMPLATES } from '#lib/domain/template/index.ts';
@@ -10,14 +9,11 @@ import {
 	createCampaign,
 	findTemplate,
 	getCampaign,
-	hiddenTvPanels,
 	listCampaigns,
 	regenerateInviteCode,
 	setActiveCampaign,
-	setSignupMode,
-	setTvPanelHidden
+	setSignupMode
 } from '#lib/server/campaigns.ts';
-import { isTvPanel } from '#lib/domain/scene/tv-panels.ts';
 import { listCampaignCharacters } from '#lib/server/characters.ts';
 import { listCustomTemplates } from '#lib/server/templates.ts';
 import { createUser, NameTakenError } from '#lib/server/auth.ts';
@@ -34,7 +30,6 @@ export const load: PageServerLoad = ({ locals, url }) => {
 	return {
 		lan,
 		lanUrls,
-		hiddenPanels: locals.campaign ? hiddenTvPanels(locals.campaign.id) : [],
 		activeId: locals.campaign?.id ?? null,
 		campaigns: listCampaigns(),
 		characters: locals.campaign ? listCampaignCharacters(locals.campaign.id) : [],
@@ -97,20 +92,6 @@ export const actions: Actions = {
 		}
 		regenerateInviteCode(campaign.id);
 		return { action: 'regenerate' as const, success: true };
-	},
-
-	// Hides or shows one part of the TV board.
-	tvPanel: async ({ request }) => {
-		const data = await request.formData();
-		const campaign = campaignFrom(data);
-		if (!campaign) {
-			return formFail('campaign_missing', { action: 'tvPanel' }, 404);
-		}
-		const panel = formString(data, 'panel');
-		if (!isTvPanel(panel)) return formFail('tv_panel_invalid', { action: 'tvPanel' });
-		setTvPanelHidden(campaign.id, panel, data.get('hidden') === '1');
-		emit({ type: 'scene.changed', campaignId: campaign.id, userId: '' });
-		return { action: 'tvPanel' as const, success: true };
 	},
 
 	signupMode: async ({ request }) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isActive, navItemsFor, splitForPhone } from './nav';
+import { activeHref, isActive, navItemsFor, splitForPhone } from './nav';
 
 describe('phone navigation', () => {
 	it('keeps the main pages on the bar and moves the rest under More', () => {
@@ -15,6 +15,16 @@ describe('phone navigation', () => {
 	it('gives players their character first', () => {
 		const { primary } = splitForPhone(navItemsFor('player'), 'player');
 		expect(primary[0].href).toBe('/character');
+	});
+});
+
+describe('active item', () => {
+	it('prefers the longest match, so a sub-page tool does not also light up its parent', () => {
+		const items = navItemsFor('gm');
+		expect(activeHref('/admin/tv', items)).toBe('/admin/tv');
+		expect(activeHref('/admin/scenes/new', items)).toBe('/admin/scenes');
+		expect(activeHref('/admin/items', items)).toBe('/admin');
+		expect(activeHref('/nowhere', items)).toBeUndefined();
 	});
 });
 
@@ -36,7 +46,7 @@ describe('role based navigation', () => {
 			navItemsFor('gm')
 				.filter((item) => item.admin)
 				.map((item) => item.href)
-		).toEqual(['/admin', '/display']);
+		).toEqual(['/admin', '/admin/tv', '/admin/scenes', '/display']);
 	});
 
 	it('matches a page and its sub-pages as active', () => {

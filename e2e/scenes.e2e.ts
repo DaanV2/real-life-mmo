@@ -37,21 +37,25 @@ test('GM uploads a background, sets a scene, and the table and TV follow live', 
 	});
 	expect(refused.status()).toBe(403);
 
-	// Create two scenes and put the first on screen.
-	await gm.goto('/admin/scenes');
-	const create = async (title: string, description: string) => {
+	// Create two scenes on the edit page; the preview follows the form, and one goes straight to the TV.
+	const create = async (title: string, description: string, show: boolean) => {
+		await gm.goto('/admin/scenes/new');
 		const panel = gm.getByRole('region', { name: 'New scene' });
+		const preview = gm.getByRole('img', { name: 'Preview' });
 		await panel.getByLabel('Title').fill(title);
 		await panel.getByLabel('Flavour text').fill(description);
 		await panel.getByLabel('Background').selectOption({ index: 1 });
-		await panel.getByRole('button', { name: 'Create scene' }).click();
-		await expect(gm.getByRole('region', { name: title })).toBeVisible();
+		await expect(preview.getByText(title)).toBeVisible();
+		await expect(preview.locator('img')).toBeVisible();
+		await panel
+			.getByRole('button', { name: show ? 'Create and show on TV' : 'Create scene' })
+			.click();
+		await expect(gm.getByRole('row', { name: new RegExp(title) })).toBeVisible();
 	};
-	await create(`Tavern ${suffix}`, 'Smoke and laughter.');
-	await create(`Dungeon ${suffix}`, 'Dripping stone.');
-	await gm.getByRole('button', { name: `Show Tavern ${suffix} on screen` }).click();
+	await create(`Tavern ${suffix}`, 'Smoke and laughter.', true);
+	await create(`Dungeon ${suffix}`, 'Dripping stone.', false);
 	await expect(
-		gm.getByRole('region', { name: `Tavern ${suffix}` }).getByText('On screen')
+		gm.getByRole('row', { name: new RegExp(`Tavern ${suffix}`) }).getByText('On screen')
 	).toBeVisible();
 
 	// A player sees the scene.
@@ -83,8 +87,12 @@ test('GM uploads a background, sets a scene, and the table and TV follow live', 
 	await board.goto('/character');
 	await expect(board).toHaveURL(/\/display$/);
 
-	await gm.goto('/admin/scenes');
+	// The TV control page switches scenes.
+	await gm.goto('/admin/tv');
 	await gm.getByRole('button', { name: `Show Dungeon ${suffix} on screen` }).click();
+	await expect(
+		gm.getByRole('button', { name: `Show Dungeon ${suffix} on screen` })
+	).toHaveAttribute('aria-pressed', 'true');
 	await expect(board.getByRole('heading', { name: `Dungeon ${suffix}` })).toBeVisible();
 	await expect(player.getByRole('heading', { name: `Dungeon ${suffix}` })).toBeVisible();
 });

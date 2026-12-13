@@ -70,8 +70,10 @@ not blocked by your firewall.
    straight away, without reloading. Players can also add and remove status effects on their own
    character, and manage their own backpack, purse and the items they make.
 6. **Scenes:** upload background images on **Uploads** (drag and drop, several at once), then open
-   **Admin > Scenes** to create scenes (title, flavour text, background) and put one **on screen**.
-   Everyone sees it on **Scene**, and the TV shows it live. Uploads also hold item and status icons;
+   **Admin > Scenes**, which lists every scene with a small preview. **New scene** (or **Edit**) opens an edit page where
+   the preview follows what you type and pick; **Create and show on TV** (or **Save and show on TV**) saves and
+   puts the scene **on screen** at once, and the list can also show or hide any scene.
+   Players see it on **Scene**, and the TV shows it live. **Scenes** and **TV control** sit in the **Game master** part of the menu. Uploads also hold item and status icons;
    a status icon is attached to an effect with **Use as icon**, an item icon is picked when you
    add (**New item**) or edit the item in **Admin > Item library**. Items made by players show up there too.
    **Admin > Currency and coins** sets the coin types of the campaign (one "Gold" coin to start;
@@ -82,9 +84,9 @@ not blocked by your firewall.
    status effects, equipped items, damage/heal flashes, and the initiative order while a fight runs) that follows the game live. A QR code in
    the corner opens the sign-up page with the invite code filled in (it uses your LAN address
    even when the TV browser runs on the laptop itself, and is hidden when sign-up is closed, or when
-   you press **Hide QR** in **Admin** once everyone has joined). The **TV board** card in **Admin**
-   also hides or shows the title and description, the players and the initiative, and the TV
-   updates at once. As GM you can also open `/display`
+   you press **Hide QR** in **Admin > TV control** once everyone has joined). The **TV control** page in **Admin**
+   shows a live view of the board, switches the scene and hides or shows the title and description,
+   the players, the QR and the initiative, and the TV updates at once. As GM you can also open `/display`
    yourself. A small speaker button in the bottom-right corner turns sound effects on for that TV
    browser (off by default; tap or click it once so the browser allows audio).
 8. **Fights:** open **Initiative** and start an **ordered** fight (D&D style) or a **spotlight**

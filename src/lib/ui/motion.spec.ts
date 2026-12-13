@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { popStyle, stepEase } from './motion';
+import { edgeStyle, popStyle, stepEase } from './motion';
 
 describe('stepEase', () => {
 	it('moves in discrete steps from 0 to 1', () => {
@@ -18,6 +18,13 @@ describe('stepEase', () => {
 			last = v;
 		}
 		expect(stepEase(Number.NaN)).toBe(1);
+	});
+});
+
+describe('edgeStyle', () => {
+	it('rests in place when shown and sits off the edge when hidden', () => {
+		expect(edgeStyle(1, -6, 0)).toBe('opacity: 1; transform: translate(0cqw, 0cqw);');
+		expect(edgeStyle(0, -6, 2)).toBe('opacity: 0; transform: translate(-6cqw, 2cqw);');
 	});
 });
 

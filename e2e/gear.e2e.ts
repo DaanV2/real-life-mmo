@@ -74,20 +74,23 @@ test('item icons, equipping, the GM trade monitor and the join QR on the TV', as
 		new RegExp(`/join\\?code=${code.replace('-', '')}`)
 	);
 
-	// The admin page shows the table address with its own QR, and can hide the join QR on the TV.
+	// The admin page shows the table address with its own QR.
 	await gm.goto('/admin');
 	await expect(gm.getByRole('img', { name: /QR code that opens http/ })).toBeVisible();
+
+	// The TV control page hides the join QR and the players on the TV, and shows them again.
+	await gm.goto('/admin/tv');
 	await gm.getByRole('button', { name: 'Hide QR' }).click();
 	await expect(gm.getByRole('button', { name: 'Show QR' })).toBeVisible();
 	await gm.goto('/display');
 	await expect(gm.getByRole('list', { name: 'Equipped' }).first()).toBeVisible();
 	await expect(gm.getByRole('img', { name: /QR code that opens/ })).toHaveCount(0);
-	await gm.goto('/admin');
+	await gm.goto('/admin/tv');
 	await gm.getByRole('button', { name: 'Hide players' }).click();
 	await expect(gm.getByRole('button', { name: 'Show players' })).toBeVisible();
 	await gm.goto('/display');
 	await expect(gm.getByRole('list', { name: 'Equipped' })).toHaveCount(0);
-	await gm.goto('/admin');
+	await gm.goto('/admin/tv');
 	await gm.getByRole('button', { name: 'Show players' }).click();
 	await expect(gm.getByRole('button', { name: 'Hide players' })).toBeVisible();
 	await gm.getByRole('button', { name: 'Show QR' }).click();

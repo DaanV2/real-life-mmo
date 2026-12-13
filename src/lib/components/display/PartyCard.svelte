@@ -5,6 +5,7 @@
 	import type { Flash } from '#lib/platform/display.ts';
 	import type { PartyMember } from '#lib/server/party.ts';
 	import { Chip, PortraitFrame } from '#lib/ui/index.ts';
+	import { smoothSize } from '#lib/ui/smooth-size.ts';
 
 	interface Props {
 		member: PartyMember;
@@ -17,7 +18,7 @@
 	let { member, resources, flash }: Props = $props();
 </script>
 
-<li class={['member', 'tv-plate', flash && `member--${flash}`]}>
+<li class={['member', 'tv-plate', flash && `member--${flash}`]} use:smoothSize>
 	<PortraitFrame src={member.portrait} name={member.name} size="5.6cqw" />
 	<div class="member__body">
 		<div class="member__who">
