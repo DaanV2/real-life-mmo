@@ -20,7 +20,7 @@ async function createTemplate(page: Page, name: string) {
 	await page.getByLabel('Range field label').fill('');
 	await page.getByRole('button', { name: 'Save rule system' }).click();
 	await expect(page).toHaveURL(/\/admin\/templates$/);
-	await expect(page.getByRole('strong').filter({ hasText: name })).toBeVisible();
+	await expect(page.getByRole('rowheader', { name })).toBeVisible();
 }
 
 test('GM builds a custom rule system and the table plays with it', async ({

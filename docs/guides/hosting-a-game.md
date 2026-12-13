@@ -73,7 +73,7 @@ not blocked by your firewall.
    **Admin > Scenes** to create scenes (title, flavour text, background) and put one **on screen**.
    Everyone sees it on **Scene**, and the TV shows it live. Uploads also hold item and status icons;
    a status icon is attached to an effect with **Use as icon**, an item icon is picked when you
-   add or edit the item in **Admin > Item library**. Items made by players show up there too.
+   add (**New item**) or edit the item in **Admin > Item library**. Items made by players show up there too.
    **Admin > Currency and coins** sets the coin types of the campaign (one "Gold" coin to start;
    load a D&D or Daggerheart preset or add your own). Each coin has a worth in the smallest coin,
    which only orders and totals the coins; trades never convert between them.

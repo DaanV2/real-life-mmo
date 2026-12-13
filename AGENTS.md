@@ -127,6 +127,11 @@ repo. `docs/PLAN.md` is prettier-ignored on purpose; do not reformat it.
 - **Forms**: build them from the UI kit, not raw markup. `Form` (`use:enhance`, `pending` state, `reset`),
   `TextInput`, `TextArea`, `Select`, `Checkbox` (label + control + optional `hint` / `error`, wired with
   `aria-describedby`), `Field` for custom controls, `FormError` for the form-level `role="alert"`. A
+  create or edit form that would crowd a page goes in `Modal` (`bind:open`, content mounts only
+  while open, close it from the `Form`'s `onsuccess`; a failed action keeps it open with its
+  `FormError`). A list of records uses `Table` (`columns`, a `th scope="row"` first cell,
+  `data-label` on cells that need a caption when narrow rows stack, buttons in
+  `td.table__actions > .table__buttons`), with editing in a `Modal`. A
   destructive action uses `ConfirmButton` (`#lib/components/ConfirmButton.svelte`, a native `<dialog>`)
   inside a `Form`. Classes passed to `Form` need `:global()` in the page style. `Form` without `action` posts to the default action; `bare` drops the stacked
   layout for button rows and inline fields (compact inline inputs stay raw, with an `aria-label`). Only

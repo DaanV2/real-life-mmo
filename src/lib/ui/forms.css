@@ -100,3 +100,33 @@
 	font-size: var(--text-sm);
 	color: var(--color-accent);
 }
+
+/* Native modal dialogs: the Modal from the UI kit and ConfirmButton. */
+.dialog {
+	inline-size: min(26rem, calc(100vw - 2 * var(--space-4)));
+	max-block-size: calc(100dvh - 2 * var(--space-4));
+	overflow-y: auto;
+	padding: var(--space-5);
+	border: 1px solid var(--color-border-strong);
+	border-radius: var(--radius-panel);
+	background: var(--color-surface-solid);
+	color: var(--color-text);
+	box-shadow: var(--shadow-panel);
+	text-align: left;
+	white-space: normal;
+}
+
+.dialog::backdrop {
+	background: var(--color-scrim);
+	backdrop-filter: blur(4px);
+}
+
+/* Read by screen readers, not shown. */
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

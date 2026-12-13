@@ -2,7 +2,16 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import IconPicker from '#lib/components/IconPicker.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { Button, Form, FormError, Panel, Select, TextArea, TextInput } from '#lib/ui/index.ts';
+	import {
+		Button,
+		Form,
+		FormError,
+		Modal,
+		Panel,
+		Select,
+		TextArea,
+		TextInput
+	} from '#lib/ui/index.ts';
 
 	interface Props {
 		/** The campaign's shared items. */
@@ -27,6 +36,8 @@
 		createDescription,
 		class: cls
 	}: Props = $props();
+
+	let creating = $state(false);
 </script>
 
 <Panel title={m.inventory_add_title()} variant="accent" class={cls}>
@@ -60,11 +71,12 @@
 		</details>
 	{/if}
 
-	<details class="disclosure" open={!!createError}>
-		<summary class="disclosure__button">
-			<Icon name="plus" size={20} />{m.inventory_create_title()}
-		</summary>
-		<Form action="?/create">
+	<Button block variant="secondary" onclick={() => (creating = true)}>
+		<Icon name="plus" size={20} />{m.inventory_create_title()}
+	</Button>
+
+	<Modal bind:open={creating} title={m.inventory_create_title()} closeLabel={m.modal_close()}>
+		<Form action="?/create" onsuccess={() => (creating = false)}>
 			{#snippet children({ pending })}
 				<TextInput
 					label={m.items_field_name()}
@@ -94,13 +106,13 @@
 				<Button type="submit" disabled={pending}>{m.inventory_create_submit()}</Button>
 			{/snippet}
 		</Form>
-	</details>
+	</Modal>
 </Panel>
 
 <style>
-	/* Button-shaped disclosures keep the long item forms out of the way until they are needed. */
-	.disclosure + .disclosure {
-		margin-top: var(--space-3);
+	/* A button-shaped disclosure keeps the library form out of the way until it is needed. */
+	.disclosure {
+		margin-bottom: var(--space-3);
 	}
 
 	.disclosure__button {

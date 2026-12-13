@@ -48,6 +48,15 @@ async function capture(
 
 test.describe('player', () => {
 	test.use({ storageState: statePath('player') });
+	test('player item dialog', async ({ page }, testInfo) => {
+		await page.goto('/inventory');
+		await page.getByRole('button', { name: 'Make a new item' }).click();
+		await expect(page.getByRole('dialog')).toBeVisible();
+		await page.waitForTimeout(300);
+		await page.screenshot({
+			path: `screenshots/${testInfo.project.name}/player-item-new.png`
+		});
+	});
 	for (const route of PLAYER_PAGES) {
 		test(`player ${route}`, async ({ page }, testInfo) => {
 			await capture(page, testInfo.project.name, `player-${route}`, `/${route}`);
@@ -62,9 +71,24 @@ test.describe('game master', () => {
 			await capture(page, testInfo.project.name, `gm-${route.replace('/', '-')}`, `/${route}`);
 		});
 	}
+	test('gm item dialogs', async ({ page }, testInfo) => {
+		await page.goto('/admin/items');
+		const dir = `screenshots/${testInfo.project.name}`;
+		for (const [name, button] of [
+			['new', /^New item$/],
+			['edit', /^Edit /]
+		] as const) {
+			await page.getByRole('button', { name: button }).first().click();
+			await expect(page.getByRole('dialog')).toBeVisible();
+			await page.waitForTimeout(300);
+			await page.screenshot({ path: `${dir}/gm-item-${name}.png` });
+			await page.keyboard.press('Escape');
+		}
+	});
 	test('gm character sheet and inventory', async ({ page }, testInfo) => {
 		await page.goto('/admin');
 		await page.getByRole('link', { name: `Edit ${PLAYERS[1].name}` }).click();
+		await page.waitForURL(/\/admin\/characters\//);
 		const base = new URL(page.url()).pathname;
 		await capture(page, testInfo.project.name, 'gm-character-edit', base);
 		await capture(page, testInfo.project.name, 'gm-character-inventory', `${base}/inventory`);

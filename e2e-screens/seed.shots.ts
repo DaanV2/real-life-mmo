@@ -65,9 +65,12 @@ test('seed the demo table', async ({ browser, page: gm }) => {
 
 	// Coins: the D&D preset (copper to platinum) next to the starting gold.
 	await gm.goto('/admin/currencies');
-	await gm.getByLabel('Preset').selectOption({ label: 'D&D (copper to platinum)' });
+	await gm
+		.getByRole('region', { name: 'Load a preset' })
+		.getByRole('combobox')
+		.selectOption({ label: 'D&D (copper to platinum)' });
 	await gm.getByRole('button', { name: 'Add missing coins' }).click();
-	await expect(gm.getByLabel('Name of Platinum')).toBeVisible();
+	await expect(gm.getByRole('rowheader', { name: 'Platinum' })).toBeVisible();
 
 	// Items.
 	await gm.goto('/admin/items');
@@ -78,7 +81,8 @@ test('seed the demo table', async ({ browser, page: gm }) => {
 		['Rope of Whispers', 'Fifty feet of rope that murmurs secrets.']
 	];
 	for (const [i, [name, description]] of items.entries()) {
-		const form = gm.getByRole('region', { name: 'New item' });
+		await gm.getByRole('button', { name: 'New item' }).click();
+		const form = gm.getByRole('dialog', { name: 'New item' });
 		await form.getByLabel('Item name').fill(name);
 		await form.getByLabel('Description (optional)').fill(description);
 		await form
@@ -86,7 +90,7 @@ test('seed the demo table', async ({ browser, page: gm }) => {
 			.nth(i + 1)
 			.check({ force: true });
 		await form.getByRole('button', { name: 'Add item' }).click();
-		await expect(gm.getByLabel(`Edit ${name}`)).toBeVisible();
+		await expect(gm.getByRole('rowheader', { name })).toBeVisible();
 	}
 
 	// Scene, shown on screen.
