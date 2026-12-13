@@ -70,7 +70,9 @@ repo. `docs/PLAN.md` is prettier-ignored on purpose; do not reformat it.
   one SSE stream (`/api/events`) and calls `invalidate(CHARACTER_DEPENDENCY)`; loads that show
   live data call `depends(CHARACTER_DEPENDENCY)`. Chat events (`chat.message`, `fromUserId` + recipient
   `userId`) reach only those two users and invalidate `CHAT_DEPENDENCY` instead. Forms that stay open while others edit use
-  `defaultValue`. Playwright must not wait for `networkidle` in `(app)` pages (the stream never idles).
+  `defaultValue`. Playwright must not wait for `networkidle` in `(app)` pages (the stream never idles). E2E specs import
+  `test` and `expect` from `e2e/fixtures.ts`, which closes the extra contexts a test opens (open ones
+  keep streaming and slow the whole run).
 - **Uploads**: categories and who may use them are in `src/lib/domain/upload/upload-rules.ts`. The upload page
   posts one file per request to `/api/upload` (portraits use `/api/portrait`); files are served by
   `/uploads/[category]/[file]`. Scenes live in `src/lib/server/scenes.ts` and emit `scene.changed`.

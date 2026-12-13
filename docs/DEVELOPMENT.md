@@ -47,7 +47,9 @@ Master account. After that, players register at `/signup` and log in at `/login`
   tested without Svelte.
 - **E2E**: Playwright. Install the browser once with `npx playwright install chromium`. The suite
   builds the app, runs `node build` on port 4173 with a temporary `DATA_DIR`, and covers phone,
-  tablet and laptop viewports.
+  tablet and laptop viewports. Import `test` and `expect` from `e2e/fixtures.ts`, not
+  `@playwright/test`: its `test` closes every context a test opens with `browser.newContext()`.
+  Left open, their live-update streams reload on every server event and slow later tests a lot.
 - Before finishing a change run `lint`, `check`, `test:unit` and `build`. Add `test:e2e` when routes,
   auth or layout change. `just check` runs the first three.
 

@@ -1,5 +1,11 @@
-import { expect, test } from '@playwright/test';
-import { createCharacter, joinAsCharacter, logInAsGm, readInviteCode } from './fixtures';
+import {
+	expect,
+	test,
+	createCharacter,
+	joinAsCharacter,
+	logInAsGm,
+	readInviteCode
+} from './fixtures';
 
 test('GM edits and status effects reach the player live', async ({ page, browser }, testInfo) => {
 	const name = `Live ${testInfo.project.name} ${testInfo.retry}${testInfo.repeatEachIndex}`;

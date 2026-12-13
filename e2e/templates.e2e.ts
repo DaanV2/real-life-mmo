@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { CAMPAIGN, joinAsCharacter, logInAsGm, readInviteCode } from './fixtures';
+import type { Page } from '@playwright/test';
+import { expect, test, CAMPAIGN, joinAsCharacter, logInAsGm, readInviteCode } from './fixtures';
 
 async function createTemplate(page: Page, name: string) {
 	await page.goto('/admin/templates/new');
