@@ -23,6 +23,8 @@ const GM_PAGES = [
 	'admin/data',
 	'admin/scenes',
 	'admin/templates',
+	'admin/scenes/new',
+	'admin/tv',
 	'initiative',
 	'chat',
 	'uploads'
@@ -69,9 +71,16 @@ test.describe('game master', () => {
 	test.use({ storageState: statePath('gm') });
 	for (const route of GM_PAGES) {
 		test(`gm ${route}`, async ({ page }, testInfo) => {
-			await capture(page, testInfo.project.name, `gm-${route.replace('/', '-')}`, `/${route}`);
+			await capture(page, testInfo.project.name, `gm-${route.replaceAll('/', '-')}`, `/${route}`);
 		});
 	}
+	test('gm scene edit', async ({ page }, testInfo) => {
+		await page.goto('/admin/scenes');
+		await page.getByRole('link', { name: 'Edit The Moonlit Harbour' }).click();
+		await page.waitForURL(/\/admin\/scenes\/(?!new$)[^/]+$/);
+		const path = new URL(page.url()).pathname;
+		await capture(page, testInfo.project.name, 'gm-scene-edit', path);
+	});
 	test('gm item dialogs', async ({ page }, testInfo) => {
 		await page.goto('/admin/items');
 		const dir = `screenshots/${testInfo.project.name}`;
