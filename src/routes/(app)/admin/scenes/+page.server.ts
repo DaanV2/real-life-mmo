@@ -1,5 +1,5 @@
-import { fail } from '@sveltejs/kit';
-import { cleanScene } from '#lib/scene.ts';
+import { formFail } from '#lib/server/actions.ts';
+import { cleanScene } from '#lib/domain/scene/scene.ts';
 import { formString } from '#lib/server/credentials.ts';
 import {
 	createScene,
@@ -43,9 +43,9 @@ function readScene(data: FormData) {
 
 export const actions: Actions = {
 	create: async ({ request, locals }) => {
-		if (!locals.campaign) return fail(400, { action: 'create' as const, error: 'no_campaign' });
+		if (!locals.campaign) return formFail('no_campaign', { action: 'create' });
 		const { parsed, background } = readScene(await request.formData());
-		if (!parsed.ok) return fail(400, { action: 'create' as const, error: parsed.error });
+		if (!parsed.ok) return formFail(parsed.error, { action: 'create' });
 		createScene(locals.campaign.id, parsed.value, background);
 		return { action: 'create' as const, success: true };
 	},
@@ -53,11 +53,11 @@ export const actions: Actions = {
 	update: async ({ request, locals }) => {
 		const data = await request.formData();
 		const id = formString(data, 'id');
-		if (!locals.campaign) return fail(400, { action: 'update' as const, id, error: 'no_campaign' });
+		if (!locals.campaign) return formFail('no_campaign', { action: 'update', id });
 		const { parsed, background } = readScene(data);
-		if (!parsed.ok) return fail(400, { action: 'update' as const, id, error: parsed.error });
+		if (!parsed.ok) return formFail(parsed.error, { action: 'update', id });
 		if (!updateScene(locals.campaign.id, id, parsed.value, background)) {
-			return fail(404, { action: 'update' as const, id, error: 'scene_missing' });
+			return formFail('scene_missing', { action: 'update', id }, 404);
 		}
 		return { action: 'update' as const, id, success: true };
 	},
@@ -65,7 +65,7 @@ export const actions: Actions = {
 	delete: async ({ request, locals }) => {
 		const id = formString(await request.formData(), 'id');
 		if (!locals.campaign || !deleteScene(locals.campaign.id, id)) {
-			return fail(404, { action: 'delete' as const, id, error: 'scene_missing' });
+			return formFail('scene_missing', { action: 'delete', id }, 404);
 		}
 		return { action: 'delete' as const, success: true };
 	},
@@ -74,7 +74,7 @@ export const actions: Actions = {
 	activate: async ({ request, locals }) => {
 		const id = formString(await request.formData(), 'id');
 		if (!locals.campaign || !setActiveScene(locals.campaign.id, id || null)) {
-			return fail(404, { action: 'activate' as const, id, error: 'scene_missing' });
+			return formFail('scene_missing', { action: 'activate', id }, 404);
 		}
 		return { action: 'activate' as const, success: true };
 	}

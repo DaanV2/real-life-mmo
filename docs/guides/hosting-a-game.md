@@ -77,8 +77,8 @@ not blocked by your firewall.
    **Admin > Currency and coins** sets the coin types of the campaign (one "Gold" coin to start;
    load a D&D or Daggerheart preset or add your own). Each coin has a worth in the smallest coin,
    which only orders and totals the coins; trades never convert between them.
-7. **TV:** in **Admin**, create a **TV account** and log in with it once on the TV's browser. It
-   only ever shows `/display`, a full-screen party board (scene, characters with their resources and
+7. **TV:** in **Admin**, create a **TV account** (its name must not match a character's)
+   and log in with it once on the TV's browser. It only ever shows `/display`, a full-screen party board (scene, characters with their resources and
    status effects, equipped items, damage/heal flashes, and the initiative order while a fight runs) that follows the game live. A QR code in
    the corner opens the sign-up page with the invite code filled in (it uses your LAN address
    even when the TV browser runs on the laptop itself, and is hidden when sign-up is closed, or when

@@ -1,10 +1,20 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import ConfirmButton from '#lib/components/ConfirmButton.svelte';
 	import IconPicker from '#lib/components/IconPicker.svelte';
-	import { inventoryErrorMessage } from '#lib/inventory-errors.ts';
+	import { inventoryErrorMessage } from '#lib/domain/inventory/inventory-errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { Button, Panel } from '#lib/ui/index.ts';
+	import {
+		Button,
+		DividedList,
+		EmptyState,
+		Form,
+		FormError,
+		PageHeader,
+		Panel,
+		TextArea,
+		TextInput
+	} from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -17,81 +27,82 @@
 
 <svelte:head><title>{m.items_title()} · {m.app_name()}</title></svelte:head>
 
-<p><a href={resolve('/(app)/admin')}>{m.admin_back_to_admin()}</a></p>
-<h1>{m.items_title()}</h1>
+<PageHeader
+	title={m.items_title()}
+	backHref={resolve('/(app)/admin')}
+	backLabel={m.admin_back_to_admin()}
+/>
 
 <div class="items">
 	<Panel title={m.items_new()} variant="accent">
-		<form class="form" method="POST" action="?/create" use:enhance>
-			<label>
-				{m.items_field_name()}
-				<input
+		<Form action="?/create">
+			{#snippet children({ pending })}
+				<TextInput
+					label={m.items_field_name()}
 					name="name"
 					required
-					maxlength="60"
+					maxlength={60}
 					defaultValue={form && 'name' in form && form.action === 'create' ? form.name : ''}
 				/>
-			</label>
-			<label>
-				{m.items_field_description()}
-				<textarea
+				<TextArea
+					label={m.items_field_description()}
 					name="description"
-					rows="2"
-					maxlength="500"
+					rows={2}
+					maxlength={500}
 					defaultValue={form && 'description' in form && form.action === 'create'
 						? form.description
-						: ''}></textarea>
-			</label>
-			<IconPicker legend={m.items_field_icon()} icons={data.icons} />
-			{#if errorFor('create', null)}
-				<p class="form-error" role="alert">{errorFor('create', null)}</p>
-			{/if}
-			<Button type="submit">{m.items_create()}</Button>
-		</form>
+						: ''}
+				/>
+				<IconPicker legend={m.items_field_icon()} icons={data.icons} />
+				<FormError message={errorFor('create', null)} />
+				<Button type="submit" disabled={pending}>{m.items_create()}</Button>
+			{/snippet}
+		</Form>
 	</Panel>
 
 	<Panel title={m.items_all()}>
 		{#if data.items.length === 0}
-			<p class="muted">{m.items_none()}</p>
+			<EmptyState message={m.items_none()} />
 		{:else}
-			<ul class="list">
+			<DividedList>
 				{#each data.items as item (item.id)}
-					<li class="list__item">
-						<form class="form" method="POST" action="?/update" use:enhance>
-							<input type="hidden" name="item_id" value={item.id} />
-							<label>
-								{m.items_edit_named({ name: item.name })}
-								<input name="name" required maxlength="60" defaultValue={item.name} />
-							</label>
-							<label>
-								{m.items_field_description()}
-								<textarea
+					<li>
+						<Form action="?/update">
+							{#snippet children({ pending })}
+								<input type="hidden" name="item_id" value={item.id} />
+								<TextInput
+									label={m.items_edit_named({ name: item.name })}
+									name="name"
+									required
+									maxlength={60}
+									defaultValue={item.name}
+								/>
+								<TextArea
+									label={m.items_field_description()}
 									name="description"
-									rows="2"
-									maxlength="500"
-									defaultValue={item.description}></textarea>
-							</label>
-							<IconPicker legend={m.items_field_icon()} icons={data.icons} selected={item.icon} />
-							{#if errorFor('update', item.id) || errorFor('delete', item.id)}
-								<p class="form-error" role="alert">
-									{errorFor('update', item.id) ?? errorFor('delete', item.id)}
-								</p>
-							{/if}
-							<div class="buttons">
-								<Button type="submit" variant="secondary">{m.items_save()}</Button>
-								<Button
-									type="submit"
-									variant="danger"
-									formaction="?/delete"
-									aria-label={m.items_delete_named({ name: item.name })}
-								>
-									{m.items_delete()}
-								</Button>
-							</div>
-						</form>
+									rows={2}
+									maxlength={500}
+									defaultValue={item.description}
+								/>
+								<IconPicker legend={m.items_field_icon()} icons={data.icons} selected={item.icon} />
+								<FormError message={errorFor('update', item.id) ?? errorFor('delete', item.id)} />
+								<div class="buttons">
+									<Button type="submit" variant="secondary" disabled={pending}>
+										{m.items_save()}
+									</Button>
+									<ConfirmButton
+										formaction="?/delete"
+										message={m.items_delete_confirm({ name: item.name })}
+										aria-label={m.items_delete_named({ name: item.name })}
+									>
+										{m.items_delete()}
+									</ConfirmButton>
+								</div>
+							{/snippet}
+						</Form>
 					</li>
 				{/each}
-			</ul>
+			</DividedList>
 		{/if}
 	</Panel>
 </div>
@@ -109,26 +120,8 @@
 		}
 	}
 
-	.list {
-		display: grid;
-		gap: var(--space-4);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.list__item {
-		padding-bottom: var(--space-4);
-		border-bottom: 1px solid var(--color-border);
-	}
-
 	.buttons {
 		display: flex;
 		gap: var(--space-3);
-	}
-
-	.muted {
-		margin: 0;
-		color: var(--color-text-muted);
 	}
 </style>

@@ -1,5 +1,5 @@
 import { and, asc, eq } from 'drizzle-orm';
-import { adjustResource, type CharacterSheet } from '#lib/character.ts';
+import { adjustResource, type CharacterSheet } from '#lib/domain/character/character.ts';
 import { getDb } from './db';
 import { characters, users, type Character } from './db/schema';
 import { emit } from './events';

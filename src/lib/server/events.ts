@@ -1,4 +1,4 @@
-import { shouldDeliver, type AppEvent, type Subscriber } from '#lib/events.ts';
+import { shouldDeliver, type AppEvent, type Subscriber } from '#lib/platform/events.ts';
 import { getActiveCampaign } from './campaigns';
 
 type Listener = (event: AppEvent) => void;

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { UploadCategory } from '#lib/upload-rules.ts';
+	import type { UploadCategory } from '#lib/domain/upload/upload-rules.ts';
 
 	interface Props {
 		category: UploadCategory;

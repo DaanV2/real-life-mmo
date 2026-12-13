@@ -1,5 +1,5 @@
 import { and, asc, eq } from 'drizzle-orm';
-import type { SceneInput } from '#lib/scene.ts';
+import type { SceneInput } from '#lib/domain/scene/scene.ts';
 import { getDb } from './db';
 import { campaigns, scenes, type Scene } from './db/schema';
 import { emit } from './events';

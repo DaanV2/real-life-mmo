@@ -1,4 +1,4 @@
-import { THEME_COOKIE, parseTheme } from '#lib/theme.ts';
+import { THEME_COOKIE, parseTheme } from '#lib/platform/theme.ts';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = ({ locals, cookies }) => {

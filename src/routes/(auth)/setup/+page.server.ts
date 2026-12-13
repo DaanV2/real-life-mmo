@@ -1,7 +1,8 @@
-import { fail, redirect } from '@sveltejs/kit';
+import { formFail } from '#lib/server/actions.ts';
+import { redirect } from '@sveltejs/kit';
 import { count } from 'drizzle-orm';
-import { normalizeUsername } from '#lib/auth-rules.ts';
-import { BUILTIN_TEMPLATES } from '#lib/templates/index.ts';
+import { normalizeUsername } from '#lib/domain/auth/auth-rules.ts';
+import { BUILTIN_TEMPLATES } from '#lib/domain/template/index.ts';
 import { hashPassword, signIn } from '#lib/server/auth.ts';
 import { cleanCampaignName, findTemplate, insertCampaign } from '#lib/server/campaigns.ts';
 import { formString, readCredentials } from '#lib/server/credentials.ts';
@@ -26,11 +27,10 @@ export const actions: Actions = {
 			templateId
 		};
 
-		if (!result.ok) return fail(400, { ...echo, error: result.error });
+		if (!result.ok) return formFail(result.error, { ...echo });
 		const name = cleanCampaignName(campaignName);
-		if (!name) return fail(400, { ...echo, error: 'campaign_name' as const });
-		if (!findTemplate(templateId))
-			return fail(400, { ...echo, error: 'template_invalid' as const });
+		if (!name) return formFail('campaign_name', { ...echo });
+		if (!findTemplate(templateId)) return formFail('template_invalid', { ...echo });
 
 		// Hash first: better-sqlite3 transactions must be synchronous.
 		const passwordHash = await hashPassword(result.value.password);
@@ -48,7 +48,7 @@ export const actions: Actions = {
 			insertCampaign(tx, { name, templateId, activate: true });
 			return user;
 		});
-		if (!gm) return fail(409, { ...echo, error: 'setup_done' as const });
+		if (!gm) return formFail('setup_done', { ...echo }, 409);
 
 		signIn(cookies, gm.id);
 		redirect(303, '/admin');

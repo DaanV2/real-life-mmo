@@ -106,5 +106,16 @@ test('item icons, equipping, the GM trade monitor and the join QR on the TV', as
 	await page.getByRole('button', { name: 'Cancel trade' }).click();
 	await expect(trade).toHaveCount(0);
 
+	// Deleting an upload asks first.
+	await gm.goto('/uploads');
+	const files = icons.getByRole('button', { name: /^Delete / });
+	const count = await files.count();
+	await files.first().click();
+	await gm.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+	await expect(files).toHaveCount(count);
+	await files.first().click();
+	await gm.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
+	await expect(files).toHaveCount(count - 1);
+
 	await Promise.all([aliceContext.close(), bobContext.close(), gmContext.close()]);
 });

@@ -42,6 +42,7 @@ test('GM can regenerate the invite code and switch campaigns', async ({ page }) 
 	const before = await code.textContent();
 	expect(before).toMatch(/^[2-9A-Z]{3}-[2-9A-Z]{3}$/);
 	await active.getByRole('button', { name: 'New code' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'New code' }).click();
 	await expect(code).not.toHaveText(before!);
 
 	// Create a second campaign and make it active.

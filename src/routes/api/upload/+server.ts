@@ -1,6 +1,6 @@
 import { error, json } from '@sveltejs/kit';
 import { MAX_UPLOAD_MB } from '$app/env/private';
-import { canUpload, isSharedCategory, maxUploadBytes } from '#lib/upload-rules.ts';
+import { canUpload, isSharedCategory, maxUploadBytes } from '#lib/domain/upload/upload-rules.ts';
 import { saveImage, uploadUrl } from '#lib/server/uploads.ts';
 import type { RequestHandler } from './$types';
 

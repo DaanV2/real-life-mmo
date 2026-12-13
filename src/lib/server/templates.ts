@@ -1,6 +1,6 @@
 import { asc, eq } from 'drizzle-orm';
-import type { TemplateBody } from '#lib/templates/custom.ts';
-import type { RuleTemplate } from '#lib/templates/types.ts';
+import type { TemplateBody } from '#lib/domain/template/custom.ts';
+import type { RuleTemplate } from '#lib/domain/template/types.ts';
 import { getDb } from './db';
 import { campaigns, templates } from './db/schema';
 

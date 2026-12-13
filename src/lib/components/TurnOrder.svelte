@@ -1,8 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { CombatantView } from '#lib/initiative.ts';
+	import type { CombatantView } from '#lib/domain/combat/initiative.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { watchTurn } from '#lib/turn-cue.svelte.ts';
+	import { watchTurn } from '#lib/platform/turn-cue.svelte.ts';
+	import { Badge, EmptyState } from '#lib/ui/index.ts';
 
 	interface Props {
 		combatants: CombatantView[];
@@ -19,7 +20,7 @@
 </script>
 
 {#if combatants.length === 0}
-	<p class="empty">{m.initiative_order_empty()}</p>
+	<EmptyState message={m.initiative_order_empty()} />
 {:else}
 	<ol class="order" aria-label={m.initiative_order()}>
 		{#each combatants as combatant (combatant.id)}
@@ -38,9 +39,9 @@
 					{/if}
 					<span class="name">{combatant.name}</span>
 					{#if showInitiative}<span class="value">{combatant.initiative}</span>{/if}
-					{#if active}<span class="badge">{m.initiative_active()}</span>{/if}
+					{#if active}<Badge variant="outline">{m.initiative_active()}</Badge>{/if}
 					{#if combatant.queuedAt !== null}
-						<span class="badge badge--hand">{m.initiative_hand_raised()}</span>
+						<Badge variant="outline">{m.initiative_hand_raised()}</Badge>
 					{/if}
 				</div>
 				{#if controls}
@@ -52,11 +53,6 @@
 {/if}
 
 <style>
-	.empty {
-		margin: 0;
-		color: var(--color-text-muted);
-	}
-
 	.order {
 		display: grid;
 		gap: var(--space-2);
@@ -123,14 +119,6 @@
 
 	.value {
 		font-family: var(--font-display);
-		color: var(--color-accent);
-	}
-
-	.badge {
-		padding: 0 var(--space-2);
-		border: 1px solid var(--color-accent);
-		border-radius: var(--radius-pill);
-		font-size: var(--text-xs);
 		color: var(--color-accent);
 	}
 

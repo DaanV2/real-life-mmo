@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { formatCoin } from '#lib/currency.ts';
+	import { formatCoin } from '#lib/domain/currency/currency.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { TradeSideView } from '#lib/server/trades.ts';
-	import { Panel, Slot } from '#lib/ui/index.ts';
+	import { Badge, EmptyState, PageHeader, Panel, Slot } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -16,14 +16,17 @@
 
 <svelte:head><title>{m.trades_title()} · {m.app_name()}</title></svelte:head>
 
-<p><a href={resolve('/(app)/admin')}>{m.admin_back_to_admin()}</a></p>
-<h1>{m.trades_title()}</h1>
-<p class="muted">{m.trades_hint()}</p>
+<PageHeader
+	title={m.trades_title()}
+	backHref={resolve('/(app)/admin')}
+	backLabel={m.admin_back_to_admin()}
+	intro={m.trades_hint()}
+/>
 
 {#snippet side(name: string, offer: TradeSideView)}
 	<section class="side" aria-label={name}>
 		<h3 class="side__name">{name}</h3>
-		<p class="badge">{status(offer)}</p>
+		<p class="status"><Badge variant="neutral">{status(offer)}</Badge></p>
 		<ul class="offer">
 			{#each offer.items as item (item.itemId)}
 				<li>
@@ -32,7 +35,7 @@
 			{/each}
 		</ul>
 		{#if offer.items.length === 0 && offer.coins.length === 0}
-			<p class="muted">{m.trade_nothing_offered()}</p>
+			<EmptyState message={m.trade_nothing_offered()} />
 		{/if}
 		{#each offer.coins as coin (coin.id)}
 			<p class="gold">{formatCoin(coin.amount, coin)}</p>
@@ -41,7 +44,7 @@
 {/snippet}
 
 {#if data.trades.length === 0}
-	<Panel variant="inset"><p>{m.trades_none()}</p></Panel>
+	<Panel variant="inset"><EmptyState message={m.trades_none()} /></Panel>
 {:else}
 	<ul class="trades">
 		{#each data.trades as trade (trade.id)}
@@ -83,11 +86,8 @@
 		color: var(--color-accent-strong);
 	}
 
-	.badge {
+	.status {
 		margin: 0 0 var(--space-2);
-		font-family: var(--font-display);
-		font-size: var(--text-sm);
-		color: var(--color-text-muted);
 	}
 
 	.offer {
@@ -103,10 +103,5 @@
 		margin: 0;
 		font-family: var(--font-display);
 		color: var(--color-hope);
-	}
-
-	.muted {
-		margin: 0 0 var(--space-3);
-		color: var(--color-text-muted);
 	}
 </style>

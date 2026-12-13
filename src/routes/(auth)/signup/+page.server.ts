@@ -1,6 +1,7 @@
-import { fail, redirect } from '@sveltejs/kit';
-import { validateCharacterName, validatePassword } from '#lib/auth-rules.ts';
-import { normalizeInviteCode } from '#lib/invite-code.ts';
+import { formFail } from '#lib/server/actions.ts';
+import { redirect } from '@sveltejs/kit';
+import { validateCharacterName, validatePassword } from '#lib/domain/auth/auth-rules.ts';
+import { normalizeInviteCode } from '#lib/domain/auth/invite-code.ts';
 import { NameTakenError, createCharacterUser, signIn } from '#lib/server/auth.ts';
 import { formString } from '#lib/server/credentials.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -23,28 +24,27 @@ export const actions: Actions = {
 		const echo = { name, code };
 
 		const campaign = locals.campaign;
-		if (!campaign) return fail(409, { ...echo, error: 'no_campaign' as const });
+		if (!campaign) return formFail('no_campaign', { ...echo }, 409);
 		if (campaign.signupMode === 'closed') {
-			return fail(403, { ...echo, error: 'signup_closed' as const });
+			return formFail('signup_closed', { ...echo }, 403);
 		}
 		if (campaign.signupMode === 'invite' && normalizeInviteCode(code) !== campaign.inviteCode) {
-			return fail(403, { ...echo, error: 'invite_invalid' as const });
+			return formFail('invite_invalid', { ...echo }, 403);
 		}
 
 		const nameError = validateCharacterName(name);
-		if (nameError) return fail(400, { ...echo, error: nameError });
+		if (nameError) return formFail(nameError, { ...echo });
 		const passwordError = validatePassword(password);
-		if (passwordError) return fail(400, { ...echo, error: passwordError });
+		if (passwordError) return formFail(passwordError, { ...echo });
 		if (password !== formString(data, 'password_confirm')) {
-			return fail(400, { ...echo, error: 'password_mismatch' as const });
+			return formFail('password_mismatch', { ...echo });
 		}
 
 		try {
 			const user = await createCharacterUser(campaign.id, name, password);
 			signIn(cookies, user.id);
 		} catch (err) {
-			if (err instanceof NameTakenError)
-				return fail(409, { ...echo, error: 'name_taken' as const });
+			if (err instanceof NameTakenError) return formFail('name_taken', { ...echo }, 409);
 			throw err;
 		}
 		redirect(303, '/create');

@@ -1,4 +1,4 @@
-import { CHARACTER_DEPENDENCY } from '#lib/events.ts';
+import { CHARACTER_DEPENDENCY } from '#lib/platform/events.ts';
 import { listOpenTrades } from '#lib/server/trades.ts';
 import type { PageServerLoad } from './$types';
 

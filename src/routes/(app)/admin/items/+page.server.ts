@@ -1,18 +1,17 @@
-import { error, fail } from '@sveltejs/kit';
-import { parseItem, parseItemIcon, type InventoryError, type ItemInput } from '#lib/inventory.ts';
+import { formFail, requireCampaign } from '#lib/server/actions.ts';
+import {
+	parseItem,
+	parseItemIcon,
+	type InventoryError,
+	type ItemInput
+} from '#lib/domain/inventory/inventory.ts';
 import { formString } from '#lib/server/credentials.ts';
 import { createItem, deleteItem, listItems, updateItem } from '#lib/server/items.ts';
 import { listUploads, uploadUrl } from '#lib/server/uploads.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-// Only reachable by the GM (route guard in hooks.server.ts).
-function activeCampaignId(locals: App.Locals): string {
-	if (!locals.campaign) error(404, 'No active campaign');
-	return locals.campaign.id;
-}
-
 export const load: PageServerLoad = async ({ locals }) => ({
-	items: listItems(activeCampaignId(locals)).map(({ id, name, description, icon }) => ({
+	items: listItems(requireCampaign(locals).id).map(({ id, name, description, icon }) => ({
 		id,
 		name,
 		description,
@@ -25,7 +24,7 @@ export const load: PageServerLoad = async ({ locals }) => ({
 type Outcome = { ok: true } | { ok: false; error: InventoryError };
 
 function done(action: string, itemId: string | null, result: Outcome) {
-	return result.ok ? { action, success: true } : fail(400, { action, itemId, error: result.error });
+	return result.ok ? { action, success: true } : formFail(result.error, { action, itemId });
 }
 
 /** Name, description and the chosen icon (which must be an uploaded item icon). */
@@ -46,30 +45,30 @@ async function parseForm(data: FormData): Promise<
 
 export const actions: Actions = {
 	create: async ({ request, locals }) => {
-		const campaignId = activeCampaignId(locals);
+		const campaignId = requireCampaign(locals).id;
 		const data = await request.formData();
 		const name = formString(data, 'name');
 		const description = formString(data, 'description');
 		const parsed = await parseForm(data);
 		if (!parsed.ok)
-			return fail(400, { action: 'create', itemId: null, error: parsed.error, name, description });
+			return formFail(parsed.error, { action: 'create', itemId: null, name, description });
 		const result = createItem(campaignId, parsed.value);
 		return result.ok
 			? { action: 'create', success: true }
-			: fail(400, { action: 'create', itemId: null, error: result.error, name, description });
+			: formFail(result.error, { action: 'create', itemId: null, name, description });
 	},
 
 	update: async ({ request, locals }) => {
-		const campaignId = activeCampaignId(locals);
+		const campaignId = requireCampaign(locals).id;
 		const data = await request.formData();
 		const itemId = formString(data, 'item_id');
 		const parsed = await parseForm(data);
-		if (!parsed.ok) return fail(400, { action: 'update', itemId, error: parsed.error });
+		if (!parsed.ok) return formFail(parsed.error, { action: 'update', itemId });
 		return done('update', itemId, updateItem(campaignId, itemId, parsed.value));
 	},
 
 	delete: async ({ request, locals }) => {
-		const campaignId = activeCampaignId(locals);
+		const campaignId = requireCampaign(locals).id;
 		const itemId = formString(await request.formData(), 'item_id');
 		return done('delete', itemId, deleteItem(campaignId, itemId));
 	}

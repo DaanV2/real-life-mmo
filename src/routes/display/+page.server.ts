@@ -1,6 +1,6 @@
 import { PORT } from '$app/env/private';
-import { CHARACTER_DEPENDENCY } from '#lib/events.ts';
-import { joinBase, joinUrl, type QrSvg } from '#lib/qr.ts';
+import { CHARACTER_DEPENDENCY } from '#lib/platform/events.ts';
+import { joinBase, joinUrl, type QrSvg } from '#lib/platform/qr.ts';
 import { findTemplate, isJoinQrHidden } from '#lib/server/campaigns.ts';
 import { getCombatState } from '#lib/server/combat.ts';
 import { getLanUrls } from '#lib/server/lan.ts';

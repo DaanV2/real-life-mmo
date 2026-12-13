@@ -1,6 +1,6 @@
 import { asc, eq } from 'drizzle-orm';
-import { generateInviteCode } from '#lib/invite-code.ts';
-import { findBuiltinTemplate, type RuleTemplate } from '#lib/templates/index.ts';
+import { generateInviteCode } from '#lib/domain/auth/invite-code.ts';
+import { findBuiltinTemplate, type RuleTemplate } from '#lib/domain/template/index.ts';
 import { seedCurrencies } from './currencies';
 import { getCustomTemplate } from './templates';
 import { getDb, type DbExecutor } from './db';

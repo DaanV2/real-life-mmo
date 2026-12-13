@@ -1,9 +1,17 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { inventoryErrorMessage } from '#lib/inventory-errors.ts';
+	import { inventoryErrorMessage } from '#lib/domain/inventory/inventory-errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { Button, Panel } from '#lib/ui/index.ts';
+	import {
+		Button,
+		EmptyState,
+		Form,
+		FormError,
+		PageHeader,
+		Panel,
+		Select,
+		TextInput
+	} from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form, params }: PageProps = $props();
@@ -16,92 +24,105 @@
 	<title>{m.gm_inventory_title({ name: data.name })} · {m.app_name()}</title>
 </svelte:head>
 
-<p>
-	<a href={resolve('/(app)/admin/characters/[id]', { id: params.id })}>{m.gm_inventory_back()}</a>
-</p>
-<h1>{m.gm_inventory_title({ name: data.name })}</h1>
+<PageHeader
+	title={m.gm_inventory_title({ name: data.name })}
+	backHref={resolve('/(app)/admin/characters/[id]', { id: params.id })}
+	backLabel={m.gm_inventory_back()}
+/>
 
 <div class="inv">
 	<Panel title={m.nav_inventory()} variant="accent">
 		{#if data.inventory.length === 0}
-			<p class="muted">{m.gm_inventory_empty()}</p>
+			<EmptyState message={m.gm_inventory_empty()} />
 		{:else}
 			<ul class="list">
 				{#each data.inventory as item (item.itemId)}
 					<li>
-						<form class="row" method="POST" action="?/take" use:enhance>
-							<input type="hidden" name="item_id" value={item.itemId} />
-							<span class="row__name">{item.name} × {item.quantity}</span>
-							<input
-								class="row__input"
-								name="quantity"
-								type="number"
-								min="1"
-								max={item.quantity}
-								defaultValue="1"
-								aria-label={m.gm_inventory_take_quantity({ name: item.name })}
-							/>
-							<Button type="submit" variant="danger">
-								{m.gm_inventory_take({ name: item.name })}
-							</Button>
-						</form>
+						<Form action="?/take" bare class="row">
+							{#snippet children({ pending })}
+								<input type="hidden" name="item_id" value={item.itemId} />
+								<span class="row__name">{item.name} × {item.quantity}</span>
+								<input
+									class="row__input"
+									name="quantity"
+									type="number"
+									min="1"
+									max={item.quantity}
+									defaultValue="1"
+									aria-label={m.gm_inventory_take_quantity({ name: item.name })}
+								/>
+								<Button type="submit" variant="danger" disabled={pending}>
+									{m.gm_inventory_take({ name: item.name })}
+								</Button>
+							{/snippet}
+						</Form>
 					</li>
 				{/each}
 			</ul>
 		{/if}
-		{#if errorFor('take')}<p class="form-error" role="alert">{errorFor('take')}</p>{/if}
+		<FormError message={errorFor('take')} />
 	</Panel>
 
 	<Panel title={m.gm_inventory_give()}>
 		{#if data.library.length === 0}
-			<p class="muted">{m.gm_inventory_no_items_in_library()}</p>
-			<a href={resolve('/(app)/admin/items')}>{m.items_link()}</a>
+			<EmptyState message={m.gm_inventory_no_items_in_library()}>
+				<a href={resolve('/(app)/admin/items')}>{m.items_link()}</a>
+			</EmptyState>
 		{:else}
-			<form class="form" method="POST" action="?/give" use:enhance>
-				<label>
-					{m.gm_inventory_item()}
-					<select name="item_id" required>
+			<Form action="?/give">
+				{#snippet children({ pending })}
+					<Select label={m.gm_inventory_item()} name="item_id" required>
 						{#each data.library as item (item.id)}
 							<option value={item.id}>{item.name}</option>
 						{/each}
-					</select>
-				</label>
-				<label>
-					{m.gm_inventory_quantity()}
-					<input name="quantity" type="number" min="1" max="9999" defaultValue="1" required />
-				</label>
-				{#if errorFor('give')}<p class="form-error" role="alert">{errorFor('give')}</p>{/if}
-				<Button type="submit">{m.gm_inventory_give_submit()}</Button>
-			</form>
+					</Select>
+					<TextInput
+						label={m.gm_inventory_quantity()}
+						name="quantity"
+						type="number"
+						min={1}
+						max={9999}
+						defaultValue="1"
+						required
+					/>
+					<FormError message={errorFor('give')} />
+					<Button type="submit" disabled={pending}>{m.gm_inventory_give_submit()}</Button>
+				{/snippet}
+			</Form>
 		{/if}
 	</Panel>
 
 	<Panel title={m.inventory_purse()}>
 		{#if data.currencies.length === 0}
-			<p class="muted">{m.inventory_no_currencies()}</p>
-			<a href={resolve('/(app)/admin/currencies')}>{m.currencies_link()}</a>
+			<EmptyState message={m.inventory_no_currencies()}>
+				<a href={resolve('/(app)/admin/currencies')}>{m.currencies_link()}</a>
+			</EmptyState>
 		{:else}
 			<ul class="list">
 				{#each data.currencies as coin (coin.id)}
 					<li>
-						<form class="row" method="POST" action="?/coin" use:enhance>
-							<input type="hidden" name="currency_id" value={coin.id} />
-							<span class="row__name">{coin.name}</span>
-							<input
-								class="row__input"
-								name="amount"
-								type="number"
-								min="0"
-								max="1000000"
-								defaultValue={data.coins[coin.id] ?? 0}
-								aria-label={m.inventory_coin_amount({ name: coin.name })}
-							/>
-							<Button type="submit" variant="secondary">{m.gm_inventory_coin_set()}</Button>
-						</form>
+						<Form action="?/coin" bare class="row">
+							{#snippet children({ pending })}
+								<input type="hidden" name="currency_id" value={coin.id} />
+								<span class="row__name">{coin.name}</span>
+								<input
+									class="row__input"
+									name="amount"
+									type="number"
+									min="0"
+									max="1000000"
+									defaultValue={data.coins[coin.id] ?? 0}
+									aria-label={m.inventory_coin_amount({ name: coin.name })}
+								/>
+								<Button type="submit" variant="secondary" disabled={pending}>
+									{m.gm_inventory_coin_set()}
+								</Button>
+							{/snippet}
+						</Form>
 					</li>
 				{/each}
 			</ul>
-			{#if errorFor('coin')}<p class="form-error" role="alert">{errorFor('coin')}</p>{/if}
+			<FormError message={errorFor('coin')} />
 		{/if}
 	</Panel>
 </div>
@@ -127,7 +148,7 @@
 		list-style: none;
 	}
 
-	.row {
+	:global(.row) {
 		display: grid;
 		grid-template-columns: 1fr 5rem auto;
 		align-items: center;
@@ -143,10 +164,5 @@
 		background: var(--color-surface-sunken);
 		color: var(--color-text);
 		font: inherit;
-	}
-
-	.muted {
-		margin: 0;
-		color: var(--color-text-muted);
 	}
 </style>

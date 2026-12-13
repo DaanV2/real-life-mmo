@@ -2,14 +2,18 @@ import { randomBytes } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { DATA_DIR } from '$app/env/private';
-import { detectImageType, type ImageType } from '#lib/image-type.ts';
-import type { UploadCategory } from '#lib/upload-rules.ts';
+import { detectImageType, type ImageType } from '#lib/domain/upload/image-type.ts';
+import type { UploadCategory } from '#lib/domain/upload/upload-rules.ts';
 
 // Uploaded files live in `${DATA_DIR}/uploads/<category>/` and are served by
 // src/routes/uploads/[category]/[file]/+server.ts. Categories and who may use them live in
 // #lib/upload-rules.ts.
 
-export { UPLOAD_CATEGORIES, isUploadCategory, type UploadCategory } from '#lib/upload-rules.ts';
+export {
+	UPLOAD_CATEGORIES,
+	isUploadCategory,
+	type UploadCategory
+} from '#lib/domain/upload/upload-rules.ts';
 
 /** Names we generate ourselves: random hex + known extension. Anything else is rejected. */
 const FILE_NAME = /^[a-z0-9-]+\.(png|jpg|webp|gif)$/;

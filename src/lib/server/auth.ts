@@ -15,7 +15,7 @@ import {
 	cleanCharacterName,
 	normalizeCharacterName,
 	normalizeUsername
-} from '#lib/auth-rules.ts';
+} from '#lib/domain/auth/auth-rules.ts';
 
 export { SESSION_COOKIE };
 
@@ -73,6 +73,11 @@ export function findLoginUser(name: string, activeCampaignId: string | null): Us
 export async function createUser(username: string, password: string, role: Role): Promise<User> {
 	const passwordHash = await hashPassword(password);
 	const login = normalizeUsername(username);
+	// Staff accounts win at login, so one must not reuse any character's name, in any campaign.
+	// Checked after hashing: nothing can slip in between this and the insert.
+	if (getDb().select({ id: users.id }).from(users).where(eq(users.username, login)).get()) {
+		throw new NameTakenError();
+	}
 	return getDb()
 		.insert(users)
 		.values({ username: login, displayName: login, passwordHash, role })

@@ -5,7 +5,7 @@ import { building, dev } from '$app/env';
 import { HOST, ORIGIN, PORT } from '$app/env/private';
 import { getTextDirection } from '#lib/paraglide/runtime.js';
 import { paraglideMiddleware } from '#lib/paraglide/server.js';
-import { FORBIDDEN, guard } from '#lib/guards.ts';
+import { FORBIDDEN, guard } from '#lib/domain/auth/guards.ts';
 import { runMigrations } from '#lib/server/db/index.ts';
 import {
 	SESSION_COOKIE,
@@ -17,7 +17,7 @@ import {
 import { getActiveCampaign } from '#lib/server/campaigns.ts';
 import { isCrossSiteRequest } from '#lib/server/csrf.ts';
 import { logLanUrls } from '#lib/server/lan.ts';
-import { THEME_COOKIE, parseTheme, themeAttribute } from '#lib/theme.ts';
+import { THEME_COOKIE, parseTheme, themeAttribute } from '#lib/platform/theme.ts';
 
 export const init: ServerInit = async () => {
 	if (building) return;

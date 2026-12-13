@@ -1,5 +1,5 @@
-import { validatePassword, validateUsername } from '#lib/auth-rules.ts';
-import type { FormErrorCode } from '#lib/form-errors.ts';
+import { validatePassword, validateUsername } from '#lib/domain/auth/auth-rules.ts';
+import type { FormErrorCode } from '#lib/domain/auth/form-errors.ts';
 
 /** Reads a text field from form data ('' when missing or a file). */
 export function formString(data: FormData, name: string): string {

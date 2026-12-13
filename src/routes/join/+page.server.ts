@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { normalizeInviteCode } from '#lib/invite-code.ts';
+import { normalizeInviteCode } from '#lib/domain/auth/invite-code.ts';
 import type { PageServerLoad } from './$types';
 
 // Target of the TV's QR code: /join?code=ABC234 → sign-up with the code filled in.

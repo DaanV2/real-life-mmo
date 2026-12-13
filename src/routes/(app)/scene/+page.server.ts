@@ -1,4 +1,4 @@
-import { CHARACTER_DEPENDENCY } from '#lib/events.ts';
+import { CHARACTER_DEPENDENCY } from '#lib/platform/events.ts';
 import { getActiveScene } from '#lib/server/scenes.ts';
 import { uploadUrl } from '#lib/server/uploads.ts';
 import type { PageServerLoad } from './$types';

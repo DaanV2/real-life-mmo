@@ -1,5 +1,5 @@
 import { fail } from '@sveltejs/kit';
-import { CHARACTER_DEPENDENCY } from '#lib/events.ts';
+import { CHARACTER_DEPENDENCY } from '#lib/platform/events.ts';
 import { findTemplate } from '#lib/server/campaigns.ts';
 import { adjustCharacterResource, getCharacter } from '#lib/server/characters.ts';
 import { getCombatState, toggleQueued } from '#lib/server/combat.ts';

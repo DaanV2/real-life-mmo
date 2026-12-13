@@ -1,5 +1,5 @@
 import { and, asc, eq, isNotNull } from 'drizzle-orm';
-import type { Resource } from '#lib/character.ts';
+import type { Resource } from '#lib/domain/character/character.ts';
 import { getDb } from './db';
 import { characters, users } from './db/schema';
 import { listEquipped, type EquippedItem } from './items';

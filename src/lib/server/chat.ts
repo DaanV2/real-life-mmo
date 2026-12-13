@@ -1,5 +1,5 @@
 import { and, asc, eq, isNull, ne, or, sql } from 'drizzle-orm';
-import { contactName } from '#lib/chat.ts';
+import { contactName } from '#lib/domain/chat/chat.ts';
 import { getDb } from './db';
 import { chatMessages, users } from './db/schema';
 import { emit } from './events';

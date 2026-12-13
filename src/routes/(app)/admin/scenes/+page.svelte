@@ -1,9 +1,20 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { m } from '#lib/paraglide/messages.js';
-	import { SCENE_DESCRIPTION_MAX, SCENE_TITLE_MAX } from '#lib/scene.ts';
-	import { Button, Panel } from '#lib/ui/index.ts';
+	import { SCENE_DESCRIPTION_MAX, SCENE_TITLE_MAX } from '#lib/domain/scene/scene.ts';
+	import ConfirmButton from '#lib/components/ConfirmButton.svelte';
+	import {
+		Badge,
+		Button,
+		EmptyState,
+		Form,
+		FormError,
+		PageHeader,
+		Panel,
+		Select,
+		TextArea,
+		TextInput
+	} from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -24,41 +35,47 @@
 </script>
 
 {#snippet backgroundSelect(selected: string | null)}
-	<label>
-		{m.scene_field_background()}
-		<select name="background">
-			<option value="" selected={selected === null}>{m.scene_no_background()}</option>
-			{#each data.backgrounds as file (file.name)}
-				<option value={file.name} selected={file.name === selected}>{file.name}</option>
-			{/each}
-		</select>
-	</label>
+	<Select label={m.scene_field_background()} name="background">
+		<option value="" selected={selected === null}>{m.scene_no_background()}</option>
+		{#each data.backgrounds as file (file.name)}
+			<option value={file.name} selected={file.name === selected}>{file.name}</option>
+		{/each}
+	</Select>
 {/snippet}
 
 <svelte:head><title>{m.admin_scenes()} · {m.app_name()}</title></svelte:head>
 
-<p><a href={resolve('/(app)/admin')}>{m.admin_back()}</a></p>
-<h1>{m.admin_scenes()}</h1>
+<PageHeader
+	title={m.admin_scenes()}
+	backHref={resolve('/(app)/admin')}
+	backLabel={m.admin_back()}
+/>
 
 <div class="scenes">
 	<Panel title={m.scene_create()}>
-		<form class="form" method="POST" action="?/create" use:enhance>
-			<label>
-				{m.scene_field_title()}
-				<input name="title" required maxlength={SCENE_TITLE_MAX} />
-			</label>
-			<label>
-				{m.scene_field_description()}
-				<textarea name="description" rows="3" maxlength={SCENE_DESCRIPTION_MAX}></textarea>
-			</label>
-			{@render backgroundSelect(null)}
-			<p class="hint">
-				{m.scene_background_hint()}
-				<a href={resolve('/(app)/uploads')}>{m.nav_uploads()}</a>
-			</p>
-			{#if errorFor('create')}<p class="form-error" role="alert">{errorFor('create')}</p>{/if}
-			<Button type="submit">{m.scene_create_submit()}</Button>
-		</form>
+		<Form action="?/create">
+			{#snippet children({ pending })}
+				<TextInput
+					label={m.scene_field_title()}
+					name="title"
+					required
+					maxlength={SCENE_TITLE_MAX}
+				/>
+				<TextArea
+					label={m.scene_field_description()}
+					name="description"
+					rows={3}
+					maxlength={SCENE_DESCRIPTION_MAX}
+				/>
+				{@render backgroundSelect(null)}
+				<p class="hint">
+					{m.scene_background_hint()}
+					<a href={resolve('/(app)/uploads')}>{m.nav_uploads()}</a>
+				</p>
+				<FormError message={errorFor('create')} />
+				<Button type="submit" disabled={pending}>{m.scene_create_submit()}</Button>
+			{/snippet}
+		</Form>
 	</Panel>
 
 	{#each data.scenes as scene (scene.id)}
@@ -66,64 +83,73 @@
 		<Panel title={scene.title} variant={live ? 'accent' : 'default'}>
 			{#snippet actions()}
 				{#if live}
-					<span class="badge">{m.scene_on_screen()}</span>
+					<Badge>{m.scene_on_screen()}</Badge>
 				{/if}
 			{/snippet}
 			{#if scene.backgroundUrl}
 				<img class="preview" src={scene.backgroundUrl} alt="" loading="lazy" />
 			{/if}
-			<form class="form" method="POST" action="?/update" use:enhance>
-				<input type="hidden" name="id" value={scene.id} />
-				<label>
-					{m.scene_field_title()}
-					<input name="title" required maxlength={SCENE_TITLE_MAX} defaultValue={scene.title} />
-				</label>
-				<label>
-					{m.scene_field_description()}
-					<textarea
+			<Form action="?/update">
+				{#snippet children({ pending })}
+					<input type="hidden" name="id" value={scene.id} />
+					<TextInput
+						label={m.scene_field_title()}
+						name="title"
+						required
+						maxlength={SCENE_TITLE_MAX}
+						defaultValue={scene.title}
+					/>
+					<TextArea
+						label={m.scene_field_description()}
 						name="description"
-						rows="3"
+						rows={3}
 						maxlength={SCENE_DESCRIPTION_MAX}
-						defaultValue={scene.description}></textarea>
-				</label>
-				{@render backgroundSelect(scene.background)}
-				{#if errorFor('update', scene.id)}
-					<p class="form-error" role="alert">{errorFor('update', scene.id)}</p>
-				{/if}
-				<Button type="submit" variant="secondary">{m.admin_save()}</Button>
-			</form>
+						defaultValue={scene.description}
+					/>
+					{@render backgroundSelect(scene.background)}
+					<FormError message={errorFor('update', scene.id)} />
+					<Button type="submit" variant="secondary" disabled={pending}>{m.admin_save()}</Button>
+				{/snippet}
+			</Form>
 			<div class="row">
 				{#if live}
-					<form method="POST" action="?/activate" use:enhance>
-						<input type="hidden" name="id" value="" />
-						<Button type="submit" variant="ghost">{m.scene_hide()}</Button>
-					</form>
+					<Form action="?/activate" bare>
+						{#snippet children({ pending })}
+							<input type="hidden" name="id" value="" />
+							<Button type="submit" variant="ghost" disabled={pending}>{m.scene_hide()}</Button>
+						{/snippet}
+					</Form>
 				{:else}
-					<form method="POST" action="?/activate" use:enhance>
-						<input type="hidden" name="id" value={scene.id} />
-						<Button type="submit" aria-label={m.scene_show_named({ title: scene.title })}>
-							{m.scene_show()}
-						</Button>
-					</form>
+					<Form action="?/activate" bare>
+						{#snippet children({ pending })}
+							<input type="hidden" name="id" value={scene.id} />
+							<Button
+								type="submit"
+								disabled={pending}
+								aria-label={m.scene_show_named({ title: scene.title })}
+							>
+								{m.scene_show()}
+							</Button>
+						{/snippet}
+					</Form>
 				{/if}
-				<form method="POST" action="?/delete" use:enhance>
+				<Form action="?/delete" bare>
 					<input type="hidden" name="id" value={scene.id} />
-					<Button
-						type="submit"
+					<ConfirmButton
+						formaction="?/delete"
 						variant="ghost"
+						message={m.scene_delete_confirm({ title: scene.title })}
 						aria-label={m.scene_delete_named({ title: scene.title })}
 					>
 						{m.upload_delete()}
-					</Button>
-				</form>
+					</ConfirmButton>
+				</Form>
 			</div>
 		</Panel>
 	{:else}
-		<p class="hint">{m.scene_list_empty()}</p>
+		<EmptyState message={m.scene_list_empty()} />
 	{/each}
-	{#if errorFor('activate') || errorFor('delete')}
-		<p class="form-error" role="alert">{errorFor('activate') ?? errorFor('delete')}</p>
-	{/if}
+	<FormError message={errorFor('activate') ?? errorFor('delete')} />
 </div>
 
 <style>
@@ -152,14 +178,5 @@
 		flex-wrap: wrap;
 		gap: var(--space-3);
 		margin-top: var(--space-3);
-	}
-
-	.badge {
-		padding: 2px var(--space-3);
-		background: var(--color-accent);
-		color: var(--color-text-inverse);
-		font-family: var(--font-display);
-		font-size: var(--text-xs);
-		font-weight: 600;
 	}
 </style>

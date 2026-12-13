@@ -1,12 +1,19 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import { invalidate } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { CHAT_MESSAGE_MAX } from '#lib/chat.ts';
-	import { CHAT_DEPENDENCY } from '#lib/events.ts';
+	import { CHAT_MESSAGE_MAX } from '#lib/domain/chat/chat.ts';
+	import { CHAT_DEPENDENCY } from '#lib/platform/events.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { pop } from '#lib/ui/motion.ts';
-	import { Button, Panel } from '#lib/ui/index.ts';
+	import {
+		Button,
+		EmptyState,
+		Form,
+		FormError,
+		PageHeader,
+		Panel,
+		TextArea
+	} from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -38,12 +45,15 @@
 	<title>{m.chat_with({ name: data.contact.name })} · {m.app_name()}</title>
 </svelte:head>
 
-<p><a href={resolve('/(app)/chat')}>{m.chat_back()}</a></p>
-<h1>{m.chat_with({ name: data.contact.name })}</h1>
+<PageHeader
+	title={m.chat_with({ name: data.contact.name })}
+	backHref={resolve('/(app)/chat')}
+	backLabel={m.chat_back()}
+/>
 
 <Panel>
 	{#if data.messages.length === 0}
-		<p class="muted">{m.chat_no_messages()}</p>
+		<EmptyState message={m.chat_no_messages()} />
 	{:else}
 		<ol class="log" aria-label={m.chat_messages()} bind:this={log}>
 			{#each data.messages as msg (msg.id)}
@@ -55,21 +65,22 @@
 		</ol>
 	{/if}
 
-	<form method="POST" action="?/send" class="form compose" use:enhance>
-		<label>
-			<span>{m.chat_field_body()}</span>
-			<textarea name="body" rows="2" maxlength={CHAT_MESSAGE_MAX} required></textarea>
-		</label>
-		{#if errorText}<p class="error" role="alert">{errorText}</p>{/if}
-		<Button type="submit">{m.chat_send()}</Button>
-	</form>
+	<Form action="?/send" class="compose">
+		{#snippet children({ pending })}
+			<TextArea
+				label={m.chat_field_body()}
+				name="body"
+				rows={2}
+				maxlength={CHAT_MESSAGE_MAX}
+				required
+			/>
+			<FormError message={errorText} />
+			<Button type="submit" disabled={pending}>{m.chat_send()}</Button>
+		{/snippet}
+	</Form>
 </Panel>
 
 <style>
-	.muted {
-		color: var(--color-text-muted);
-	}
-
 	.log {
 		display: grid;
 		gap: var(--space-2);
@@ -105,10 +116,5 @@
 	.msg__body {
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
-	}
-
-	.error {
-		margin: 0;
-		color: var(--color-danger);
 	}
 </style>

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { invalidate } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { CHARACTER_DEPENDENCY, CHAT_DEPENDENCY, EVENT_TYPES } from '#lib/events.ts';
-	import { parseEventUserId, soundForEvent } from '#lib/feedback.ts';
-	import { initSound, play } from '#lib/sound.svelte.ts';
+	import { CHARACTER_DEPENDENCY, CHAT_DEPENDENCY, EVENT_TYPES } from '#lib/platform/events.ts';
+	import { parseEventUserId, soundForEvent } from '#lib/platform/feedback.ts';
+	import { initSound, play } from '#lib/platform/sound.svelte.ts';
 
 	interface Props {
 		/** Signed-in user id, so a chat sound only plays for the recipient. */

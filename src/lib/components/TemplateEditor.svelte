@@ -3,8 +3,8 @@
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { m } from '#lib/paraglide/messages.js';
-	import { templateErrorMessage, type TemplateActionError } from '#lib/template-errors.ts';
-	import { TEMPLATE_LIMITS, type TemplateInput } from '#lib/templates/custom.ts';
+	import { templateErrorMessage, type TemplateActionError } from '#lib/domain/template/errors.ts';
+	import { TEMPLATE_LIMITS, type TemplateInput } from '#lib/domain/template/custom.ts';
 	import { Button, Panel, RESOURCE_COLORS } from '#lib/ui/index.ts';
 
 	interface Props {

@@ -115,7 +115,7 @@ disk in `data/uploads/<category>/`.
 `character.updated`, `effect.applied`, `effect.expired`, `chat.message` (sender and recipient
 only), `trade.updated` (one per participant), `initiative.updated`, `scene.changed` (also sent when
 the GM toggles the join QR). The client reacts by invalidating its loads; there is no `toast`
-event. Delivery rules: `shouldDeliver` in `src/lib/events.ts`.
+event. Delivery rules: `shouldDeliver` in `src/lib/platform/events.ts`.
 
 ## 8. Hosting & setup
 
@@ -182,7 +182,7 @@ event. Delivery rules: `shouldDeliver` in `src/lib/events.ts`.
    library (`/admin/items`), GM give/take items and set coins per character
    (`/admin/characters/[id]/inventory`), `/inventory` slot grid with item details and a purse, and `/trade` (pick a partner, offer items and coins, both **lock**,
    both **accept**). Offer changes clear every lock/accept. The swap is one IMMEDIATE SQLite
-   transaction that re-reads both holdings (`src/lib/server/trades.ts`, rules in `src/lib/trade.ts`),
+   transaction that re-reads both holdings (`src/lib/server/trades.ts`, rules in `src/lib/domain/trade/trade.ts`),
    so a GM taking an item mid-trade cannot cause a double spend; each player can be in one open trade
    at a time. Emits `trade.updated` (once per participant) and `character.updated`. Items can use an uploaded
    **icon** (`items.icon`, category `item-icons`, picked in `/admin/items`) that shows in the grid,
@@ -195,7 +195,8 @@ event. Delivery rules: `shouldDeliver` in `src/lib/events.ts`.
    the worth only orders and totals). Deleting a coin clears locks on trades that offered it.
    **Player-managed backpack:** players add library items to themselves, create items (`items.created_by`),
    set stack sizes (0 puts it away) and set their own coin balances; they may edit or delete only items
-   they made, and only while nobody else holds or offers them (checked inside the write transaction).
+   they made, and only while nobody else holds them or offers them in an open trade (checked inside the
+   write transaction). Changing or deleting an item on the table unlocks both sides of that trade.
    *Not built yet:* separate equipment slots (head, hand, ...), per-item stack limits beyond 9999,
    automatic change-making between coins.
 6. **Chat** — 1-on-1 messaging, unread badges. *Built:* `/chat` (contact list with last message and

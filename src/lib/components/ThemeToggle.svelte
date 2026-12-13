@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { THEME_COOKIE, nextTheme, themeAttribute, type Theme } from '#lib/theme.ts';
+	import { THEME_COOKIE, nextTheme, themeAttribute, type Theme } from '#lib/platform/theme.ts';
 	import Icon from './Icon.svelte';
 
 	interface Props {

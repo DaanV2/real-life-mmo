@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { flashFor, type Flash } from '#lib/display.ts';
-	import { play } from '#lib/sound.svelte.ts';
+	import { flashFor, type Flash } from '#lib/platform/display.ts';
+	import { play } from '#lib/platform/sound.svelte.ts';
 	import { barPercent, type ResourceColor } from './bar';
 
 	interface Props {

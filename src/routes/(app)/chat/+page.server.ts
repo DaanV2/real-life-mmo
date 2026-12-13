@@ -1,4 +1,4 @@
-import { CHAT_DEPENDENCY } from '#lib/events.ts';
+import { CHAT_DEPENDENCY } from '#lib/platform/events.ts';
 import { listContacts } from '#lib/server/chat.ts';
 import type { PageServerLoad } from './$types';
 

@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { formatLogEntry } from '#lib/combat-log.ts';
-	import { latestFight, type LogEntry } from '#lib/initiative.ts';
+	import { formatLogEntry } from '#lib/domain/combat/combat-log.ts';
+	import { latestFight, type LogEntry } from '#lib/domain/combat/initiative.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { Panel } from '#lib/ui/index.ts';
+	import { EmptyState, Panel } from '#lib/ui/index.ts';
 
 	let { log }: { log: LogEntry[] } = $props();
 </script>
 
 <Panel title={m.combat_log()}>
 	{#if log.length === 0}
-		<p class="muted">{m.combat_log_empty()}</p>
+		<EmptyState message={m.combat_log_empty()} />
 	{:else}
 		<ul class="log">
 			{#each latestFight(log) as entry (entry.id)}

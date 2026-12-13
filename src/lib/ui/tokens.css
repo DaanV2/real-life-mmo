@@ -5,6 +5,11 @@
  */
 :root {
 	/* Backdrop */
+	/* QR codes stay dark on light in every theme, so phones can read them. */
+	/* Behind a modal dialog. */
+	--color-scrim: rgb(0 6 20 / 0.6);
+	--color-qr-light: #fff;
+	--color-qr-dark: #000;
 	--color-bg: #061229;
 	--color-mist-1: #0d2a55;
 	--color-mist-2: #123b73;

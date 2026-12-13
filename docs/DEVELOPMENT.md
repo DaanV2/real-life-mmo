@@ -53,28 +53,39 @@ Master account. After that, players register at `/signup` and log in at `/login`
 
 ## Project layout
 
+`src/lib` is grouped by role: `domain/<name>/` (pure rules and parsers, unit tested: auth, character,
+chat, combat, currency, inventory, scene, template, trade, upload), `platform/` (events, nav, theme,
+sound, feedback, qr, env parsing), `server/` (database and other I/O), `ui/` (design system) and
+`components/` (app-aware components). Import with `#lib/domain/<name>/<file>.ts`.
+
 ```
 src/
   hooks.server.ts        startup (migrations, LAN URLs), CSRF, i18n, sessions, route guards
   env.ts                 typed env vars, imported via $app/env/private
-  lib/guards.ts          pure route-guard logic (PUBLIC_ROUTES, ROLE_ROUTES)
-  lib/nav.ts             navigation items
+  lib/domain/auth/guards.ts        pure route-guard logic (PUBLIC_ROUTES, ROLE_ROUTES)
+  lib/platform/nav.ts           navigation items
   lib/server/db/         Drizzle schema + connection + migrator
   lib/server/auth.ts     argon2 hashing, DB-backed sessions, cookies
-  lib/events.ts          realtime event types and the pure `shouldDeliver` rules (unit tested)
+  lib/server/actions.ts  requireGm/requirePlayer/requireCampaign and formFail for form actions
+  lib/result.ts          shared Result/Outcome types for parsers and server writes
+  lib/platform/events.ts        realtime event types and the pure `shouldDeliver` rules (unit tested)
   lib/server/events.ts   in-process event bus; `emit()` after a write, SSE streams subscribe
   routes/api/events/     the Server-Sent Events stream, opened once by the (app) layout
-  lib/ui/                glass UI kit (Panel, Bar, Pips, Button, Slot, Tooltip, Tabs, tokens.css)
+  lib/ui/                glass UI kit: Panel, Bar, Pips, Button, Slot, Tooltip, Tabs; forms (Form, TextInput,
+                         TextArea, Select, Checkbox, FormError); display (PageHeader, Badge, Chip, IconTile,
+                         EmptyState, DividedList, QrCode); tokens.css
   routes/(auth)/         /setup, /login, /signup
   routes/(app)/          app shell (bottom tabs on phones, side nav on tablet+) and pages
   routes/display/        full-screen TV board (no nav); subscribes to the same SSE stream
-  routes/api/upload/     one-file-per-request image upload (rules in lib/upload-rules.ts)
-  lib/server/lan.ts      LAN URLs + startup banner; server/qr.ts draws QR codes as SVG (lib/qr.ts)
+  routes/api/upload/     one-file-per-request image upload (rules in lib/domain/upload/upload-rules.ts)
+  lib/server/lan.ts      LAN URLs + startup banner; server/qr.ts draws QR codes as SVG (lib/platform/qr.ts)
   lib/server/scenes.ts   scenes + the active scene (emits `scene.changed`)
-  lib/initiative.ts      combat rules (turn order, rounds, effect countdown; unit tested)
-  lib/server/combat.ts   encounter, combatants and combat log (emits `initiative.updated`)
-lib/feedback.ts        animation/sound rules: sound table, event-to-sound mapping (unit tested)
-  lib/sound.svelte.ts    WebAudio blips + per-device preference (localStorage, off by default)
+  lib/domain/combat/initiative.ts    combat rules (turn order, rounds, effect countdown; unit tested)
+  lib/server/combat/     encounter, turns and combat log (emits `initiative.updated`)
+  lib/server/items/      item library, inventory and equipment
+  lib/components/        app-aware components, one folder per screen
+  lib/platform/feedback.ts      animation/sound rules: sound table, event-to-sound mapping (unit tested)
+  lib/platform/sound.svelte.ts  WebAudio blips + per-device preference (localStorage, off by default)
   lib/ui/motion.ts       the `pop` transition (honours reduced motion)
 messages/en.json         UI strings (Paraglide)
 drizzle/                 generated migrations (commit them, never edit old ones)
