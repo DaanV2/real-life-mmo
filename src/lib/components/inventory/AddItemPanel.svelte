@@ -118,6 +118,7 @@
 	.disclosure__button {
 		display: flex;
 		align-items: center;
+		justify-content: center;
 		gap: var(--space-2);
 		min-height: var(--tap-target);
 		padding: 0 var(--space-4);
