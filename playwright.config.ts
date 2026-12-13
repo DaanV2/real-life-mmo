@@ -16,7 +16,7 @@ const config = defineConfig({
 	reporter: [['html', {}], ['list']],
 	use: {
 		baseURL: `http://localhost:${PORT}`,
-		trace: 'retain-on-failure',
+		trace: 'on-first-retry',
 		screenshot: 'only-on-failure'
 	},
 	// Runs the real production build against a throw-away data directory.

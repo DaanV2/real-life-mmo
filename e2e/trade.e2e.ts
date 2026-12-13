@@ -64,7 +64,4 @@ test('GM gives an item and two players trade it', async ({ page, browser }, test
 	await expect(bobPage.getByRole('button', { name: item })).toBeVisible();
 	await page.goto('/inventory');
 	await expect(page.getByText('Your backpack is empty.')).toBeVisible();
-
-	await bobContext.close();
-	await gmContext.close();
 });

@@ -115,7 +115,6 @@ test('GM builds a custom rule system and the table plays with it', async ({
 		await expect(player.getByText('2 power')).toBeVisible();
 		await expect(player.getByText('Grit')).toBeVisible();
 		await expect(player.getByText('Luck')).toBeVisible();
-		await playerContext.close();
 	} finally {
 		// Give the table back to the campaign the other tests use.
 		await gm.goto('/admin');
@@ -124,6 +123,5 @@ test('GM builds a custom rule system and the table plays with it', async ({
 		await expect(
 			gm.getByRole('region', { name: 'Active campaign' }).getByText(CAMPAIGN.name)
 		).toBeVisible();
-		await gmContext.close();
 	}
 });

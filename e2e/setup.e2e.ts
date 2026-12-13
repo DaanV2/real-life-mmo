@@ -84,7 +84,6 @@ test('switching campaigns signs out the other campaign’s players', async ({ pa
 
 	await campaigns.getByRole('button', { name: `Activate ${CAMPAIGN.name}` }).click();
 	await expect(active).toContainText(CAMPAIGN.name);
-	await gmContext.close();
 
 	// Back in its campaign; the login name is case-insensitive.
 	await logIn(page, hero.name.toLowerCase(), hero.password);

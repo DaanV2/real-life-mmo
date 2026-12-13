@@ -75,5 +75,4 @@ test('GM runs spotlight and ordered fights; effects count down and everyone foll
 	await gm.getByRole('button', { name: 'End the fight' }).click();
 	await gm.getByRole('dialog').getByRole('button', { name: 'End the fight' }).click();
 	await expect(gm.getByText('No fight is running.')).toBeVisible();
-	await Promise.all([gmContext.close(), playerContext.close()]);
 });

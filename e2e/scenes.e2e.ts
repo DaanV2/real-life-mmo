@@ -87,6 +87,4 @@ test('GM uploads a background, sets a scene, and the table and TV follow live', 
 	await gm.getByRole('button', { name: `Show Dungeon ${suffix} on screen` }).click();
 	await expect(board.getByRole('heading', { name: `Dungeon ${suffix}` })).toBeVisible();
 	await expect(player.getByRole('heading', { name: `Dungeon ${suffix}` })).toBeVisible();
-
-	await Promise.all([gmContext.close(), playerContext.close(), tvContext.close()]);
 });

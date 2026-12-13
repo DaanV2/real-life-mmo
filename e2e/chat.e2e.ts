@@ -42,7 +42,4 @@ test('chat messages arrive live with an unread badge, and only for the two parti
 	// The bystander got neither a badge nor the text.
 	await expect(other.getByRole('link', { name: /Chat.*unread/ })).toHaveCount(0);
 	await expect(other.getByText('Welcome, adventurer')).toHaveCount(0);
-
-	await gmContext.close();
-	await otherContext.close();
 });

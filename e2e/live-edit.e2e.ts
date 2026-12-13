@@ -25,5 +25,4 @@ test('GM edits and status effects reach the player live', async ({ page, browser
 
 	await gm.getByRole('button', { name: 'Remove Poisoned' }).click();
 	await expect(page.getByText('No status effects.')).toBeVisible();
-	await gmContext.close();
 });

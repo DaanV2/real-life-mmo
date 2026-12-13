@@ -24,7 +24,6 @@ export async function readInviteCode(browser: Browser): Promise<string> {
 		.getByRole('region', { name: 'Active campaign' })
 		.getByRole('status', { name: 'Invite code' })
 		.textContent();
-	await context.close();
 	return code!.trim();
 }
 
