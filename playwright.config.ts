@@ -8,6 +8,8 @@ const config = defineConfig({
 	testMatch: '**/*.e2e.ts',
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 2 : 0,
+	// The multi-user specs (trade, gear, templates) run close to the 30s default on a CI runner.
+	timeout: 60_000,
 	// Specs share one database and campaign (active scene, sign-up mode, active campaign), so they
 	// must not run in parallel.
 	workers: 1,
