@@ -10,19 +10,30 @@
 		bare?: boolean;
 		/** Clear the fields after a successful submit (default). Turn off for forms that stay open for editing. */
 		reset?: boolean;
+		/** Runs after the action succeeded, e.g. to close the modal around the form. */
+		onsuccess?: () => void;
 		/** `pending` is true from submit until the result is applied: disable the submit button with it. */
 		children: Snippet<[state: { pending: boolean }]>;
 	}
 
-	let { action, bare = false, reset = true, class: cls, children, ...rest }: Props = $props();
+	let {
+		action,
+		bare = false,
+		reset = true,
+		onsuccess,
+		class: cls,
+		children,
+		...rest
+	}: Props = $props();
 
 	let pending = $state(false);
 
 	const submit: SubmitFunction = () => {
 		pending = true;
-		return async ({ update }) => {
+		return async ({ result, update }) => {
 			try {
 				await update({ reset });
+				if (result.type === 'success') onsuccess?.();
 			} finally {
 				pending = false;
 			}

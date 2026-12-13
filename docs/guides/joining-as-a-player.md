@@ -49,8 +49,8 @@ number of rounds tick down by themselves at the end of each round.
 description and use **Equip** to mark it as worn or wielded (an **E** appears on its slot and it
 shows on the TV). Equipping is only a label.
 
-You manage your own backpack. Under **Add items** pick something from the shared library, or make
-a new item (name, description, icon, how many); it joins the library for everyone. Select an item
+You manage your own backpack. Under **Add items** pick something from the shared library, or tap
+**Make a new item** and fill in the window that opens (name, description, how many, icon); it joins the library for everyone. Select an item
 and change **How many** (0 puts it away). You can edit or delete an item you made yourself, but
 only while nobody else holds it. The **Purse** has one box per coin the GM set up (for example
 copper, silver and gold). The GM can still hand out or take away items and coins.

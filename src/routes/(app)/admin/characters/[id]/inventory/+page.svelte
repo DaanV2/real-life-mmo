@@ -10,6 +10,7 @@
 		PageHeader,
 		Panel,
 		Select,
+		Table,
 		TextInput
 	} from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
@@ -35,30 +36,47 @@
 		{#if data.inventory.length === 0}
 			<EmptyState message={m.gm_inventory_empty()} />
 		{:else}
-			<ul class="list">
+			<Table
+				label={m.nav_inventory()}
+				columns={[
+					{ label: m.items_col_item() },
+					{ label: m.gm_inventory_quantity() },
+					{ label: m.table_actions(), hidden: true }
+				]}
+			>
 				{#each data.inventory as item (item.itemId)}
-					<li>
-						<Form action="?/take" bare class="row">
-							{#snippet children({ pending })}
-								<input type="hidden" name="item_id" value={item.itemId} />
-								<span class="row__name">{item.name} × {item.quantity}</span>
-								<input
-									class="row__input"
-									name="quantity"
-									type="number"
-									min="1"
-									max={item.quantity}
-									defaultValue="1"
-									aria-label={m.gm_inventory_take_quantity({ name: item.name })}
-								/>
-								<Button type="submit" variant="danger" disabled={pending}>
-									{m.gm_inventory_take({ name: item.name })}
-								</Button>
-							{/snippet}
-						</Form>
-					</li>
+					<tr>
+						<th scope="row">{item.name}</th>
+						<td data-label={m.gm_inventory_quantity()}>{item.quantity}</td>
+						<td class="table__actions">
+							<Form action="?/take" bare>
+								{#snippet children({ pending })}
+									<div class="table__buttons">
+										<input type="hidden" name="item_id" value={item.itemId} />
+										<input
+											class="row__input"
+											name="quantity"
+											type="number"
+											min="1"
+											max={item.quantity}
+											defaultValue="1"
+											aria-label={m.gm_inventory_take_quantity({ name: item.name })}
+										/>
+										<Button
+											type="submit"
+											variant="danger"
+											disabled={pending}
+											aria-label={m.gm_inventory_take({ name: item.name })}
+										>
+											{m.gm_inventory_take_submit()}
+										</Button>
+									</div>
+								{/snippet}
+							</Form>
+						</td>
+					</tr>
 				{/each}
-			</ul>
+			</Table>
 		{/if}
 		<FormError message={errorFor('take')} />
 	</Panel>
@@ -98,30 +116,37 @@
 				<a href={resolve('/(app)/admin/currencies')}>{m.currencies_link()}</a>
 			</EmptyState>
 		{:else}
-			<ul class="list">
+			<Table
+				label={m.inventory_purse()}
+				columns={[{ label: m.currencies_col_name() }, { label: m.table_actions(), hidden: true }]}
+			>
 				{#each data.currencies as coin (coin.id)}
-					<li>
-						<Form action="?/coin" bare class="row">
-							{#snippet children({ pending })}
-								<input type="hidden" name="currency_id" value={coin.id} />
-								<span class="row__name">{coin.name}</span>
-								<input
-									class="row__input"
-									name="amount"
-									type="number"
-									min="0"
-									max="1000000"
-									defaultValue={data.coins[coin.id] ?? 0}
-									aria-label={m.inventory_coin_amount({ name: coin.name })}
-								/>
-								<Button type="submit" variant="secondary" disabled={pending}>
-									{m.gm_inventory_coin_set()}
-								</Button>
-							{/snippet}
-						</Form>
-					</li>
+					<tr>
+						<th scope="row">{coin.name}</th>
+						<td class="table__actions">
+							<Form action="?/coin" bare>
+								{#snippet children({ pending })}
+									<div class="table__buttons">
+										<input type="hidden" name="currency_id" value={coin.id} />
+										<input
+											class="row__input"
+											name="amount"
+											type="number"
+											min="0"
+											max="1000000"
+											defaultValue={data.coins[coin.id] ?? 0}
+											aria-label={m.inventory_coin_amount({ name: coin.name })}
+										/>
+										<Button type="submit" variant="secondary" disabled={pending}>
+											{m.gm_inventory_coin_set()}
+										</Button>
+									</div>
+								{/snippet}
+							</Form>
+						</td>
+					</tr>
 				{/each}
-			</ul>
+			</Table>
 			<FormError message={errorFor('coin')} />
 		{/if}
 	</Panel>
@@ -140,22 +165,8 @@
 		}
 	}
 
-	.list {
-		display: grid;
-		gap: var(--space-2);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	:global(.row) {
-		display: grid;
-		grid-template-columns: 1fr 5rem auto;
-		align-items: center;
-		gap: var(--space-3);
-	}
-
 	.row__input {
+		width: 5rem;
 		min-width: 0;
 		min-height: var(--tap-target);
 		padding: var(--space-2) var(--space-3);

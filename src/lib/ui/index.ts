@@ -21,5 +21,7 @@ export { default as IconTile } from './IconTile.svelte';
 export { default as EmptyState } from './EmptyState.svelte';
 export { default as DividedList } from './DividedList.svelte';
 export { default as QrCode } from './QrCode.svelte';
+export { default as Modal } from './Modal.svelte';
+export { default as Table } from './Table.svelte';
 export { barPercent, clampPips, RESOURCE_COLORS, type ResourceColor } from './bar';
-export type { SlotItem, TabItem } from './types';
+export type { SlotItem, TabItem, TableColumn } from './types';

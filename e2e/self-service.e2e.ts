@@ -18,11 +18,24 @@ test('players make items, keep a multi-coin purse and add their own status effec
 	const gm = await gmContext.newPage();
 	await logInAsGm(gm);
 	await gm.goto('/admin/currencies');
-	const newCoin = gm.getByRole('region', { name: 'New coin' });
+	await gm.getByRole('button', { name: 'New coin' }).click();
+	const newCoin = gm.getByRole('dialog', { name: 'New coin' });
 	await newCoin.getByLabel('Name').fill(coin);
 	await newCoin.getByLabel('Short label (optional)').fill('ms');
 	await newCoin.getByRole('button', { name: 'Add coin' }).click();
-	await expect(gm.getByLabel(`Name of ${coin}`)).toBeVisible();
+	await expect(gm.getByRole('rowheader', { name: coin })).toBeVisible();
+
+	// Editing happens in a dialog: it stays open on an error and closes once saved.
+	await gm.getByRole('button', { name: `Edit ${coin}` }).click();
+	const edit = gm.getByRole('dialog', { name: `Edit ${coin}` });
+	await edit.getByLabel('Name').fill('   ');
+	await edit.getByRole('button', { name: 'Save' }).click();
+	await expect(edit.getByRole('alert')).toBeVisible();
+	await edit.getByLabel('Name').fill(coin);
+	await edit.getByLabel('Short label (optional)').fill('moon');
+	await edit.getByRole('button', { name: 'Save' }).click();
+	await expect(edit).toBeHidden();
+	await expect(gm.getByRole('row').filter({ hasText: coin })).toContainText('moon');
 
 	const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 	const page = await context.newPage();
@@ -32,9 +45,9 @@ test('players make items, keep a multi-coin purse and add their own status effec
 	// A new item lands in the library and the backpack; its maker can edit it.
 	await page.goto('/inventory');
 	const add = page.getByRole('region', { name: 'Add items' });
-	await add.getByText('Make a new item').click();
+	await add.getByRole('button', { name: 'Make a new item' }).click();
 	await add.getByLabel('Item name').fill(item);
-	await add.getByLabel('Quantity').last().fill('2');
+	await add.getByRole('dialog').getByLabel('Quantity').fill('2');
 	await add.getByRole('button', { name: 'Create and add' }).click();
 	const slot = page.getByRole('button', { name: item });
 	await expect(slot).toBeVisible();
@@ -71,7 +84,7 @@ test('players make items, keep a multi-coin purse and add their own status effec
 	// Deleting an item they made asks first.
 	const spare = `Spare ${item}`;
 	await page.goto('/inventory');
-	await add.getByText('Make a new item').click();
+	await add.getByRole('button', { name: 'Make a new item' }).click();
 	await add.getByLabel('Item name').fill(spare);
 	await add.getByRole('button', { name: 'Create and add' }).click();
 	await page.getByRole('button', { name: spare }).click();

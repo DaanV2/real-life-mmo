@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Campaign } from '#lib/server/db/schema.ts';
-	import { Badge, Button, Form, FormError, Panel } from '#lib/ui/index.ts';
-	import AdminList from './AdminList.svelte';
+	import { Badge, Button, Form, FormError, Panel, Table } from '#lib/ui/index.ts';
 
 	interface Props {
 		campaigns: Campaign[];
@@ -15,30 +14,41 @@
 </script>
 
 <Panel title={m.admin_campaigns()}>
-	<AdminList>
+	<Table
+		label={m.admin_campaigns()}
+		columns={[
+			{ label: m.admin_col_campaign() },
+			{ label: m.admin_col_rules() },
+			{ label: m.admin_col_status(), hidden: true }
+		]}
+	>
 		{#each campaigns as campaign (campaign.id)}
-			<li class="campaigns__item">
-				<span class="campaigns__name">{campaign.name}</span>
-				<span class="campaigns__meta">{templateName(campaign.templateId)}</span>
-				{#if campaign.id === activeId}
-					<Badge>{m.admin_active_badge()}</Badge>
-				{:else}
-					<Form action="?/activate" bare>
-						{#snippet children({ pending })}
-							<input type="hidden" name="campaign_id" value={campaign.id} />
-							<Button
-								type="submit"
-								variant="ghost"
-								disabled={pending}
-								aria-label={m.admin_activate_campaign({ name: campaign.name })}
-							>
-								{m.admin_activate()}
-							</Button>
-						{/snippet}
-					</Form>
-				{/if}
-			</li>
+			<tr>
+				<th scope="row">{campaign.name}</th>
+				<td data-label={m.admin_col_rules()}>{templateName(campaign.templateId)}</td>
+				<td class="table__actions">
+					<div class="table__buttons">
+						{#if campaign.id === activeId}
+							<Badge>{m.admin_active_badge()}</Badge>
+						{:else}
+							<Form action="?/activate" bare>
+								{#snippet children({ pending })}
+									<input type="hidden" name="campaign_id" value={campaign.id} />
+									<Button
+										type="submit"
+										variant="ghost"
+										disabled={pending}
+										aria-label={m.admin_activate_campaign({ name: campaign.name })}
+									>
+										{m.admin_activate()}
+									</Button>
+								{/snippet}
+							</Form>
+						{/if}
+					</div>
+				</td>
+			</tr>
 		{/each}
-	</AdminList>
+	</Table>
 	<FormError message={error} />
 </Panel>

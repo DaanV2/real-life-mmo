@@ -23,9 +23,10 @@ test('GM gives an item and two players trade it', async ({ page, browser }, test
 	const gm = await gmContext.newPage();
 	await logInAsGm(gm);
 	await gm.goto('/admin/items');
+	await gm.getByRole('button', { name: 'New item' }).click();
 	await gm.getByLabel('Item name').fill(item);
 	await gm.getByRole('button', { name: 'Add item' }).click();
-	await expect(gm.getByLabel(`Edit ${item}`)).toBeVisible();
+	await expect(gm.getByRole('rowheader', { name: item })).toBeVisible();
 	await gm.goto('/admin');
 	await gm.getByRole('link', { name: `Edit ${alice}` }).click();
 	await gm.getByRole('link', { name: `Inventory of ${alice}` }).click();
