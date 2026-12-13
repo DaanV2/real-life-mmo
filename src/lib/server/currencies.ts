@@ -1,3 +1,4 @@
+import type { Outcome } from '#lib/result.ts';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import {
 	CURRENCY_PRESETS,
@@ -6,8 +7,8 @@ import {
 	type CoinType,
 	type Coins,
 	type CurrencyInput
-} from '#lib/currency.ts';
-import type { InventoryError } from '#lib/inventory.ts';
+} from '#lib/domain/currency/currency.ts';
+import type { InventoryError } from '#lib/domain/inventory/inventory.ts';
 import { getDb, type DbExecutor } from './db';
 import {
 	characterCoins,
@@ -19,7 +20,7 @@ import {
 } from './db/schema';
 import { emit } from './events';
 
-type Result = { ok: true } | { ok: false; error: InventoryError };
+type Result = Outcome<InventoryError>;
 
 const toCoinType = ({ id, name, abbreviation, value }: Currency): CoinType => ({
 	id,

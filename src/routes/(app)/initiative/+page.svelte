@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import ConfirmButton from '#lib/components/ConfirmButton.svelte';
 	import CombatLog from '#lib/components/CombatLog.svelte';
 	import TurnOrder from '#lib/components/TurnOrder.svelte';
 	import {
@@ -9,9 +9,18 @@
 		queueOrder,
 		type CombatError,
 		type CombatantView
-	} from '#lib/initiative.ts';
+	} from '#lib/domain/combat/initiative.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { Button, Panel } from '#lib/ui/index.ts';
+	import {
+		Button,
+		EmptyState,
+		Form,
+		FormError,
+		PageHeader,
+		Panel,
+		Select,
+		TextInput
+	} from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -28,12 +37,12 @@
 </script>
 
 {#snippet startForm(mode: 'ordered' | 'spotlight', primary: boolean)}
-	<form method="POST" action="?/start" use:enhance>
+	<Form action="?/start" bare>
 		<input type="hidden" name="mode" value={mode} />
 		<Button type="submit" variant={primary ? 'primary' : 'secondary'}>
 			{mode === 'ordered' ? m.initiative_start_ordered() : m.initiative_start_spotlight()}
 		</Button>
-	</form>
+	</Form>
 {/snippet}
 
 {#snippet post(
@@ -43,20 +52,20 @@
 	variant?: 'secondary' | 'ghost' | 'danger',
 	aria?: string
 )}
-	<form method="POST" action={`?/${action}`} use:enhance>
+	<Form action={`?/${action}`} bare>
 		{#each Object.entries(fields) as [name, value] (name)}
 			<input type="hidden" {name} {value} />
 		{/each}
 		<Button type="submit" {variant} aria-label={aria}>{label}</Button>
-	</form>
+	</Form>
 {/snippet}
 
 <svelte:head><title>{m.nav_initiative()} · {m.app_name()}</title></svelte:head>
 
-<h1>{m.nav_initiative()}</h1>
+<PageHeader title={m.nav_initiative()} />
 
 {#if form && 'error' in form && form.error}
-	<p class="form-error" role="alert">{errors[form.error]?.() ?? ''}</p>
+	<FormError message={errors[form.error]?.()} />
 {/if}
 
 {#if !state || !state.active}
@@ -85,7 +94,15 @@
 					{:else}
 						{@render post('round', m.initiative_next_round(), {})}
 					{/if}
-					{@render post('end', m.initiative_end(), {}, 'danger')}
+					<Form action="?/end" bare>
+						<ConfirmButton
+							message={m.initiative_end_confirm()}
+							formaction="?/end"
+							confirmLabel={m.initiative_end()}
+						>
+							{m.initiative_end()}
+						</ConfirmButton>
+					</Form>
 				</div>
 			{:else}
 				<p class="hint">{m.initiative_readonly()}</p>
@@ -114,7 +131,7 @@
 				{#snippet controls(c: CombatantView)}
 					{#if data.isGm}
 						{#if state.mode === 'ordered'}
-							<form class="inline" method="POST" action="?/initiative" use:enhance>
+							<Form action="?/initiative" bare class="initiative-set">
 								<input type="hidden" name="id" value={c.id} />
 								<input
 									class="number"
@@ -126,7 +143,7 @@
 									max={INITIATIVE_MAX}
 								/>
 								<Button type="submit" variant="secondary">{m.initiative_set()}</Button>
-							</form>
+							</Form>
 							{@render post(
 								'move',
 								'↑',
@@ -142,7 +159,7 @@
 								m.initiative_down_named({ name: c.name })
 							)}
 						{:else}
-							<form method="POST" action="?/spotlight" use:enhance>
+							<Form action="?/spotlight" bare>
 								<input type="hidden" name="id" value={c.id} />
 								<Button
 									type="submit"
@@ -151,9 +168,9 @@
 								>
 									{m.initiative_give()}
 								</Button>
-							</form>
+							</Form>
 						{/if}
-						<form method="POST" action="?/remove" use:enhance>
+						<Form action="?/remove" bare>
 							<input type="hidden" name="id" value={c.id} />
 							<Button
 								type="submit"
@@ -162,7 +179,7 @@
 							>
 								×
 							</Button>
-						</form>
+						</Form>
 					{/if}
 				{/snippet}
 			</TurnOrder>
@@ -171,7 +188,7 @@
 		{#if state.mode === 'spotlight'}
 			<Panel title={m.initiative_queue()}>
 				{#if queue.length === 0}
-					<p class="hint">{m.initiative_queue_empty()}</p>
+					<EmptyState message={m.initiative_queue_empty()} />
 				{:else}
 					<ol class="queue">
 						{#each queue as c (c.id)}<li>{c.name}</li>{/each}
@@ -185,33 +202,31 @@
 
 		{#if data.isGm}
 			<Panel title={m.initiative_add()}>
-				<form class="form" method="POST" action="?/add" use:enhance>
-					<label>
-						{m.initiative_npc_name()}
-						<input name="name" maxlength={COMBATANT_NAME_MAX} />
-					</label>
-					<label>
-						{m.initiative_value()}
-						<input name="initiative" inputmode="numeric" defaultValue="0" />
-					</label>
+				<Form action="?/add">
+					<TextInput label={m.initiative_npc_name()} name="name" maxlength={COMBATANT_NAME_MAX} />
+					<TextInput
+						label={m.initiative_value()}
+						name="initiative"
+						inputmode="numeric"
+						defaultValue="0"
+					/>
 					<Button type="submit">{m.initiative_add_npc()}</Button>
-				</form>
+				</Form>
 				{#if data.addable.length > 0}
-					<form class="form" method="POST" action="?/add" use:enhance>
-						<label>
-							{m.initiative_character()}
-							<select name="userId">
-								{#each data.addable as who (who.userId)}
-									<option value={who.userId}>{who.name}</option>
-								{/each}
-							</select>
-						</label>
-						<label>
-							{m.initiative_value()}
-							<input name="initiative" inputmode="numeric" defaultValue="0" />
-						</label>
+					<Form action="?/add">
+						<Select label={m.initiative_character()} name="userId">
+							{#each data.addable as who (who.userId)}
+								<option value={who.userId}>{who.name}</option>
+							{/each}
+						</Select>
+						<TextInput
+							label={m.initiative_value()}
+							name="initiative"
+							inputmode="numeric"
+							defaultValue="0"
+						/>
 						<Button type="submit" variant="secondary">{m.initiative_add_character()}</Button>
-					</form>
+					</Form>
 				{/if}
 			</Panel>
 		{/if}
@@ -265,7 +280,7 @@
 		color: var(--color-accent);
 	}
 
-	.inline {
+	:global(.initiative-set) {
 		display: flex;
 		gap: var(--space-2);
 		align-items: end;

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import CombatLog from '#lib/components/CombatLog.svelte';
+	import ResourceMeter from '#lib/components/ResourceMeter.svelte';
 	import TurnOrder from '#lib/components/TurnOrder.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { localize } from '#lib/templates/index.ts';
-	import { Bar, Button, Panel, Pips } from '#lib/ui/index.ts';
+	import { localize } from '#lib/domain/template/index.ts';
+	import { Badge, Button, EmptyState, Form, PageHeader, Panel } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -17,7 +17,7 @@
 
 <svelte:head><title>{m.nav_combat()} · {m.app_name()}</title></svelte:head>
 
-<h1>{m.nav_combat()}</h1>
+<PageHeader title={m.nav_combat()} />
 
 {#if data.isGm}
 	<Panel variant="inset">
@@ -51,16 +51,16 @@
 				<p class="fear">{m.initiative_fear()}: <strong>{state.fear}</strong></p>
 			{/if}
 			{#if me && state.mode === 'spotlight'}
-				<form method="POST" action="?/hand" use:enhance>
+				<Form action="?/hand" bare>
 					<Button type="submit" variant="secondary">
 						{me.queuedAt === null ? m.combat_raise_hand() : m.combat_lower_hand()}
 					</Button>
-				</form>
+				</Form>
 			{:else if !me && !data.isGm}
 				<p class="muted">{m.combat_not_in_fight()}</p>
 			{/if}
 		{:else}
-			<p class="muted">{m.initiative_none()}</p>
+			<EmptyState message={m.initiative_none()} />
 		{/if}
 	</Panel>
 
@@ -69,25 +69,13 @@
 		<Panel title={m.combat_resources()} class="area-resources">
 			<ul class="resources">
 				{#each template.resources as res (res.key)}
-					{@const value = data.resources[res.key] ?? { current: 0, max: 0 }}
 					<li class="resource">
-						{#if res.display === 'bar'}
-							<Bar
-								label={localize(res.label)}
-								value={value.current}
-								max={value.max}
-								color={res.color}
-							/>
-						{:else}
-							<Pips
-								label={localize(res.label)}
-								value={value.current}
-								max={value.max}
-								color={res.color}
-							/>
-						{/if}
+						<ResourceMeter
+							resource={res}
+							value={data.resources[res.key] ?? { current: 0, max: 0 }}
+						/>
 						<div class="buttons">
-							<form method="POST" action="?/adjust" use:enhance>
+							<Form action="?/adjust" bare>
 								<input type="hidden" name="resource" value={res.key} />
 								<input type="hidden" name="delta" value="-1" />
 								<Button
@@ -97,8 +85,8 @@
 								>
 									−
 								</Button>
-							</form>
-							<form method="POST" action="?/adjust" use:enhance>
+							</Form>
+							<Form action="?/adjust" bare>
 								<input type="hidden" name="resource" value={res.key} />
 								<input type="hidden" name="delta" value="1" />
 								<Button
@@ -108,7 +96,7 @@
 								>
 									+
 								</Button>
-							</form>
+							</Form>
 						</div>
 					</li>
 				{/each}
@@ -117,14 +105,14 @@
 
 		<Panel title={m.combat_abilities()} class="area-actions">
 			{#if data.abilities.length === 0}
-				<p class="muted">{m.combat_abilities_none()}</p>
+				<EmptyState message={m.combat_abilities_none()} />
 			{:else}
 				<ul class="abilities">
 					{#each data.abilities as ability, i (i)}
 						<li class="ability">
 							<strong>{ability.name}</strong>
-							{#if ability.cost}<span class="chip">{ability.cost}</span>{/if}
-							{#if ability.range}<span class="chip">{ability.range}</span>{/if}
+							{#if ability.cost}<Badge variant="outline" class="tag">{ability.cost}</Badge>{/if}
+							{#if ability.range}<Badge variant="outline" class="tag">{ability.range}</Badge>{/if}
 							{#if ability.description}<p>{ability.description}</p>{/if}
 						</li>
 					{/each}
@@ -220,14 +208,8 @@
 		gap: var(--space-2);
 	}
 
-	.chip {
-		display: inline-block;
+	.abilities :global(.tag) {
 		margin-left: var(--space-2);
-		padding: 0 var(--space-2);
-		border: 1px solid var(--color-border-strong);
-		border-radius: var(--radius-pill);
-		font-size: var(--text-xs);
-		color: var(--color-accent);
 	}
 
 	.ability p {

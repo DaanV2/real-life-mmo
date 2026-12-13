@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { CHAT_DEPENDENCY } from '#lib/events.ts';
+import { CHAT_DEPENDENCY } from '#lib/platform/events.ts';
 import { countUnread } from '#lib/server/chat.ts';
 import { getCharacter } from '#lib/server/characters.ts';
 import type { LayoutServerLoad } from './$types';

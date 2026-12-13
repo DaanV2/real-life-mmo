@@ -1,4 +1,4 @@
-import { fail } from '@sveltejs/kit';
+import { formFail } from '#lib/server/actions.ts';
 import { formString } from '#lib/server/credentials.ts';
 import { deleteCustomTemplate, listCustomTemplates } from '#lib/server/templates.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -17,8 +17,8 @@ export const actions: Actions = {
 	delete: async ({ request }) => {
 		const id = formString(await request.formData(), 'template_id');
 		const result = deleteCustomTemplate(id);
-		if (result === 'in_use') return fail(400, { templateId: id, error: 'in_use' as const });
-		if (result === 'missing') return fail(400, { templateId: id, error: 'missing' as const });
+		if (result === 'in_use') return formFail('in_use', { templateId: id });
+		if (result === 'missing') return formFail('missing', { templateId: id });
 		return { success: true };
 	}
 };

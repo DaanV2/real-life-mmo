@@ -1,11 +1,19 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
-	import { formatCoin } from '#lib/currency.ts';
-	import { inventoryErrorMessage } from '#lib/inventory-errors.ts';
-	import { createChangeTracker } from '#lib/feedback.ts';
+	import { formatCoin } from '#lib/domain/currency/currency.ts';
+	import { inventoryErrorMessage } from '#lib/domain/inventory/inventory-errors.ts';
+	import { createChangeTracker } from '#lib/platform/feedback.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { play } from '#lib/sound.svelte.ts';
-	import { Button, Panel, Slot } from '#lib/ui/index.ts';
+	import { play } from '#lib/platform/sound.svelte.ts';
+	import {
+		Badge,
+		Button,
+		EmptyState,
+		Form,
+		FormError,
+		PageHeader,
+		Panel,
+		Slot
+	} from '#lib/ui/index.ts';
 	import { pop } from '#lib/ui/motion.ts';
 	import type { TradeSideView } from '#lib/server/trades.ts';
 	import type { PageProps } from './$types';
@@ -38,7 +46,7 @@
 
 <svelte:head><title>{m.nav_trade()} · {m.app_name()}</title></svelte:head>
 
-<h1>{m.nav_trade()}</h1>
+<PageHeader title={m.nav_trade()} />
 
 {#snippet offer(side: TradeSideView)}
 	<ul class="offer">
@@ -49,7 +57,7 @@
 		{/each}
 	</ul>
 	{#if side.items.length === 0 && side.coins.length === 0}
-		<p class="muted">{m.trade_nothing_offered()}</p>
+		<EmptyState message={m.trade_nothing_offered()} />
 	{/if}
 	{#each side.coins as coin (coin.id)}
 		<p class="gold">{formatCoin(coin.amount, coin)}</p>
@@ -62,11 +70,15 @@
 	<h2 class="partner">{m.trade_with({ name: trade.partner.name })}</h2>
 	<div class="table">
 		<Panel title={m.trade_your_offer()} variant="accent">
-			<p class="badge" data-testid="my-status">{badge(trade.mine)}</p>
+			<p class="status" data-testid="my-status">
+				<Badge variant="neutral">{badge(trade.mine)}</Badge>
+			</p>
 			{@render offer(trade.mine)}
 		</Panel>
 		<Panel title={m.trade_their_offer({ name: trade.partner.name })}>
-			<p class="badge" data-testid="their-status">{badge(trade.theirs)}</p>
+			<p class="status" data-testid="their-status">
+				<Badge variant="neutral">{badge(trade.theirs)}</Badge>
+			</p>
 			{@render offer(trade.theirs)}
 		</Panel>
 	</div>
@@ -76,7 +88,7 @@
 		<ul class="rows">
 			{#each data.inventory as item (item.itemId)}
 				<li>
-					<form class="row" method="POST" action="?/offer" use:enhance>
+					<Form action="?/offer" bare class="trade-row">
 						<input type="hidden" name="item_id" value={item.itemId} />
 						<span class="row__name">{item.name} ({item.quantity})</span>
 						<input
@@ -90,12 +102,12 @@
 							aria-label={m.trade_offer_quantity({ name: item.name })}
 						/>
 						<Button type="submit" variant="secondary">{m.trade_set_offer()}</Button>
-					</form>
+					</Form>
 				</li>
 			{/each}
 		</ul>
 		{#each data.currencies as coin (coin.id)}
-			<form class="row" method="POST" action="?/offerCoin" use:enhance>
+			<Form action="?/offerCoin" bare class="trade-row">
 				<input type="hidden" name="currency_id" value={coin.id} />
 				<span class="row__name">{coin.name} ({data.coins[coin.id] ?? 0})</span>
 				<input
@@ -109,11 +121,11 @@
 					aria-label={m.trade_offer_coin({ name: coin.name })}
 				/>
 				<Button type="submit" variant="secondary">{m.trade_offer_coin_submit()}</Button>
-			</form>
+			</Form>
 		{/each}
 	</Panel>
 
-	{#if error}<p class="form-error" role="alert">{error}</p>{/if}
+	<FormError message={error} />
 
 	<p class="muted hint" role="status">
 		{#if trade.mine.accepted}
@@ -127,22 +139,22 @@
 
 	<div class="actions">
 		{#if trade.mine.locked}
-			<form method="POST" action="?/unlock" use:enhance>
+			<Form action="?/unlock" bare>
 				<Button type="submit" variant="secondary">{m.trade_unlock()}</Button>
-			</form>
+			</Form>
 		{:else}
-			<form method="POST" action="?/lock" use:enhance>
+			<Form action="?/lock" bare>
 				<Button type="submit" variant="secondary">{m.trade_lock()}</Button>
-			</form>
+			</Form>
 		{/if}
-		<form method="POST" action="?/accept" use:enhance>
+		<Form action="?/accept" bare>
 			<Button type="submit" disabled={!trade.canAccept || trade.mine.accepted}>
 				{m.trade_accept()}
 			</Button>
-		</form>
-		<form method="POST" action="?/cancel" use:enhance>
+		</Form>
+		<Form action="?/cancel" bare>
 			<Button type="submit" variant="danger">{m.trade_cancel()}</Button>
-		</form>
+		</Form>
 	</div>
 {:else}
 	{#if data.recent}
@@ -154,12 +166,12 @@
 	{/if}
 	<Panel title={m.trade_start_title()}>
 		{#if data.partners.length === 0}
-			<p class="muted">{m.trade_no_partners()}</p>
+			<EmptyState message={m.trade_no_partners()} />
 		{:else}
 			<ul class="rows">
 				{#each data.partners as partner (partner.id)}
 					<li>
-						<form class="row" method="POST" action="?/start" use:enhance>
+						<Form action="?/start" bare class="trade-row">
 							<input type="hidden" name="partner_id" value={partner.id} />
 							<span class="row__name">{partner.name}</span>
 							<Button
@@ -169,12 +181,12 @@
 							>
 								{m.nav_trade()}
 							</Button>
-						</form>
+						</Form>
 					</li>
 				{/each}
 			</ul>
 		{/if}
-		{#if error}<p class="form-error" role="alert">{error}</p>{/if}
+		<FormError message={error} />
 	</Panel>
 {/if}
 
@@ -214,7 +226,7 @@
 		list-style: none;
 	}
 
-	.row {
+	:global(.trade-row) {
 		display: grid;
 		grid-template-columns: 1fr 5rem auto;
 		align-items: center;
@@ -238,15 +250,8 @@
 		box-shadow: 0 0 0 3px var(--color-glow);
 	}
 
-	.badge {
-		display: inline-block;
+	.status {
 		margin: 0 0 var(--space-2);
-		padding: 2px var(--space-3);
-		border-radius: var(--radius-pill);
-		background: var(--color-surface-2);
-		font-family: var(--font-display);
-		font-size: var(--text-xs);
-		font-weight: 600;
 	}
 
 	.gold {

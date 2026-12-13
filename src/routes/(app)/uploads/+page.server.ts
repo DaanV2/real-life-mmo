@@ -1,6 +1,10 @@
 import { fail } from '@sveltejs/kit';
 import { MAX_UPLOAD_MB } from '$app/env/private';
-import { canDeleteUpload, isSharedCategory, uploadCategoriesFor } from '#lib/upload-rules.ts';
+import {
+	canDeleteUpload,
+	isSharedCategory,
+	uploadCategoriesFor
+} from '#lib/domain/upload/upload-rules.ts';
 import { formString } from '#lib/server/credentials.ts';
 import { clearEffectIcon, listEffectLibrary, setEffectIcon } from '#lib/server/effects.ts';
 import { clearItemIcon } from '#lib/server/items.ts';

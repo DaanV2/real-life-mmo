@@ -1,7 +1,8 @@
-import { error, fail } from '@sveltejs/kit';
-import { CHARACTER_DEPENDENCY } from '#lib/events.ts';
-import { parseAmount } from '#lib/currency.ts';
-import { parseQuantity, type InventoryError } from '#lib/inventory.ts';
+import { formFail } from '#lib/server/actions.ts';
+import { error } from '@sveltejs/kit';
+import { CHARACTER_DEPENDENCY } from '#lib/platform/events.ts';
+import { parseAmount } from '#lib/domain/currency/currency.ts';
+import { parseQuantity, type InventoryError } from '#lib/domain/inventory/inventory.ts';
 import { getCoins, listCurrencies, setCoin } from '#lib/server/currencies.ts';
 import { findEditableCharacter } from '#lib/server/characters.ts';
 import { formString } from '#lib/server/credentials.ts';
@@ -28,7 +29,7 @@ export const load: PageServerLoad = ({ locals, params, depends }) => {
 	};
 };
 
-const failure = (action: string, code: InventoryError) => fail(400, { action, error: code });
+const failure = (action: string, code: InventoryError) => formFail(code, { action });
 
 export const actions: Actions = {
 	give: async ({ request, locals, params }) => {

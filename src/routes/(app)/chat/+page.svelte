@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { badgeLabel } from '#lib/chat.ts';
+	import { badgeLabel } from '#lib/domain/chat/chat.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { Panel } from '#lib/ui/index.ts';
+	import { Badge, EmptyState, PageHeader, Panel } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -10,11 +10,11 @@
 
 <svelte:head><title>{m.chat_title()} · {m.app_name()}</title></svelte:head>
 
-<h1>{m.chat_title()}</h1>
+<PageHeader title={m.chat_title()} />
 
 <Panel title={m.chat_contacts()}>
 	{#if data.contacts.length === 0}
-		<p class="muted">{m.chat_none()}</p>
+		<EmptyState message={m.chat_none()} />
 	{:else}
 		<ul class="contacts">
 			{#each data.contacts as contact (contact.id)}
@@ -28,10 +28,10 @@
 							{/if}
 						</span>
 						{#if contact.unread > 0}
-							<span class="badge">
+							<Badge class="unread">
 								<span aria-hidden="true">{badgeLabel(contact.unread)}</span>
 								<span class="sr-only">{m.chat_unread({ count: contact.unread })}</span>
-							</span>
+							</Badge>
 						{/if}
 					</a>
 				</li>
@@ -41,11 +41,6 @@
 </Panel>
 
 <style>
-	.muted {
-		color: var(--color-text-muted);
-		font-size: var(--text-sm);
-	}
-
 	.contacts {
 		display: grid;
 		gap: var(--space-2);
@@ -79,16 +74,8 @@
 		white-space: nowrap;
 	}
 
-	.badge {
+	.contact :global(.unread) {
 		flex: none;
-		min-width: 1.5rem;
-		padding: 0 var(--space-2);
-		border-radius: var(--radius-control);
-		background: var(--color-accent);
-		color: var(--color-text-inverse);
-		font-size: var(--text-sm);
-		font-weight: 700;
-		text-align: center;
 	}
 
 	.sr-only {

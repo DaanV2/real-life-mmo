@@ -54,6 +54,7 @@ test('GM builds a custom rule system and the table plays with it', async ({
 		// A second, unused one can be deleted again.
 		await createTemplate(gm, `Throwaway ${suffix}`);
 		await gm.getByRole('button', { name: `Delete Throwaway ${suffix}` }).click();
+		await gm.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
 		await expect(gm.getByText(`Throwaway ${suffix}`)).toHaveCount(0);
 
 		// Editing: add an attribute.
@@ -80,6 +81,7 @@ test('GM builds a custom rule system and the table plays with it', async ({
 		// A rule system that a campaign uses cannot be deleted.
 		await gm.goto('/admin/templates');
 		await gm.getByRole('button', { name: `Delete ${templateName}` }).click();
+		await gm.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
 		await expect(gm.getByRole('alert')).toContainText('still uses this rule system');
 
 		// A player goes through the wizard with the custom fields.

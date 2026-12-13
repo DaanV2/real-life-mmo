@@ -1,6 +1,6 @@
 import QRCode from 'qrcode-terminal/vendor/QRCode/index.js';
 import levels from 'qrcode-terminal/vendor/QRCode/QRErrorCorrectLevel.js';
-import { matrixToSvg, type QrSvg } from '#lib/qr.ts';
+import { matrixToSvg, type QrSvg } from '#lib/platform/qr.ts';
 
 /** Encodes text as an SVG-ready QR code. Works offline: the encoder ships with qrcode-terminal. */
 export function qrSvg(text: string): QrSvg {

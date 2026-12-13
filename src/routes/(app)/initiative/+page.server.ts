@@ -1,11 +1,11 @@
-import { error, fail } from '@sveltejs/kit';
-import { CHARACTER_DEPENDENCY } from '#lib/events.ts';
+import { formFail, requireCampaign, requireGm } from '#lib/server/actions.ts';
+import { CHARACTER_DEPENDENCY } from '#lib/platform/events.ts';
 import {
 	cleanCombatantName,
 	isInitiativeMode,
 	parseInitiative,
 	type CombatError
-} from '#lib/initiative.ts';
+} from '#lib/domain/combat/initiative.ts';
 import {
 	addCombatant,
 	adjustFear,
@@ -40,13 +40,13 @@ export const load: PageServerLoad = ({ locals, depends }) => {
 	};
 };
 
-function gmCampaign(locals: App.Locals) {
-	if (locals.user?.role !== 'gm') error(403, 'Only the GM can run the fight');
-	if (!locals.campaign) error(400, 'No active campaign');
-	return locals.campaign.id;
+/** The GM running the fight, and the campaign it is in. */
+function gmCampaign(locals: App.Locals): string {
+	requireGm(locals);
+	return requireCampaign(locals).id;
 }
 
-const invalid = (code: CombatError = 'combat_invalid') => fail(400, { error: code });
+const invalid = (code: CombatError = 'combat_invalid') => formFail(code);
 
 /** Wraps a boolean server call: false means the fight changed under the GM's feet. */
 function done(ok: boolean) {

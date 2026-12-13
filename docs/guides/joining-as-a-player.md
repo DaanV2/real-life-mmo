@@ -58,7 +58,7 @@ copper, silver and gold). The GM can still hand out or take away items and coins
 **Trade** lets you swap items and coins with another player:
 
 1. Pick a player to start a trade. Both of you see the same trade table and update live.
-2. Choose how many of each item (and how many of each coin) you offer. Changing an offer unlocks both sides.
+2. Choose how many of each item (and how many of each coin) you offer. Changing an offer unlocks both sides, and so does editing an item that is on the table.
 3. When you are happy, press **Lock my offer**. Once both offers are locked, each of you presses
    **Accept trade**. The swap happens only when both have accepted.
 4. Either of you can **Cancel trade** at any time; nothing moves.

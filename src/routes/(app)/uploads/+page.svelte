@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import ConfirmButton from '#lib/components/ConfirmButton.svelte';
 	import UploadDropzone from '#lib/components/UploadDropzone.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { UploadCategory } from '#lib/upload-rules.ts';
-	import { Button, Panel } from '#lib/ui/index.ts';
+	import type { UploadCategory } from '#lib/domain/upload/upload-rules.ts';
+	import { Button, EmptyState, Form, PageHeader, Panel } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -18,8 +18,7 @@
 
 <svelte:head><title>{m.nav_uploads()} · {m.app_name()}</title></svelte:head>
 
-<h1>{m.nav_uploads()}</h1>
-<p class="hint">{m.upload_limit({ mb: data.maxMb })}</p>
+<PageHeader title={m.nav_uploads()} intro={m.upload_limit({ mb: data.maxMb })} />
 
 <div class="uploads">
 	{#if data.role === 'player'}
@@ -41,7 +40,7 @@
 				<UploadDropzone category={group.category} />
 
 				{#if group.files.length === 0}
-					<p class="empty">{m.upload_empty()}</p>
+					<EmptyState message={m.upload_empty()} />
 				{:else}
 					<ul class="gallery">
 						{#each group.files as file (file.name)}
@@ -53,7 +52,7 @@
 									loading="lazy"
 								/>
 								{#if group.category === 'status-icons' && data.effects.length > 0}
-									<form class="tile__assign" method="POST" action="?/assignIcon" use:enhance>
+									<Form action="?/assignIcon" bare class="tile__assign">
 										<input type="hidden" name="file" value={file.name} />
 										<select name="effect_id" aria-label={m.upload_assign_label()}>
 											{#each data.effects as effect (effect.id)}
@@ -61,19 +60,20 @@
 											{/each}
 										</select>
 										<Button type="submit" variant="secondary">{m.upload_assign()}</Button>
-									</form>
+									</Form>
 								{/if}
-								<form method="POST" action="?/delete" use:enhance>
+								<Form action="?/delete" bare>
 									<input type="hidden" name="category" value={group.category} />
 									<input type="hidden" name="file" value={file.name} />
-									<Button
-										type="submit"
+									<ConfirmButton
+										message={m.upload_delete_confirm()}
+										formaction="?/delete"
 										variant="ghost"
 										aria-label={m.upload_delete_file({ name: file.name })}
 									>
 										{m.upload_delete()}
-									</Button>
-								</form>
+									</ConfirmButton>
+								</Form>
 							</li>
 						{/each}
 					</ul>
@@ -87,13 +87,7 @@
 	.uploads {
 		display: grid;
 		gap: var(--space-5);
-	}
-
-	.hint,
-	.empty {
-		margin: 0 0 var(--space-3);
-		color: var(--color-text-muted);
-		font-size: var(--text-sm);
+		margin-top: var(--space-3);
 	}
 
 	.portrait {
@@ -131,12 +125,12 @@
 		image-rendering: pixelated;
 	}
 
-	.tile__assign {
+	.tile :global(.tile__assign) {
 		display: grid;
 		gap: var(--space-1);
 	}
 
-	.tile__assign select {
+	:global(.tile__assign select) {
 		min-height: var(--tap-target);
 		min-width: 0;
 	}

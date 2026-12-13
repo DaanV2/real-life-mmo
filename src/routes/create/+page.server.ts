@@ -1,5 +1,5 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { parseSheet } from '#lib/character.ts';
+import { parseSheet } from '#lib/domain/character/character.ts';
 import { findTemplate } from '#lib/server/campaigns.ts';
 import { completeCharacter, getCharacter } from '#lib/server/characters.ts';
 import { uploadUrl } from '#lib/server/uploads.ts';

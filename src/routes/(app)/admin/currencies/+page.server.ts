@@ -1,6 +1,6 @@
-import { error, fail } from '@sveltejs/kit';
-import { CURRENCY_PRESETS, parseCurrency } from '#lib/currency.ts';
-import type { InventoryError } from '#lib/inventory.ts';
+import { formFail, requireCampaign } from '#lib/server/actions.ts';
+import { CURRENCY_PRESETS, parseCurrency } from '#lib/domain/currency/currency.ts';
+import type { InventoryError } from '#lib/domain/inventory/inventory.ts';
 import { formString } from '#lib/server/credentials.ts';
 import {
 	addPreset,
@@ -11,23 +11,15 @@ import {
 } from '#lib/server/currencies.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-// Only reachable by the GM (route guard in hooks.server.ts).
-function activeCampaignId(locals: App.Locals): string {
-	if (!locals.campaign) error(404, 'No active campaign');
-	return locals.campaign.id;
-}
-
 export const load: PageServerLoad = ({ locals }) => ({
-	currencies: listCurrencies(activeCampaignId(locals)),
+	currencies: listCurrencies(requireCampaign(locals).id),
 	presets: CURRENCY_PRESETS.map((preset) => preset.key)
 });
 
 type Outcome = { ok: true } | { ok: false; error: InventoryError };
 
 function done(action: string, currencyId: string | null, result: Outcome) {
-	return result.ok
-		? { action, success: true }
-		: fail(400, { action, currencyId, error: result.error });
+	return result.ok ? { action, success: true } : formFail(result.error, { action, currencyId });
 }
 
 function parseForm(data: FormData) {
@@ -42,7 +34,7 @@ export const actions: Actions = {
 	create: async ({ request, locals }) => {
 		const parsed = parseForm(await request.formData());
 		if (!parsed.ok) return done('create', null, parsed);
-		return done('create', null, createCurrency(activeCampaignId(locals), parsed.value));
+		return done('create', null, createCurrency(requireCampaign(locals).id, parsed.value));
 	},
 
 	update: async ({ request, locals }) => {
@@ -53,17 +45,17 @@ export const actions: Actions = {
 		return done(
 			'update',
 			currencyId,
-			updateCurrency(activeCampaignId(locals), currencyId, parsed.value)
+			updateCurrency(requireCampaign(locals).id, currencyId, parsed.value)
 		);
 	},
 
 	delete: async ({ request, locals }) => {
 		const currencyId = formString(await request.formData(), 'currency_id');
-		return done('delete', currencyId, deleteCurrency(activeCampaignId(locals), currencyId));
+		return done('delete', currencyId, deleteCurrency(requireCampaign(locals).id, currencyId));
 	},
 
 	preset: async ({ request, locals }) => {
 		const preset = formString(await request.formData(), 'preset');
-		return done('preset', null, addPreset(activeCampaignId(locals), preset));
+		return done('preset', null, addPreset(requireCampaign(locals).id, preset));
 	}
 };

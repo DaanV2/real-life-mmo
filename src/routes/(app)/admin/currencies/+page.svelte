@@ -1,9 +1,19 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { inventoryErrorMessage } from '#lib/inventory-errors.ts';
+	import ConfirmButton from '#lib/components/ConfirmButton.svelte';
+	import { inventoryErrorMessage } from '#lib/domain/inventory/inventory-errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { Button, Panel } from '#lib/ui/index.ts';
+	import {
+		Button,
+		DividedList,
+		EmptyState,
+		Form,
+		FormError,
+		PageHeader,
+		Panel,
+		Select,
+		TextInput
+	} from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -22,96 +32,99 @@
 
 <svelte:head><title>{m.currencies_title()} · {m.app_name()}</title></svelte:head>
 
-<p><a href={resolve('/(app)/admin')}>{m.admin_back_to_admin()}</a></p>
-<h1>{m.currencies_title()}</h1>
-<p class="muted">{m.currencies_hint()}</p>
+<PageHeader
+	title={m.currencies_title()}
+	backHref={resolve('/(app)/admin')}
+	backLabel={m.admin_back_to_admin()}
+	intro={m.currencies_hint()}
+/>
 
 <div class="currencies">
 	<Panel title={m.currencies_new()} variant="accent">
-		<form class="form" method="POST" action="?/create" use:enhance>
-			<label>
-				{m.currencies_field_name()}
-				<input name="name" required maxlength="30" />
-			</label>
-			<label>
-				{m.currencies_field_abbreviation()}
-				<input name="abbreviation" maxlength="6" />
-			</label>
-			<label>
-				{m.currencies_field_value()}
-				<input name="value" type="number" inputmode="numeric" min="1" defaultValue="1" required />
-			</label>
-			{#if errorFor('create', null)}
-				<p class="form-error" role="alert">{errorFor('create', null)}</p>
-			{/if}
-			<Button type="submit">{m.currencies_create()}</Button>
-		</form>
+		<Form action="?/create">
+			{#snippet children({ pending })}
+				<TextInput label={m.currencies_field_name()} name="name" required maxlength={30} />
+				<TextInput label={m.currencies_field_abbreviation()} name="abbreviation" maxlength={6} />
+				<TextInput
+					label={m.currencies_field_value()}
+					name="value"
+					type="number"
+					inputmode="numeric"
+					min={1}
+					defaultValue="1"
+					required
+				/>
+				<FormError message={errorFor('create', null)} />
+				<Button type="submit" disabled={pending}>{m.currencies_create()}</Button>
+			{/snippet}
+		</Form>
 
-		<form class="form presets" method="POST" action="?/preset" use:enhance>
-			<h4>{m.currencies_presets()}</h4>
-			<label>
-				{m.currencies_preset_label()}
-				<select name="preset">
+		<Form action="?/preset" class="presets">
+			{#snippet children({ pending })}
+				<h4>{m.currencies_presets()}</h4>
+				<Select label={m.currencies_preset_label()} name="preset">
 					{#each data.presets as preset (preset)}
 						<option value={preset}>{presetLabels[preset]?.() ?? preset}</option>
 					{/each}
-				</select>
-			</label>
-			{#if errorFor('preset', null)}
-				<p class="form-error" role="alert">{errorFor('preset', null)}</p>
-			{/if}
-			<Button type="submit" variant="secondary">{m.currencies_preset_add()}</Button>
-		</form>
+				</Select>
+				<FormError message={errorFor('preset', null)} />
+				<Button type="submit" variant="secondary" disabled={pending}>
+					{m.currencies_preset_add()}
+				</Button>
+			{/snippet}
+		</Form>
 	</Panel>
 
 	<Panel title={m.currencies_list()}>
 		{#if data.currencies.length === 0}
-			<p class="muted">{m.currencies_none()}</p>
+			<EmptyState message={m.currencies_none()} />
 		{:else}
-			<ul class="list">
+			<DividedList>
 				{#each data.currencies as coin (coin.id)}
-					<li class="list__item">
-						<form class="form" method="POST" action="?/update" use:enhance>
-							<input type="hidden" name="currency_id" value={coin.id} />
-							<label>
-								{m.currencies_edit_named({ name: coin.name })}
-								<input name="name" required maxlength="30" defaultValue={coin.name} />
-							</label>
-							<label>
-								{m.currencies_field_abbreviation()}
-								<input name="abbreviation" maxlength="6" defaultValue={coin.abbreviation} />
-							</label>
-							<label>
-								{m.currencies_field_value()}
-								<input
+					<li>
+						<Form action="?/update">
+							{#snippet children({ pending })}
+								<input type="hidden" name="currency_id" value={coin.id} />
+								<TextInput
+									label={m.currencies_edit_named({ name: coin.name })}
+									name="name"
+									required
+									maxlength={30}
+									defaultValue={coin.name}
+								/>
+								<TextInput
+									label={m.currencies_field_abbreviation()}
+									name="abbreviation"
+									maxlength={6}
+									defaultValue={coin.abbreviation}
+								/>
+								<TextInput
+									label={m.currencies_field_value()}
 									name="value"
 									type="number"
 									inputmode="numeric"
-									min="1"
+									min={1}
 									defaultValue={coin.value}
 									required
 								/>
-							</label>
-							{#if errorFor('update', coin.id) || errorFor('delete', coin.id)}
-								<p class="form-error" role="alert">
-									{errorFor('update', coin.id) ?? errorFor('delete', coin.id)}
-								</p>
-							{/if}
-							<div class="buttons">
-								<Button type="submit" variant="secondary">{m.items_save()}</Button>
-								<Button
-									type="submit"
-									variant="danger"
-									formaction="?/delete"
-									aria-label={m.currencies_delete_named({ name: coin.name })}
-								>
-									{m.items_delete()}
-								</Button>
-							</div>
-						</form>
+								<FormError message={errorFor('update', coin.id) ?? errorFor('delete', coin.id)} />
+								<div class="buttons">
+									<Button type="submit" variant="secondary" disabled={pending}>
+										{m.items_save()}
+									</Button>
+									<ConfirmButton
+										formaction="?/delete"
+										message={m.currencies_delete_confirm({ name: coin.name })}
+										aria-label={m.currencies_delete_named({ name: coin.name })}
+									>
+										{m.items_delete()}
+									</ConfirmButton>
+								</div>
+							{/snippet}
+						</Form>
 					</li>
 				{/each}
-			</ul>
+			</DividedList>
 		{/if}
 	</Panel>
 </div>
@@ -129,30 +142,12 @@
 		}
 	}
 
-	.presets {
+	:global(.presets) {
 		margin-top: var(--space-5);
-	}
-
-	.list {
-		display: grid;
-		gap: var(--space-4);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.list__item {
-		padding-bottom: var(--space-4);
-		border-bottom: 1px solid var(--color-border);
 	}
 
 	.buttons {
 		display: flex;
 		gap: var(--space-3);
-	}
-
-	.muted {
-		margin: 0 0 var(--space-4);
-		color: var(--color-text-muted);
 	}
 </style>

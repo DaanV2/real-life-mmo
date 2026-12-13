@@ -1,5 +1,6 @@
-import { fail, redirect } from '@sveltejs/kit';
-import { homeFor } from '#lib/guards.ts';
+import { formFail } from '#lib/server/actions.ts';
+import { redirect } from '@sveltejs/kit';
+import { homeFor } from '#lib/domain/auth/guards.ts';
 import { findLoginUser, signIn, verifyPassword } from '#lib/server/auth.ts';
 import { formString } from '#lib/server/credentials.ts';
 import type { Actions } from './$types';
@@ -14,7 +15,7 @@ export const actions: Actions = {
 		const user = name && password ? findLoginUser(name, locals.campaign?.id ?? null) : undefined;
 		const valid = user ? await verifyPassword(user.passwordHash, password) : false;
 		if (!user || !valid) {
-			return fail(400, { error: 'invalid_credentials' as const, name });
+			return formFail('invalid_credentials', { name });
 		}
 
 		signIn(cookies, user.id);

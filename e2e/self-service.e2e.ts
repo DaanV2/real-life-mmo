@@ -67,4 +67,18 @@ test('players make items, keep a multi-coin purse and add their own status effec
 	await expect(page.getByRole('button', { name: `Effect: ${effect}` })).toBeVisible();
 	await page.getByRole('button', { name: `Remove ${effect}` }).click();
 	await expect(page.getByRole('button', { name: `Effect: ${effect}` })).toHaveCount(0);
+
+	// Deleting an item they made asks first.
+	const spare = `Spare ${item}`;
+	await page.goto('/inventory');
+	await add.getByText('Make a new item').click();
+	await add.getByLabel('Item name').fill(spare);
+	await add.getByRole('button', { name: 'Create and add' }).click();
+	await page.getByRole('button', { name: spare }).click();
+	await page.getByRole('button', { name: 'Delete item' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+	await expect(page.getByRole('button', { name: spare })).toBeVisible();
+	await page.getByRole('button', { name: 'Delete item' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
+	await expect(page.getByRole('button', { name: spare })).toHaveCount(0);
 });

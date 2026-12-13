@@ -1,6 +1,7 @@
+import type { Outcome } from '#lib/result.ts';
 import { and, desc, eq, or } from 'drizzle-orm';
-import { sortCoins, type CoinType, type Coins } from '#lib/currency.ts';
-import type { InventoryError } from '#lib/inventory.ts';
+import { sortCoins, type CoinType, type Coins } from '#lib/domain/currency/currency.ts';
+import type { InventoryError } from '#lib/domain/inventory/inventory.ts';
 import {
 	canAccept,
 	isFullyAccepted,
@@ -8,7 +9,7 @@ import {
 	type Holdings,
 	type Offer,
 	type TradeSide
-} from '#lib/trade.ts';
+} from '#lib/domain/trade/trade.ts';
 import { findEditableCharacter, listCampaignCharacters } from './characters';
 import { findCurrency, getCoins, listCurrencies, writeCoin } from './currencies';
 import { getDb, type DbExecutor } from './db';
@@ -28,7 +29,7 @@ import { uploadUrl } from './uploads';
 // reading, so the holdings it checks cannot change before it writes (no double spend, even with
 // two trades open or a GM taking an item at the same moment). Failures are returned, not thrown.
 
-type Result = { ok: true } | { ok: false; error: InventoryError };
+type Result = Outcome<InventoryError>;
 const fail = (error: InventoryError): Result => ({ ok: false, error });
 const immediate = { behavior: 'immediate' } as const;
 

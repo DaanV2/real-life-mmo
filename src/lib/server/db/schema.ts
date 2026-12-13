@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
-import type { Ability, Resource } from '#lib/character.ts';
-import type { TemplateBody } from '#lib/templates/custom.ts';
+import type { Ability, Resource } from '#lib/domain/character/character.ts';
+import type { TemplateBody } from '#lib/domain/template/custom.ts';
 import {
 	index,
 	integer,

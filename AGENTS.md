@@ -55,33 +55,51 @@ repo. `docs/PLAN.md` is prettier-ignored on purpose; do not reformat it.
 
 ## Layout and conventions
 
+- **`src/lib` layout**: `domain/<name>/` holds pure rules, parsers, error mappers and their specs
+  (`character`, `chat`, `combat`, `currency`, `inventory`, `scene`, `trade`, `template`, `auth`,
+  `upload`). `platform/` holds cross-cutting runtime helpers (events, nav, theme, sound, feedback, qr,
+  env parsing). `server/` is I/O only. `ui/` is the design system (no domain knowledge).
+  `components/` are app-aware components, grouped by screen (`admin/`,
+  `character/`, `create/`, `display/`, `inventory/`, `shell/`); shared ones sit at its root. Keep route
+  files thin: state and data stay in the page, markup and styles go into components. Put new pure logic in the matching `domain/` folder, with
+  its `*.spec.ts` beside it.
 - `src/hooks.server.ts`: `init` runs migrations and logs LAN URLs at startup. `handle` is
   `sequence(csrf, paraglide, campaign, session, guards)`.
 - **Realtime**: after writing data other people see, call `emit()` from `src/lib/server/events.ts`.
-  Who receives what is decided by `shouldDeliver` in `src/lib/events.ts`. The `(app)` layout opens
+  Who receives what is decided by `shouldDeliver` in `src/lib/platform/events.ts`. The `(app)` layout opens
   one SSE stream (`/api/events`) and calls `invalidate(CHARACTER_DEPENDENCY)`; loads that show
   live data call `depends(CHARACTER_DEPENDENCY)`. Chat events (`chat.message`, `fromUserId` + recipient
   `userId`) reach only those two users and invalidate `CHAT_DEPENDENCY` instead. Forms that stay open while others edit use
   `defaultValue`. Playwright must not wait for `networkidle` in `(app)` pages (the stream never idles).
-- **Uploads**: categories and who may use them are in `src/lib/upload-rules.ts`. The upload page
+- **Uploads**: categories and who may use them are in `src/lib/domain/upload/upload-rules.ts`. The upload page
   posts one file per request to `/api/upload` (portraits use `/api/portrait`); files are served by
   `/uploads/[category]/[file]`. Scenes live in `src/lib/server/scenes.ts` and emit `scene.changed`.
   `/display` loads the party with `listParty()` and reuses `LiveUpdates` for live data.
-- Route guards are pure logic in `src/lib/guards.ts` (unit tested). Add new protected routes there
+- Route guards are pure logic in `src/lib/domain/auth/guards.ts` (unit tested). Add new protected routes there
   (`PUBLIC_ROUTES`, `ROLE_ROUTES`), not in individual pages.
 - Roles: `gm`, `player`, `display`. `locals.user` is `{ id, username, role } | null`.
+- **Actions and results**: in `+page.server.ts` use `requireGm`, `requirePlayer` and `requireCampaign`
+  from `#lib/server/actions.ts` instead of re-checking `locals`, and return failures with
+  `formFail(code, echoedFields?, status = 400)` (it builds `{ ...fields, error }` and keeps literal
+  types, so no `as const`). Parsers and server writes return `Result<T, E>` / `Outcome<E>` from
+  `#lib/result.ts` (`{ ok: true, value }` or `{ ok: false, error }`); do not invent new shapes.
 - Route groups: `(auth)` holds setup/login/signup (centered card), and `(app)` holds the shell
   (bottom tab bar under 768px, side nav above). `/display` and `/logout` sit outside both groups.
-  The nav items live in `src/lib/nav.ts`.
+  The nav items live in `src/lib/platform/nav.ts`.
 - **Database**: edit `src/lib/server/db/schema.ts`, then run `npm run db:generate` and commit the new
   `drizzle/*.sql` and `drizzle/meta/*`. Never edit an existing migration. Migrations apply
   automatically at startup from `./drizzle` (relative to cwd, or `MIGRATIONS_DIR`). Use `getDb()`.
   Never open the DB at module top level, because the build imports server modules.
 - **Currency and items**: a campaign has coin types (`currencies`, seeded with "Gold" by `insertCampaign`);
   balances are `character_coins` and trade offers `trade_coin_offers`, always `currency id -> amount`
-  (`#lib/currency.ts`). Players may create items (`items.createdBy`) and edit or delete only their own
-  while nobody else holds or offers them; the check lives in `canPlayerEditItem` and runs inside the
-  write transaction in `server/items.ts`. Every action taking an item or currency id must check it
+  (`#lib/domain/currency/currency.ts`). Players may create items (`items.createdBy`) and edit or delete only their own
+  while nobody else holds them or offers them in an open trade (changing or deleting an offered item
+  unlocks both sides, via `unlockTradesWith`); the check lives in `canPlayerEditItem` and runs inside the
+  write transaction in `server/items/catalogue.ts`.
+- **Large server modules** are folders behind a re-export file: `server/combat/` (encounter, turns, log)
+  and `server/items/` (catalogue, inventory, equipment). Import `server/combat.ts` / `server/items.ts`.
+  Server specs run against an in-memory database (see `server/trades.spec.ts`); add one with each new
+  write rule. Every action taking an item or currency id must check it
   belongs to `locals.campaign`.
 - **Auth**: passwords use argon2 (`hashPassword`/`verifyPassword`). The session token lives only in
   the cookie, and the DB stores its SHA-256. The cookie is `httpOnly`, `sameSite: 'lax'`,
@@ -102,10 +120,21 @@ repo. `docs/PLAN.md` is prettier-ignored on purpose; do not reformat it.
   `prefers-reduced-motion`. Review layout changes with `npm run screenshots` (every device, both
   themes, fails on sideways overflow).
 - **Motion and sound**: animate with `pop` from `src/lib/ui/motion.ts` or CSS keyframes (tokens.css
-  zeroes CSS animations under reduced motion). Sounds are named in `src/lib/feedback.ts`
-  and played with `play()` from `#lib/sound.svelte.ts`; they are off until the device opts in.
+  zeroes CSS animations under reduced motion). Sounds are named in `src/lib/platform/feedback.ts`
+  and played with `play()` from `#lib/platform/sound.svelte.ts`; they are off until the device opts in.
 - Svelte 5 runes only (`$state`, `$derived`, `$props`, snippets, `onclick=`); runes mode is forced.
 - Inputs pre-filled from a form action result use `defaultValue={form?.x}`, not `value=`: `value` is re-applied on hydration and wipes what a player already typed on a slow phone.
+- **Forms**: build them from the UI kit, not raw markup. `Form` (`use:enhance`, `pending` state, `reset`),
+  `TextInput`, `TextArea`, `Select`, `Checkbox` (label + control + optional `hint` / `error`, wired with
+  `aria-describedby`), `Field` for custom controls, `FormError` for the form-level `role="alert"`. A
+  destructive action uses `ConfirmButton` (`#lib/components/ConfirmButton.svelte`, a native `<dialog>`)
+  inside a `Form`. Classes passed to `Form` need `:global()` in the page style. `Form` without `action` posts to the default action; `bare` drops the stacked
+  layout for button rows and inline fields (compact inline inputs stay raw, with an `aria-label`). Only
+  `/logout` and the template editor still use raw forms or controls.
+- **Display atoms**: before writing page CSS, use `PageHeader` (back link, `h1`, intro), `Badge`
+  (`solid` / `outline` / `neutral`), `Chip` and `IconTile` (picture with first-letter fallback),
+  `EmptyState`, `DividedList` and `QrCode` from the UI kit. Secondary text is the global `.muted`; do not
+  redefine it in a page. A class passed to a component needs `:global()` in the page style.
 - Put pure logic in plain `.ts` modules with a `*.spec.ts` next to them, and keep `.svelte` files
   thin. Keep `$app/*` imports out of unit-tested modules; pass values in as arguments.
 - Shared component prop types go in `src/lib/ui/types.ts`, not in `<script module>`, because ESLint's

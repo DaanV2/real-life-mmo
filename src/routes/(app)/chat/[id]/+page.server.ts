@@ -1,6 +1,7 @@
-import { error, fail } from '@sveltejs/kit';
-import { parseChatBody } from '#lib/chat.ts';
-import { CHAT_DEPENDENCY } from '#lib/events.ts';
+import { formFail } from '#lib/server/actions.ts';
+import { error } from '@sveltejs/kit';
+import { parseChatBody } from '#lib/domain/chat/chat.ts';
+import { CHAT_DEPENDENCY } from '#lib/platform/events.ts';
 import {
 	findContact,
 	listConversation,
@@ -34,7 +35,7 @@ export const actions: Actions = {
 	send: async ({ request, locals, params }) => {
 		const { user, campaign, contact } = target(locals, params.id);
 		const result = parseChatBody(formString(await request.formData(), 'body'));
-		if (!result.ok) return fail(400, { error: result.error });
+		if (!result.ok) return formFail(result.error);
 		sendMessage(campaign.id, user.id, contact.id, result.body);
 		return { success: true };
 	}

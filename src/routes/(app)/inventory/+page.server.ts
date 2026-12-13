@@ -1,13 +1,13 @@
-import { error, fail } from '@sveltejs/kit';
-import { parseAmount } from '#lib/currency.ts';
-import { CHARACTER_DEPENDENCY } from '#lib/events.ts';
+import { formFail, requirePlayer } from '#lib/server/actions.ts';
+import { parseAmount } from '#lib/domain/currency/currency.ts';
+import { CHARACTER_DEPENDENCY } from '#lib/platform/events.ts';
 import {
 	parseItem,
 	parseItemIcon,
 	parseQuantity,
 	type InventoryError,
 	type ItemInput
-} from '#lib/inventory.ts';
+} from '#lib/domain/inventory/inventory.ts';
 import { getCoins, listCurrencies, setCoin } from '#lib/server/currencies.ts';
 import { formString } from '#lib/server/credentials.ts';
 import {
@@ -40,16 +40,10 @@ export const load: PageServerLoad = async ({ locals, depends }) => {
 	};
 };
 
-/** Players manage their own backpack and the shared item library. */
-function player(locals: App.Locals) {
-	if (locals.user?.role !== 'player' || !locals.campaign) error(403, 'Players only');
-	return { userId: locals.user.id, campaignId: locals.campaign.id };
-}
-
 type Outcome = { ok: true } | { ok: false; error: InventoryError };
 
 function done(action: string, result: Outcome, itemId: string | null = null) {
-	return result.ok ? { action, success: true } : fail(400, { action, itemId, error: result.error });
+	return result.ok ? { action, success: true } : formFail(result.error, { action, itemId });
 }
 
 /** Name, description and the chosen icon (which must be an uploaded item icon). */
@@ -67,7 +61,9 @@ async function parseItemForm(
 export const actions: Actions = {
 	// Owners mark their own stacks as worn or wielded; it is a label, not a game rule.
 	equip: async ({ request, locals }) => {
-		const { userId, campaignId } = player(locals);
+		const { user, campaign } = requirePlayer(locals);
+		const userId = user.id;
+		const campaignId = campaign.id;
 		const data = await request.formData();
 		const result = setEquipped(
 			campaignId,
@@ -77,17 +73,19 @@ export const actions: Actions = {
 		);
 		return result.ok
 			? { action: 'equip', success: true }
-			: fail(400, { action: 'equip', itemId: null, error: result.error });
+			: formFail(result.error, { action: 'equip', itemId: null });
 	},
 
 	// A brand-new item goes into the shared library and into the creator's backpack.
 	create: async ({ request, locals }) => {
-		const { userId, campaignId } = player(locals);
+		const { user, campaign } = requirePlayer(locals);
+		const userId = user.id;
+		const campaignId = campaign.id;
 		const data = await request.formData();
 		const name = formString(data, 'name');
 		const description = formString(data, 'description');
 		const retry = (code: InventoryError) =>
-			fail(400, { action: 'create', itemId: null, error: code, name, description });
+			formFail(code, { action: 'create', itemId: null, name, description });
 		const quantity = parseQuantity(formString(data, 'quantity') || '1');
 		if (!quantity.ok) return retry(quantity.error);
 		const parsed = await parseItemForm(data);
@@ -99,7 +97,9 @@ export const actions: Actions = {
 
 	// Pick an existing library item and put some in the backpack.
 	add: async ({ request, locals }) => {
-		const { userId, campaignId } = player(locals);
+		const { user, campaign } = requirePlayer(locals);
+		const userId = user.id;
+		const campaignId = campaign.id;
 		const data = await request.formData();
 		const quantity = parseQuantity(formString(data, 'quantity') || '1');
 		if (!quantity.ok) return done('add', quantity);
@@ -110,7 +110,9 @@ export const actions: Actions = {
 
 	// Sets the stack size; 0 removes the item from the backpack (the library keeps it).
 	quantity: async ({ request, locals }) => {
-		const { userId, campaignId } = player(locals);
+		const { user, campaign } = requirePlayer(locals);
+		const userId = user.id;
+		const campaignId = campaign.id;
 		const data = await request.formData();
 		const itemId = formString(data, 'item_id');
 		const quantity = parseQuantity(formString(data, 'quantity'), 0);
@@ -120,7 +122,9 @@ export const actions: Actions = {
 
 	// Only the player who made an item may change it, and only while nobody else holds it.
 	update: async ({ request, locals }) => {
-		const { userId, campaignId } = player(locals);
+		const { user, campaign } = requirePlayer(locals);
+		const userId = user.id;
+		const campaignId = campaign.id;
 		const data = await request.formData();
 		const itemId = formString(data, 'item_id');
 		const parsed = await parseItemForm(data);
@@ -129,14 +133,18 @@ export const actions: Actions = {
 	},
 
 	delete: async ({ request, locals }) => {
-		const { userId, campaignId } = player(locals);
+		const { user, campaign } = requirePlayer(locals);
+		const userId = user.id;
+		const campaignId = campaign.id;
 		const itemId = formString(await request.formData(), 'item_id');
 		return done('delete', deleteItem(campaignId, itemId, userId), itemId);
 	},
 
 	// Players keep their own purse, like the rest of the backpack.
 	coin: async ({ request, locals }) => {
-		const { userId, campaignId } = player(locals);
+		const { user, campaign } = requirePlayer(locals);
+		const userId = user.id;
+		const campaignId = campaign.id;
 		const data = await request.formData();
 		const amount = parseAmount(formString(data, 'amount'));
 		if (!amount.ok) return done('coin', amount);

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { initSound, setSoundEnabled, sound } from '#lib/sound.svelte.ts';
+	import { initSound, setSoundEnabled, sound } from '#lib/platform/sound.svelte.ts';
 	import Icon from './Icon.svelte';
 
 	interface Props {

@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { MIME_BY_EXT, type ImageType } from '#lib/image-type.ts';
+import { MIME_BY_EXT, type ImageType } from '#lib/domain/upload/image-type.ts';
 import { isSafeFileName, isUploadCategory, readUpload } from '#lib/server/uploads.ts';
 import type { RequestHandler } from './$types';
 

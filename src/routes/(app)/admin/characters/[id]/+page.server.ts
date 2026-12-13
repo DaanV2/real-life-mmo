@@ -1,6 +1,6 @@
 import { error, fail } from '@sveltejs/kit';
-import { parseEffect, parseSheetEdit } from '#lib/character.ts';
-import { CHARACTER_DEPENDENCY } from '#lib/events.ts';
+import { parseEffect, parseSheetEdit } from '#lib/domain/character/character.ts';
+import { CHARACTER_DEPENDENCY } from '#lib/platform/events.ts';
 import { formString } from '#lib/server/credentials.ts';
 import {
 	adjustCharacterResource,

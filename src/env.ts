@@ -1,5 +1,5 @@
 import { defineEnvVars } from '@sveltejs/kit/env';
-import { optionalString, positiveInt } from './lib/env-parse';
+import { optionalString, positiveInt } from './lib/platform/env-parse';
 
 // Server configuration, read when the app starts (not at build time).
 // Import values from `$app/env/private` in server code.

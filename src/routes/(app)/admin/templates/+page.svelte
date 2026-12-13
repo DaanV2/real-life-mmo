@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { m } from '#lib/paraglide/messages.js';
-	import { templateErrorMessage } from '#lib/template-errors.ts';
-	import { Button, Panel } from '#lib/ui/index.ts';
+	import { templateErrorMessage } from '#lib/domain/template/errors.ts';
+	import ConfirmButton from '#lib/components/ConfirmButton.svelte';
+	import { DividedList, EmptyState, Form, FormError, PageHeader, Panel } from '#lib/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -14,17 +14,20 @@
 
 <svelte:head><title>{m.tpl_title()} · {m.app_name()}</title></svelte:head>
 
-<p><a href={resolve('/(app)/admin')}>{m.admin_back_to_admin()}</a></p>
-<h1>{m.tpl_title()}</h1>
-<p class="intro">{m.tpl_intro()}</p>
+<PageHeader
+	title={m.tpl_title()}
+	backHref={resolve('/(app)/admin')}
+	backLabel={m.admin_back_to_admin()}
+	intro={m.tpl_intro()}
+/>
 
 <Panel title={m.tpl_title()}>
 	{#if data.templates.length === 0}
-		<p class="muted">{m.tpl_none()}</p>
+		<EmptyState message={m.tpl_none()} />
 	{:else}
-		<ul class="list">
+		<DividedList>
 			{#each data.templates as template (template.id)}
-				<li class="list__item">
+				<li>
 					<div class="list__head">
 						<strong>{template.name}</strong>
 						<span class="muted">
@@ -38,49 +41,26 @@
 						>
 							{m.admin_edit()}
 						</a>
-						<form method="POST" action="?/delete" use:enhance>
+						<Form action="?/delete" bare>
 							<input type="hidden" name="template_id" value={template.id} />
-							<Button
-								type="submit"
-								variant="danger"
+							<ConfirmButton
+								formaction="?/delete"
+								message={m.tpl_delete_confirm({ name: template.name })}
 								aria-label={m.tpl_delete_named({ name: template.name })}
 							>
 								{m.tpl_delete()}
-							</Button>
-						</form>
+							</ConfirmButton>
+						</Form>
 					</div>
-					{#if errorFor(template.id)}
-						<p class="form-error" role="alert">{errorFor(template.id)}</p>
-					{/if}
+					<FormError message={errorFor(template.id)} />
 				</li>
 			{/each}
-		</ul>
+		</DividedList>
 	{/if}
 	<p class="new"><a href={resolve('/(app)/admin/templates/new')}>{m.tpl_new()}</a></p>
 </Panel>
 
 <style>
-	.intro,
-	.muted {
-		margin: 0;
-		color: var(--color-text-muted);
-	}
-
-	.list {
-		display: grid;
-		gap: var(--space-4);
-		margin: 0 0 var(--space-4);
-		padding: 0;
-		list-style: none;
-	}
-
-	.list__item {
-		display: grid;
-		gap: var(--space-2);
-		padding-bottom: var(--space-4);
-		border-bottom: 1px solid var(--color-border);
-	}
-
 	.list__head {
 		display: grid;
 	}
@@ -93,6 +73,6 @@
 	}
 
 	.new {
-		margin: 0;
+		margin: var(--space-4) 0 0;
 	}
 </style>
