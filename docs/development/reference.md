@@ -36,6 +36,7 @@ Master account. After that, players register at `/signup` and log in at `/login`
 | `npm run test:unit`      | Vitest (unit tests in `src/**/*.spec.ts`)                            |
 | `npm run test:e2e`       | Playwright (phone / tablet / laptop projects against `node build`)   |
 | `npm run screenshots`    | Design review: demo table, every page on 9 devices in light and dark |
+| `npm run demo`           | Regenerate the README images and reel in `docs/images/demo/`         |
 | `npm test`               | Unit + e2e                                                           |
 | `npm run db:generate`    | Generate a new migration in `drizzle/` from the schema               |
 | `npm run db:studio`      | Browse the database with Drizzle Studio                              |
@@ -81,7 +82,7 @@ src/
 messages/en.json       UI strings (Paraglide)
 drizzle/               generated migrations (commit them; never edit old ones)
 e2e/                   Playwright tests
-e2e-screens/           screenshot harness (seeds a demo table, photographs every page)
+e2e-screens/           screenshot harness (seeds a demo table, photographs every page) and README demo
 scripts/               package-bundle.mjs, reset-data.mjs
 docs/                  documentation (index: docs/README.md)
 ```

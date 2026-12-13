@@ -4,6 +4,26 @@ A local-network web app that gives tabletop players an MMO/RPG-style game UI for
 combat, inventory, trade and chat, plus a party board for the TV. Dice stay physical. It runs on one
 laptop at the table, is reached from phones over your Wi-Fi, and works fully offline.
 
+<p align="center">
+  <img src="docs/images/demo/reel.png" width="800" alt="A short tour: the TV party board, a player's character sheet, inventory, combat, trade and chat on a phone, and the Game Master's admin and initiative pages">
+</p>
+
+## What it looks like
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/demo/tv-light.png">
+  <img src="docs/images/demo/tv-dark.png" alt="The TV party board: the current scene, every character's health and effects, the turn order and a QR code to join">
+</picture>
+
+The TV shows the party. Each player has their own sheet on their phone, and the Game Master runs
+the campaign from a laptop.
+
+| Character sheet                                                                               | Inventory                                                                               | Combat                                                                                 |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| <img src="docs/images/demo/phone-character.png" width="240" alt="Character sheet on a phone"> | <img src="docs/images/demo/phone-inventory.png" width="240" alt="Inventory on a phone"> | <img src="docs/images/demo/phone-combat.png" width="240" alt="Combat view on a phone"> |
+
+<img src="docs/images/demo/gm-admin.png" alt="The Game Master's admin page on a laptop">
+
 ## Get it running
 
 Pick one. Each takes a few minutes and is explained step by step in

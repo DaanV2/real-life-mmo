@@ -57,6 +57,11 @@ coins, a scene, a fight, chat, a trade) and saves a PNG of every page on phone, 
 sizes (portrait and landscape, light and dark) to `screenshots/<device>-<theme>/`. It fails when a
 page scrolls sideways. Open the PNGs and look at them; the folder is git-ignored.
 
+Changed a screen the README shows? `npm run demo` seeds the same demo table and rewrites the
+committed images in `docs/images/demo/`: the TV board in both themes, three phone screens, the GM
+admin page and `reel.png`, an animated PNG tour with captions. Look at them, then commit them with
+your change.
+
 ## 5. Make a change
 
 1. Create a branch: `git switch -c feat/my-change`.
