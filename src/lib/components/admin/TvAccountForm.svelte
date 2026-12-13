@@ -12,7 +12,7 @@
 </script>
 
 <Panel title={m.admin_tv_account()}>
-	<p class="active__meta">{m.admin_tv_account_hint()}</p>
+	<p class="hint">{m.admin_tv_account_hint()}</p>
 	<Form action="?/createDisplay">
 		{#snippet children({ pending })}
 			<TextInput label={m.field_username()} name="username" required autocomplete="off" />
@@ -40,8 +40,8 @@
 </Panel>
 
 <style>
-	.active__meta {
-		margin: 0;
+	.hint {
+		margin: 0 0 var(--space-3);
 		font-size: var(--text-sm);
 		color: var(--color-text-muted);
 	}
