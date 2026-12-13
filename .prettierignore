@@ -18,9 +18,6 @@ bun.lockb
 # Miscellaneous
 /static/
 
-# Project plan is kept verbatim
-/docs/PLAN.md
-
 # Release bundles
 /dist/
 CHANGELOG.md

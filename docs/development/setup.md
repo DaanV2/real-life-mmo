@@ -1,7 +1,7 @@
 # Development setup
 
-A first-time walkthrough from clone to pull request. For scripts, layout and testing details see
-[DEVELOPMENT.md](../DEVELOPMENT.md); for code conventions see [AGENTS.md](../../AGENTS.md).
+A first-time walkthrough from clone to pull request. For scripts and testing details see
+[Development reference](reference.md); for how to write code here see [Conventions](conventions.md).
 
 ## 1. Install prerequisites
 
@@ -60,7 +60,7 @@ page scrolls sideways. Open the PNGs and look at them; the folder is git-ignored
 ## 5. Make a change
 
 1. Create a branch: `git switch -c feat/my-change`.
-2. Follow the conventions in [AGENTS.md](../../AGENTS.md): `#lib` imports, Svelte 5 runes, UI-kit
+2. Follow the [Conventions](conventions.md): `#lib` imports, Svelte 5 runes, UI-kit
    tokens, strings in `messages/en.json`, pure logic in `.ts` with a `*.spec.ts`.
 3. Changing the database? Edit `src/lib/server/db/schema.ts`, run `npm run db:generate`, and commit
    the generated `drizzle/` files.
@@ -73,19 +73,23 @@ page scrolls sideways. Open the PNGs and look at them; the folder is git-ignored
 PRs are squash-merged and the **title becomes the commit message**, so it must follow
 [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `chore:`...).
 CI runs lint, type check, unit and e2e tests, build and a Docker build. See
-[RELEASING.md](../RELEASING.md).
+[Releasing](releasing.md).
 
 ## Which doc do I update?
 
-| You changed...                              | Update                                               |
-| ------------------------------------------- | ---------------------------------------------------- |
-| Install, run or upgrade steps for hosts     | [hosting-a-game.md](hosting-a-game.md)               |
-| What players see or do when joining         | [joining-as-a-player.md](joining-as-a-player.md)     |
-| Scripts, layout, testing, tooling           | [DEVELOPMENT.md](../DEVELOPMENT.md)                  |
-| Env vars, runtime files, data, CSRF/cookies | [DEPLOYMENT.md](../DEPLOYMENT.md) and `.env.example` |
-| CI, labels, release or packaging            | [RELEASING.md](../RELEASING.md)                      |
-| Scope, roles, routes, data model            | [PLAN.md](../PLAN.md) (do not reformat it)           |
-| A convention agents must follow             | [AGENTS.md](../../AGENTS.md)                         |
+Docs are part of the change. Write what is true now; planned work goes only in the roadmap.
+
+| You changed...                              | Update                                                          |
+| ------------------------------------------- | --------------------------------------------------------------- |
+| Install, run or upgrade steps for hosts     | [Hosting a game](../guides/hosting-a-game.md)                   |
+| What the GM does during play                | [Running a game](../guides/running-a-game.md)                   |
+| What players see or do                      | [Joining as a player](../guides/joining-as-a-player.md)         |
+| Env vars, runtime files, data, CSRF/cookies | [Deployment](../deployment.md), `.env.example` and `src/env.ts` |
+| Scripts, tooling, testing                   | [Development reference](reference.md) and this guide            |
+| Routes, roles, data model, events           | [Architecture](architecture.md)                                 |
+| A code convention or the folder layout      | [Conventions](conventions.md)                                   |
+| CI, labels, release or packaging            | [Releasing](releasing.md)                                       |
+| Planned work or a known issue               | [Roadmap](../roadmap.md)                                        |
 
 ## Troubleshooting
 
