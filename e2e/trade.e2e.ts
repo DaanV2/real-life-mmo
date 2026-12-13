@@ -1,5 +1,11 @@
-import { expect, test } from '@playwright/test';
-import { createCharacter, joinAsCharacter, logInAsGm, readInviteCode } from './fixtures';
+import {
+	expect,
+	test,
+	createCharacter,
+	joinAsCharacter,
+	logInAsGm,
+	readInviteCode
+} from './fixtures';
 
 test('GM gives an item and two players trade it', async ({ page, browser }, testInfo) => {
 	const tag = `${testInfo.project.name} ${testInfo.retry}${testInfo.repeatEachIndex}`;

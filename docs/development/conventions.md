@@ -135,6 +135,11 @@ Every user-facing string goes in `messages/en.json` and is used as `m.key()`
 ## Tests
 
 - Playwright must not wait for `networkidle` on `(app)` pages: the SSE stream never idles.
+- E2E specs import `test` and `expect` from `e2e/fixtures.ts`, not `@playwright/test`. Its `test`
+  closes every context a test opens with `browser.newContext()`; left open, their streams reload on
+  every server event and slow the rest of the run.
+- The e2e suite runs with `reducedMotion: 'reduce'` (set in `playwright.config.ts`), so the background
+  animation does not eat a GPU-less CI runner's CPU. Assert end states, not animations.
 - Review layout changes with `npm run screenshots` (every device, both themes; fails on sideways
   overflow).
 
