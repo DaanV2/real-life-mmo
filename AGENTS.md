@@ -39,6 +39,7 @@ npm run check          # svelte-kit sync && svelte-check
 npm run test:unit      # vitest run
 npm run test:e2e       # playwright test (builds, runs `node build` on :4173 with a temp DATA_DIR)
 npm run screenshots    # every page on 9 devices x light/dark into ./screenshots; fails on sideways overflow
+npm run demo           # regenerate the committed README images and reel in docs/images/demo/
 npm run build          # output: build/
 npm run db:generate    # after editing src/lib/server/db/schema.ts
 ```

@@ -3,7 +3,7 @@ import { deflateSync } from 'node:zlib';
 // Synthetic images for the screenshot seed: real PNGs (the upload endpoints check magic bytes),
 // generated here so no photo ever ends up in a review screenshot.
 
-function crc32(buf: Buffer): number {
+export function crc32(buf: Buffer): number {
 	let c = ~0;
 	for (const byte of buf) {
 		c ^= byte;
@@ -12,7 +12,7 @@ function crc32(buf: Buffer): number {
 	return ~c >>> 0;
 }
 
-function chunk(type: string, data: Buffer): Buffer {
+export function chunk(type: string, data: Buffer): Buffer {
 	const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
 	const out = Buffer.alloc(body.length + 8);
 	out.writeUInt32BE(data.length, 0);

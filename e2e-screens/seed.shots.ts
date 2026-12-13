@@ -94,15 +94,15 @@ test('seed the demo table', async ({ browser, page: gm }) => {
 	}
 
 	// Scene, shown on screen.
-	await gm.goto('/admin/scenes');
+	await gm.goto('/admin/scenes/new');
 	const scene = gm.getByRole('region', { name: 'New scene' });
 	await scene.getByLabel('Title').fill('The Moonlit Harbour');
 	await scene
 		.getByLabel('Flavour text')
 		.fill('Lanterns sway over black water. Something rings a bell below.');
 	await scene.getByLabel('Background').selectOption({ index: 1 });
-	await scene.getByRole('button', { name: 'Create scene' }).click();
-	await gm.getByRole('button', { name: 'Show The Moonlit Harbour on screen' }).click();
+	await scene.getByRole('button', { name: 'Create and show on TV' }).click();
+	await expect(gm.getByRole('row', { name: /The Moonlit Harbour/ })).toBeVisible();
 
 	// TV account.
 	await gm.goto('/admin');
