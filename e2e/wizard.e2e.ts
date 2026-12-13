@@ -1,5 +1,10 @@
-import { expect, test } from '@playwright/test';
-import { expectNoHorizontalScroll, joinAsCharacter, readInviteCode } from './fixtures';
+import {
+	expect,
+	test,
+	expectNoHorizontalScroll,
+	joinAsCharacter,
+	readInviteCode
+} from './fixtures';
 
 // A 1×1 PNG, enough for the browser to decode, crop and re-encode.
 const PNG = Buffer.from(

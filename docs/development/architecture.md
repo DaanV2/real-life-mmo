@@ -97,6 +97,7 @@ rows per campaign, stored as kind + data and translated on display.
 | `/admin/items`, `/admin/currencies`     | GM                          | Item library; coin types (with D&D and Daggerheart presets)                                   |
 | `/admin/scenes`, `/new`, `/[id]`        | GM                          | Scene list with preview and show-on-TV; edit pages with live preview                          |
 | `/admin/trades`                         | GM                          | Read-only live list of open trades                                                            |
+| `/admin/data`, `…/export`               | GM                          | Export a campaign (JSON) or its items (CSV), and import them                                  |
 | `/display`                              | TV, GM                      | 16:9 party board: scene, party resources and effects, equipped items, initiative, join QR     |
 | `/logout`                               | everyone                    | Sign out                                                                                      |
 | `/uploads/[category]/[file]`            | signed in                   | Serves uploaded images                                                                        |
@@ -163,6 +164,18 @@ Abilities live on the character. Uploaded files are only on disk, in `DATA_DIR/u
   is GM-only.
 - **Chat.** Plain text, at most 1000 characters, no editing or deleting. The TV account cannot
   chat. Opening a conversation marks it read.
+
+## Export and import
+
+`/admin/data` saves one campaign as a versioned JSON document (`format: real-life-mmo`,
+`version: 1`): name, sign-up mode, hidden TV panels, rule template (custom ones embedded), coin
+types, items, status effects and scenes, plus optionally the characters (sheet, inventory, coins,
+effects, argon2 password hash) and the referenced images as base64. Records refer to each other by
+name, not id. Import validates the whole file, then creates a **new** campaign in one transaction;
+characters named like a staff account are skipped. Sessions, staff accounts, chat, trades,
+encounters and the combat log are not in the file. The item library also round-trips as CSV.
+
+Format and validation: `src/lib/domain/transfer/`; reading and writing: `src/lib/server/transfer.ts`.
 
 ## Realtime
 

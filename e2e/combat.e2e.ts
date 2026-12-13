@@ -1,5 +1,11 @@
-import { expect, test } from '@playwright/test';
-import { createCharacter, joinAsCharacter, logInAsGm, readInviteCode } from './fixtures';
+import {
+	expect,
+	test,
+	createCharacter,
+	joinAsCharacter,
+	logInAsGm,
+	readInviteCode
+} from './fixtures';
 
 test('GM runs spotlight and ordered fights; effects count down and everyone follows live', async ({
 	browser

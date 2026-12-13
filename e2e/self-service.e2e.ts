@@ -1,5 +1,11 @@
-import { expect, test } from '@playwright/test';
-import { createCharacter, joinAsCharacter, logInAsGm, readInviteCode } from './fixtures';
+import {
+	expect,
+	test,
+	createCharacter,
+	joinAsCharacter,
+	logInAsGm,
+	readInviteCode
+} from './fixtures';
 
 test('players make items, keep a multi-coin purse and add their own status effects', async ({
 	browser

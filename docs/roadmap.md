@@ -21,6 +21,8 @@ combat, inventory and trade, chat, animations and sound. What is left is the 1.0
 - **Change-making** between coins. Trades and purses never convert between coin types.
 - **Reordering rows** in the custom rule-system editor.
 - **NPC details** in combat: NPCs are a name and an initiative number, with no HP or effects.
+- **More export formats**: YAML, CSV for anything but items, and merging a file into an existing
+  campaign. Import always creates a new campaign.
 - **Dice and rule-aware action costs**: out of scope for now; dice stay physical.
 
 ## Known issues

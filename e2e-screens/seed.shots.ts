@@ -102,7 +102,9 @@ test('seed the demo table', async ({ browser, page: gm }) => {
 		.fill('Lanterns sway over black water. Something rings a bell below.');
 	await scene.getByLabel('Background').selectOption({ index: 1 });
 	await scene.getByRole('button', { name: 'Create and show on TV' }).click();
-	await expect(gm.getByRole('row', { name: /The Moonlit Harbour/ })).toBeVisible();
+	await expect(
+		gm.getByRole('row', { name: /The Moonlit Harbour/ }).getByText('On screen')
+	).toBeVisible();
 
 	// TV account.
 	await gm.goto('/admin');

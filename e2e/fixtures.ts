@@ -1,4 +1,28 @@
-import { expect, type Browser, type Page } from '@playwright/test';
+import { test as base, expect, type Browser, type Page } from '@playwright/test';
+
+export { expect };
+
+/**
+ * Playwright closes only the contexts behind its own `page` and `context` fixtures. Contexts a test
+ * opens with `browser.newContext()` would stay open until the worker's browser closes, and each of
+ * their pages keeps a live-update stream that reloads data on every server event. Dozens of them
+ * pile up over a run and slow every later test, so close them when each test ends.
+ */
+export const test = base.extend<{ closeExtraContexts: void }>({
+	closeExtraContexts: [
+		async ({ browser }, use) => {
+			const before = new Set(browser.contexts());
+			await use();
+			await Promise.all(
+				browser
+					.contexts()
+					.filter((c) => !before.has(c))
+					.map((c) => c.close())
+			);
+		},
+		{ auto: true }
+	]
+});
 
 export const GM = { username: 'gamemaster', password: 'dragon-hoard-42' };
 export const CAMPAIGN = { name: 'The Lost Server', template: 'Daggerheart' };
@@ -18,13 +42,17 @@ export async function logInAsGm(page: Page) {
 /** Reads the active campaign's invite code from the admin page, in a separate GM session. */
 export async function readInviteCode(browser: Browser): Promise<string> {
 	const context = await browser.newContext();
-	const page = await context.newPage();
-	await logInAsGm(page);
-	const code = await page
-		.getByRole('region', { name: 'Active campaign' })
-		.getByRole('status', { name: 'Invite code' })
-		.textContent();
-	return code!.trim();
+	try {
+		const page = await context.newPage();
+		await logInAsGm(page);
+		const code = await page
+			.getByRole('region', { name: 'Active campaign' })
+			.getByRole('status', { name: 'Invite code' })
+			.textContent();
+		return code!.trim();
+	} finally {
+		await context.close();
+	}
 }
 
 /** Signs up a character through the TV QR link (/join?code=...). */

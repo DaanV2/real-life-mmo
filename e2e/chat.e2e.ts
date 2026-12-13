@@ -1,5 +1,11 @@
-import { expect, test } from '@playwright/test';
-import { createCharacter, joinAsCharacter, logInAsGm, readInviteCode } from './fixtures';
+import {
+	expect,
+	test,
+	createCharacter,
+	joinAsCharacter,
+	logInAsGm,
+	readInviteCode
+} from './fixtures';
 
 test('chat messages arrive live with an unread badge, and only for the two participants', async ({
 	page,

@@ -8,14 +8,15 @@ const config = defineConfig({
 	testMatch: '**/*.e2e.ts',
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 2 : 0,
-	// The multi-user specs (trade, gear, templates) run close to the 30s default on a CI runner.
-	timeout: 60_000,
 	// Specs share one database and campaign (active scene, sign-up mode, active campaign), so they
 	// must not run in parallel.
 	workers: 1,
 	reporter: [['html', {}], ['list']],
 	use: {
 		baseURL: `http://localhost:${PORT}`,
+		// Stops the endless background animation: under blurred glass panels it keeps the CPU busy
+		// repainting, and CI runners have no GPU. tokens.css zeroes CSS animations under reduced motion.
+		reducedMotion: 'reduce',
 		trace: 'on-first-retry',
 		screenshot: 'only-on-failure'
 	},
