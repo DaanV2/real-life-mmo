@@ -20,6 +20,7 @@ const GM_PAGES = [
 	'admin/currencies',
 	'admin/items',
 	'admin/trades',
+	'admin/data',
 	'admin/scenes',
 	'admin/templates',
 	'initiative',

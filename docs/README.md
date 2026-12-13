@@ -3,7 +3,7 @@
 ## Playing
 
 - [Hosting a game](guides/hosting-a-game.md): install and start the server, get phones connected,
-  first-time setup, back up and upgrade.
+  first-time setup, back up and upgrade, export and import.
 - [Running a game](guides/running-a-game.md): the Game Master's tools during play: characters,
   rule systems, scenes, items and coins, the TV board, fights.
 - [Joining as a player](guides/joining-as-a-player.md): what players do on their phone.

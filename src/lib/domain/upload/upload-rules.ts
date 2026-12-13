@@ -10,6 +10,13 @@ export type UploadCategory = (typeof UPLOAD_CATEGORIES)[number];
 
 type UploadRole = 'gm' | 'player' | 'display';
 
+/** Names we generate ourselves: random hex + known extension. Anything else is rejected. */
+const FILE_NAME = /^[a-z0-9-]+\.(png|jpg|webp|gif)$/;
+
+export function isSafeFileName(name: string): boolean {
+	return FILE_NAME.test(name);
+}
+
 /** Categories shown on the upload page, in display order, per role. */
 export function uploadCategoriesFor(role: UploadRole): UploadCategory[] {
 	// Portraits belong to a character sheet, so only players upload them (see /api/portrait).

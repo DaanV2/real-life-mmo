@@ -59,6 +59,11 @@ Everything that matters lives in `DATA_DIR` (default `./data`): the SQLite datab
 file per request, so `MAX_UPLOAD_MB`/`BODY_SIZE_LIMIT` apply per file. Back up that folder to keep your campaign; delete it to start fresh. Stop the
 server before copying it, or copy the whole folder while idle, so the database is consistent.
 
+The GM can also export a single campaign as a file from **Admin > Import and export** (see
+[Hosting a game](guides/hosting-a-game.md#6-export-and-import-presets-and-backups)). That file leaves
+out chat, fights, trades and the staff accounts, so it does not replace a copy of `DATA_DIR`. Importing
+it is one request, so both `MAX_UPLOAD_MB` and `BODY_SIZE_LIMIT` limit its size.
+
 ## Upgrading
 
 - **Node bundle**: unzip the new version and copy your `data/` folder (and `.env`) over.

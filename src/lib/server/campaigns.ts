@@ -1,5 +1,6 @@
 import { asc, eq } from 'drizzle-orm';
 import { generateInviteCode } from '#lib/domain/auth/invite-code.ts';
+import type { CurrencyInput } from '#lib/domain/currency/currency.ts';
 import { TV_PANELS, type TvPanel } from '#lib/domain/scene/tv-panels.ts';
 import { findBuiltinTemplate, type RuleTemplate } from '#lib/domain/template/index.ts';
 import { seedCurrencies } from './currencies';
@@ -54,14 +55,26 @@ export function getActiveCampaign(db: DbExecutor = getDb()): Campaign | undefine
  */
 export function insertCampaign(
 	db: DbExecutor,
-	values: { name: string; templateId: string; activate: boolean }
+	values: {
+		name: string;
+		templateId: string;
+		activate: boolean;
+		signupMode?: SignupMode;
+		/** Starting coin types; the default "Gold" when left out or empty. */
+		coins?: CurrencyInput[];
+	}
 ): Campaign {
 	const campaign = db
 		.insert(campaigns)
-		.values({ name: values.name, templateId: values.templateId, inviteCode: generateInviteCode() })
+		.values({
+			name: values.name,
+			templateId: values.templateId,
+			signupMode: values.signupMode,
+			inviteCode: generateInviteCode()
+		})
 		.returning()
 		.get();
-	seedCurrencies(db, campaign.id);
+	seedCurrencies(db, campaign.id, values.coins?.length ? values.coins : undefined);
 	if (values.activate) writeSetting(db, ACTIVE_CAMPAIGN_KEY, campaign.id);
 	return campaign;
 }
@@ -102,6 +115,11 @@ export function hiddenTvPanels(campaignId: string): TvPanel[] {
 	);
 }
 
-export function setTvPanelHidden(campaignId: string, panel: TvPanel, hidden: boolean): void {
-	writeSetting(getDb(), tvPanelKey(campaignId, panel), hidden);
+export function setTvPanelHidden(
+	campaignId: string,
+	panel: TvPanel,
+	hidden: boolean,
+	db: DbExecutor = getDb()
+): void {
+	writeSetting(db, tvPanelKey(campaignId, panel), hidden);
 }
