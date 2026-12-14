@@ -23,11 +23,11 @@ longer apply:
 
 | Folder                   | Holds                                                                                                                                                                  |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/lib/domain/<name>/` | Pure rules, parsers, error mappers and their specs: `auth`, `character`, `chat`, `combat`, `currency`, `inventory`, `scene`, `template`, `trade`, `transfer`, `upload` |
+| `src/lib/domain/<name>/` | Pure rules, parsers, error mappers and their specs: `auth`, `character`, `chat`, `combat`, `currency`, `inventory`, `minigame`, `scene`, `template`, `trade`, `transfer`, `upload` |
 | `src/lib/platform/`      | Cross-cutting runtime helpers: events, nav, theme, sound, feedback, QR, env parsing                                                                                    |
 | `src/lib/server/`        | I/O only (database, files). Large modules are folders behind a re-export file: import `server/combat.ts` and `server/items.ts`                                         |
 | `src/lib/ui/`            | The design system. No domain knowledge                                                                                                                                 |
-| `src/lib/components/`    | App-aware components grouped by screen (`admin/`, `character/`, `create/`, `display/`, `inventory/`, `shell/`); shared ones at the root                                |
+| `src/lib/components/`    | App-aware components grouped by screen (`admin/`, `character/`, `create/`, `display/`, `inventory/`, `minigames/`, `shell/`); shared ones at the root                                |
 | `src/lib/result.ts`      | `Result<T, E>` and `Outcome<E>`                                                                                                                                        |
 | `src/routes/`            | Thin route files: state and data stay in the page, markup and styles go into components                                                                                |
 
@@ -65,7 +65,8 @@ longer apply:
 
 - After writing data that other people see, call `emit()` from `src/lib/server/events.ts`. Who
   receives it is decided by `shouldDeliver` in `src/lib/platform/events.ts`.
-- Loads that show live data call `depends(CHARACTER_DEPENDENCY)` (or `CHAT_DEPENDENCY` for chat).
+- Loads that show live data call `depends(CHARACTER_DEPENDENCY)` (or `CHAT_DEPENDENCY` for chat,
+  `MINIGAME_DEPENDENCY` for minigames).
 - Forms that stay open while others edit use `defaultValue`.
 
 ## Forms

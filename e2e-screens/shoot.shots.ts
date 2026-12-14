@@ -21,6 +21,7 @@ const GM_PAGES = [
 	'admin/items',
 	'admin/trades',
 	'admin/data',
+	'admin/minigames',
 	'admin/scenes',
 	'admin/templates',
 	'admin/scenes/new',
@@ -60,6 +61,18 @@ test.describe('player', () => {
 			path: `screenshots/${testInfo.project.name}/player-item-new.png`
 		});
 	});
+	test('player minigame', async ({ page }, testInfo) => {
+		await page.goto('/character');
+		await page.getByRole('link', { name: 'Play' }).click();
+		await page.waitForURL(/\/minigames\//);
+		const url = new URL(page.url()).pathname;
+		await capture(page, testInfo.project.name, 'player-minigame', url);
+		await page.getByRole('button', { name: 'Start' }).click();
+		await page.waitForTimeout(400);
+		await page.screenshot({
+			path: `screenshots/${testInfo.project.name}/player-minigame-play.png`
+		});
+	});
 	for (const route of PLAYER_PAGES) {
 		test(`player ${route}`, async ({ page }, testInfo) => {
 			await capture(page, testInfo.project.name, `player-${route}`, `/${route}`);
@@ -94,6 +107,15 @@ test.describe('game master', () => {
 			await page.screenshot({ path: `${dir}/gm-item-${name}.png` });
 			await page.keyboard.press('Escape');
 		}
+	});
+	test('gm chat with a player', async ({ page }, testInfo) => {
+		await page.goto('/chat');
+		await page
+			.getByRole('link', { name: new RegExp(PLAYERS[0].name) })
+			.first()
+			.click();
+		await page.waitForURL(/\/chat\//);
+		await capture(page, testInfo.project.name, 'gm-chat-player', new URL(page.url()).pathname);
 	});
 	test('gm character sheet and inventory', async ({ page }, testInfo) => {
 		await page.goto('/admin');

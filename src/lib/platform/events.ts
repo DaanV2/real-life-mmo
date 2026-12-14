@@ -8,7 +8,8 @@ export const EVENT_TYPES = [
 	'trade.updated',
 	'chat.message',
 	'scene.changed',
-	'initiative.updated'
+	'initiative.updated',
+	'minigame.updated'
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
@@ -43,6 +44,8 @@ export function shouldDeliver(
 		return subscriber.userId === event.userId || subscriber.userId === event.fromUserId;
 	}
 	if (subscriber.role === 'gm') return true;
+	// Minigames are between the GM and one player; the TV never shows them.
+	if (event.type === 'minigame.updated' && subscriber.role === 'display') return false;
 	if (subscriber.campaignId !== event.campaignId) return false;
 	// The scene and the initiative order are shared by the whole table (`userId` is empty).
 	if (event.type === 'scene.changed' || event.type === 'initiative.updated') return true;
@@ -55,3 +58,6 @@ export const CHARACTER_DEPENDENCY = 'app:character';
 
 /** `invalidate()` key that chat loads (conversation list, messages, unread badge) depend on. */
 export const CHAT_DEPENDENCY = 'app:chat';
+
+/** `invalidate()` key that minigame loads (the notices in the shell, the minigame pages) depend on. */
+export const MINIGAME_DEPENDENCY = 'app:minigame';

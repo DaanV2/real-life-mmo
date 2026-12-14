@@ -1,7 +1,13 @@
 <script lang="ts">
 	import { invalidate } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { CHARACTER_DEPENDENCY, CHAT_DEPENDENCY, EVENT_TYPES } from '#lib/platform/events.ts';
+	import {
+		CHARACTER_DEPENDENCY,
+		CHAT_DEPENDENCY,
+		EVENT_TYPES,
+		MINIGAME_DEPENDENCY,
+		type EventType
+	} from '#lib/platform/events.ts';
 	import { parseEventUserId, soundForEvent } from '#lib/platform/feedback.ts';
 	import { initSound, play } from '#lib/platform/sound.svelte.ts';
 
@@ -18,9 +24,16 @@
 		const source = new EventSource(resolve('/api/events'));
 		const refresh = () => void invalidate(CHARACTER_DEPENDENCY);
 		const refreshChat = () => void invalidate(CHAT_DEPENDENCY);
+		const refreshMinigames = () => void invalidate(MINIGAME_DEPENDENCY);
+		const refreshFor = (type: EventType) =>
+			type === 'chat.message'
+				? refreshChat
+				: type === 'minigame.updated'
+					? refreshMinigames
+					: refresh;
 		for (const type of EVENT_TYPES) {
 			source.addEventListener(type, (event) => {
-				(type === 'chat.message' ? refreshChat : refresh)();
+				refreshFor(type)();
 				const userId = parseEventUserId((event as MessageEvent<string>).data);
 				const name = soundForEvent(type, userId, selfId);
 				if (name) play(name);
@@ -32,6 +45,7 @@
 			if (opened) {
 				refresh();
 				refreshChat();
+				refreshMinigames();
 			}
 			opened = true;
 		});

@@ -92,6 +92,7 @@ Docs are part of the change. Write what is true now; planned work goes only in t
 | Env vars, runtime files, data, CSRF/cookies | [Deployment](../deployment.md), `.env.example` and `src/env.ts` |
 | Scripts, tooling, testing                   | [Development reference](reference.md) and this guide            |
 | Routes, roles, data model, events           | [Architecture](architecture.md)                                 |
+| How minigames are written                   | [Writing a minigame](minigames.md)                              |
 | A code convention or the folder layout      | [Conventions](conventions.md)                                   |
 | CI, labels, release or packaging            | [Releasing](releasing.md)                                       |
 | Planned work or a known issue               | [Roadmap](../roadmap.md)                                        |

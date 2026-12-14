@@ -3,6 +3,7 @@ import {
 	SOUNDS,
 	SOUND_NAMES,
 	canPlayAgain,
+	createArrivalTracker,
 	createChangeTracker,
 	parseEventUserId,
 	scheduleTones,
@@ -26,6 +27,7 @@ describe('soundForEvent', () => {
 		expect(soundForEvent('character.updated', 'me', 'me')).toBeNull();
 		expect(soundForEvent('initiative.updated', '', 'me')).toBeNull();
 		expect(soundForEvent('trade.updated', 'me', 'me')).toBeNull();
+		expect(soundForEvent('minigame.updated', 'me', 'me')).toBeNull();
 	});
 });
 
@@ -76,5 +78,18 @@ describe('canPlayAgain', () => {
 		expect(canPlayAgain(undefined, 0)).toBe(true);
 		expect(canPlayAgain(1000, 1100)).toBe(false);
 		expect(canPlayAgain(1000, 1150)).toBe(true);
+	});
+});
+
+describe('createArrivalTracker', () => {
+	it('reports new ids after the first call, not removed or repeated ones', () => {
+		const arrived = createArrivalTracker();
+		expect(arrived(['a'])).toBe(false);
+		expect(arrived(['a'])).toBe(false);
+		expect(arrived(['a', 'b'])).toBe(true);
+		expect(arrived(['b'])).toBe(false);
+		expect(arrived([])).toBe(false);
+		expect(arrived(['a'])).toBe(false);
+		expect(arrived(['c'])).toBe(true);
 	});
 });

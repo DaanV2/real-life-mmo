@@ -46,7 +46,7 @@ describe('role based navigation', () => {
 			navItemsFor('gm')
 				.filter((item) => item.admin)
 				.map((item) => item.href)
-		).toEqual(['/admin', '/admin/tv', '/admin/scenes', '/display']);
+		).toEqual(['/admin', '/admin/tv', '/admin/scenes', '/admin/minigames', '/display']);
 	});
 
 	it('matches a page and its sub-pages as active', () => {

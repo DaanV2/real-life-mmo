@@ -27,6 +27,12 @@
 				hint: m.admin_tool_scenes
 			},
 			{
+				href: resolve('/(app)/admin/minigames'),
+				icon: 'minigame' as const,
+				title: m.minigames_title,
+				hint: m.admin_tool_minigames
+			},
+			{
 				href: resolve('/(app)/admin/items'),
 				icon: 'inventory' as const,
 				title: m.items_title,
@@ -68,7 +74,9 @@
 				title: m.nav_display,
 				hint: m.admin_tool_display
 			}
-		].filter((tool) => hasCampaign || !/\/(tv|scenes|items|currencies|trades)$/.test(tool.href))
+		].filter(
+			(tool) => hasCampaign || !/\/(tv|scenes|minigames|items|currencies|trades)$/.test(tool.href)
+		)
 	);
 </script>
 

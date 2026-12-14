@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Ability, Resource } from '#lib/domain/character/character.ts';
 import type { TemplateBody } from '#lib/domain/template/custom.ts';
+import { MINIGAME_STATUSES, type MinigameParams } from '#lib/domain/minigame/minigame.ts';
 import {
 	index,
 	integer,
@@ -406,6 +407,45 @@ export const chatMessages = sqliteTable(
 );
 
 export type ChatMessage = typeof chatMessages.$inferSelect;
+
+/**
+ * A minigame the GM sent to one player. `kind` is a key of MINIGAMES
+ * (`#lib/domain/minigame/registry.ts`); `params` holds its settings and `seed` makes the puzzle the
+ * same every time it is opened.
+ */
+export const minigames = sqliteTable(
+	'minigames',
+	{
+		id: text('id')
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		campaignId: text('campaign_id')
+			.notNull()
+			.references(() => campaigns.id, { onDelete: 'cascade' }),
+		fromUserId: text('from_user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		/** The player who plays it. */
+		toUserId: text('to_user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		kind: text('kind').notNull(),
+		params: text('params', { mode: 'json' }).$type<MinigameParams>().notNull(),
+		seed: integer('seed').notNull(),
+		status: text('status', { enum: MINIGAME_STATUSES }).notNull().default('pending'),
+		/** Optional number the game reported with its result. */
+		score: integer('score'),
+		createdAt: integer('created_at', { mode: 'timestamp_ms' })
+			.notNull()
+			.default(sql`(unixepoch() * 1000)`),
+		finishedAt: integer('finished_at', { mode: 'timestamp_ms' }),
+		/** Set when the GM dismissed the result notice; null while it is still shown. */
+		seenAt: integer('seen_at', { mode: 'timestamp_ms' })
+	},
+	(t) => [index('minigames_player_status_idx').on(t.campaignId, t.toUserId, t.status)]
+);
+
+export type Minigame = typeof minigames.$inferSelect;
 
 export const INITIATIVE_MODE_VALUES = ['ordered', 'spotlight'] as const;
 

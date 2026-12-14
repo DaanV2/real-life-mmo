@@ -12,7 +12,8 @@ export const SOUND_NAMES = [
 	'effect_expired',
 	'trade',
 	'chat',
-	'scene'
+	'scene',
+	'minigame'
 ] as const;
 export type SoundName = (typeof SOUND_NAMES)[number];
 
@@ -58,6 +59,12 @@ export const SOUNDS: Record<SoundName, Tone[]> = {
 		{ freq: 330, ms: 120, wave: 'triangle' },
 		{ freq: 440, ms: 120, wave: 'triangle' },
 		{ freq: 659, ms: 200, wave: 'triangle' }
+	],
+	minigame: [
+		{ freq: 784, ms: 70 },
+		{ freq: 988, ms: 70 },
+		{ freq: 784, ms: 70 },
+		{ freq: 1175, ms: 140 }
 	]
 };
 
@@ -109,6 +116,19 @@ export function createChangeTracker<T>(): (value: T) => boolean {
 		previous = value;
 		seen = true;
 		return changed;
+	};
+}
+
+/**
+ * Returns a function that reports whether a list of ids holds one it has not seen before, e.g. a
+ * new notice. Like createChangeTracker, the first call only records the baseline.
+ */
+export function createArrivalTracker(): (ids: readonly string[]) => boolean {
+	let seen: Set<string> | undefined;
+	return (ids) => {
+		const arrived = seen !== undefined && ids.some((id) => !seen!.has(id));
+		seen = new Set([...(seen ?? []), ...ids]);
+		return arrived;
 	};
 }
 
