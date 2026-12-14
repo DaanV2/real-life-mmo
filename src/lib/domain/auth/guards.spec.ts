@@ -36,6 +36,9 @@ describe('route guards', () => {
 		expect(guard({ pathname: '/display', hasUsers: true, role: 'player' })).toBe(FORBIDDEN);
 		expect(guard({ pathname: '/create', hasUsers: true, role: 'player' })).toBeNull();
 		expect(guard({ pathname: '/create', hasUsers: true, role: 'gm' })).toBe(FORBIDDEN);
+		expect(guard({ pathname: '/minigames/m1', hasUsers: true, role: 'player' })).toBeNull();
+		expect(guard({ pathname: '/minigames/m1', hasUsers: true, role: 'gm' })).toBe(FORBIDDEN);
+		expect(guard({ pathname: '/admin/minigames', hasUsers: true, role: 'player' })).toBe(FORBIDDEN);
 	});
 
 	it('sends signed-in users home from / and auth pages', () => {

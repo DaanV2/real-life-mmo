@@ -87,6 +87,7 @@ rows per campaign, stored as kind + data and translated on display.
 | `/inventory`                            | player                      | Slot grid, item details, equip label, purse, add and create items                             |
 | `/trade`                                | player                      | Two-sided trade: offer, lock, accept, atomic swap                                             |
 | `/chat`, `/chat/[id]`                   | player, GM                  | Contact list with unread counts; 1-on-1 conversation                                          |
+| `/minigames/[id]`                       | player                      | Play a minigame the GM sent (start screen, countdown, give up), then see the result           |
 | `/initiative`                           | GM (players read-only)      | Run a fight: combatants, order, next turn or round, spotlight and Fear                        |
 | `/scene`                                | everyone                    | The active scene's background, title and text                                                 |
 | `/uploads`                              | GM (players: portrait only) | Multi-file upload by category; only the GM deletes files                                      |
@@ -98,6 +99,7 @@ rows per campaign, stored as kind + data and translated on display.
 | `/admin/scenes`, `/new`, `/[id]`        | GM                          | Scene list with preview and show-on-TV; edit pages with live preview                          |
 | `/admin/trades`                         | GM                          | Read-only live list of open trades                                                            |
 | `/admin/data`, `…/export`               | GM                          | Export a campaign (JSON) or its items (CSV), and import them                                  |
+| `/admin/minigames`                      | GM                          | Send a minigame to a player with settings; list results; take back; dismiss result notices    |
 | `/display`                              | TV, GM                      | 16:9 party board: scene, party resources and effects, equipped items, initiative, join QR     |
 | `/logout`                               | everyone                    | Sign out                                                                                      |
 | `/uploads/[category]/[file]`            | signed in                   | Serves uploaded images                                                                        |
@@ -139,6 +141,7 @@ Defined in `src/lib/server/db/schema.ts`; migrations are generated into `drizzle
 | Currency   | `currencies` (name, short label, worth in the smallest coin), `character_coins`                                                                              |
 | Trade      | `trades`, `trade_offers`, `trade_coin_offers`                                                                                                                |
 | Chat       | `chat_messages`                                                                                                                                              |
+| Minigames  | `minigames` (kind, settings as JSON, seed, status, score, GM-seen time)                                                                                      |
 | Combat     | `encounters` (one per campaign, reused), `combatants`, `combat_log`                                                                                          |
 
 Abilities live on the character. Uploaded files are only on disk, in `DATA_DIR/uploads/<category>/`
@@ -173,9 +176,27 @@ types, items, status effects and scenes, plus optionally the characters (sheet, 
 effects, argon2 password hash) and the referenced images as base64. Records refer to each other by
 name, not id. Import validates the whole file, then creates a **new** campaign in one transaction;
 characters named like a staff account are skipped. Sessions, staff accounts, chat, trades,
-encounters and the combat log are not in the file. The item library also round-trips as CSV.
+minigames, encounters and the combat log are not in the file. The item library also round-trips as CSV.
 
 Format and validation: `src/lib/domain/transfer/`; reading and writing: `src/lib/server/transfer.ts`.
+
+### Minigames
+
+The GM sends a player a minigame from `/admin/minigames` (or from the chat with that player). Its
+`kind` is a key of `MINIGAMES` (`src/lib/domain/minigame/registry.ts`). Its settings are
+difficulty, a time limit and the game's own; they are checked by `parseMinigameRequest` and
+stored as JSON with a random seed.
+
+- **Status.** A minigame is `pending` until the player finishes it (`success` or `failure`) or the
+  GM takes it back (`cancelled`). Finishing is one conditional update, so a double submit or a
+  finish after a cancel changes nothing. Only the player it was sent to can open or finish it.
+- **Notices.** The `(app)` layout load returns the player's pending minigames, or, for the GM, the
+  finished results not yet dismissed (`seen_at`). `MinigameNotices` shows them above every page,
+  so they survive a reconnect. Dismissing posts to `/admin/minigames?/dismiss`.
+- **Trust.** The result comes from the player's browser. The server checks who finishes and when,
+  not how well they played.
+
+How to add a game: [Writing a minigame](minigames.md).
 
 ## Realtime
 
@@ -183,18 +204,19 @@ After a write that other people see, the server calls `emit()` (`src/lib/server/
 SSE stream (`/api/events`) delivers only what `shouldDeliver` (`src/lib/platform/events.ts`) allows
 for that user and role.
 
-| Event                | Sent when                                       |
-| -------------------- | ----------------------------------------------- |
-| `character.updated`  | A character's sheet, inventory or coins change  |
-| `effect.applied`     | A status effect is applied                      |
-| `effect.expired`     | An effect runs out at the end of a round        |
-| `chat.message`       | A message is sent (sender and recipient only)   |
-| `trade.updated`      | A trade changes (once per participant)          |
-| `initiative.updated` | The fight changes                               |
-| `scene.changed`      | The active scene or a TV display switch changes |
+| Event                | Sent when                                                                                    |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| `character.updated`  | A character's sheet, inventory or coins change                                               |
+| `effect.applied`     | A status effect is applied                                                                   |
+| `effect.expired`     | An effect runs out at the end of a round                                                     |
+| `chat.message`       | A message is sent (sender and recipient only)                                                |
+| `trade.updated`      | A trade changes (once per participant)                                                       |
+| `initiative.updated` | The fight changes                                                                            |
+| `scene.changed`      | The active scene or a TV display switch changes                                              |
+| `minigame.updated`   | A minigame is sent, finished, taken back or dismissed (that player and the GM; never the TV) |
 
 The `(app)` layout opens one stream and calls `invalidate(CHARACTER_DEPENDENCY)`; chat events
-invalidate `CHAT_DEPENDENCY` instead. `/display` uses the same stream through `LiveUpdates`.
+invalidate `CHAT_DEPENDENCY` and minigame events `MINIGAME_DEPENDENCY` instead. `/display` uses the same stream through `LiveUpdates`.
 
 ## Hosting constraints
 

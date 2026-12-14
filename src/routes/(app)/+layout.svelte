@@ -1,5 +1,6 @@
 <script lang="ts">
 	import LiveUpdates from '#lib/components/LiveUpdates.svelte';
+	import MinigameNotices from '#lib/components/shell/MinigameNotices.svelte';
 	import SideNav from '#lib/components/shell/SideNav.svelte';
 	import TabBar from '#lib/components/shell/TabBar.svelte';
 	import { navItemsFor, splitForPhone } from '#lib/platform/nav.ts';
@@ -33,6 +34,9 @@
 	/>
 
 	<main class="content">
+		{#if data.user}
+			<MinigameNotices role={data.user.role} notices={data.minigameNotices} />
+		{/if}
 		{@render children()}
 	</main>
 

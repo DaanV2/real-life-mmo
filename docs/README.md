@@ -17,6 +17,7 @@
 - [Conventions](development/conventions.md): how code is organised and written.
 - [Development reference](development/reference.md): scripts, testing, project layout, database
   changes, adding a language.
+- [Writing a minigame](development/minigames.md): add your own game for the GM to send.
 - [Releasing](development/releasing.md): CI, commit conventions and the release flow.
 - [Roadmap](roadmap.md): planned work and known issues.
 

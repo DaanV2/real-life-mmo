@@ -82,4 +82,20 @@ describe('shouldDeliver', () => {
 			expect(shouldDeliver(chat, player('bob'), 'c2')).toBe(false);
 		});
 	});
+
+	describe('minigame.updated', () => {
+		const game: AppEvent = { type: 'minigame.updated', campaignId: 'c1', userId: 'bob' };
+
+		it('goes to the player it is about and the GM', () => {
+			expect(shouldDeliver(game, player('bob'), 'c1')).toBe(true);
+			expect(shouldDeliver(game, player('amy'), 'c1')).toBe(false);
+			const gm: Subscriber = { userId: 'gm', role: 'gm', campaignId: null };
+			expect(shouldDeliver(game, gm, 'c1')).toBe(true);
+		});
+
+		it('never reaches the TV', () => {
+			const tv: Subscriber = { userId: 'tv', role: 'display', campaignId: 'c1' };
+			expect(shouldDeliver(game, tv, 'c1')).toBe(false);
+		});
+	});
 });

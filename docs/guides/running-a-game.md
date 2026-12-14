@@ -110,3 +110,23 @@ same order. **End the fight** when it is over: NPCs are removed and the log stay
 
 **Chat** lets you message any player of the active campaign privately. Players can message you and
 each other. The TV account cannot chat.
+
+## Minigames
+
+When a player tries something tricky, such as picking a lock, send them a minigame to play on their
+phone. Open **Minigames** (in the side menu, or the tile on Admin), or **Send a minigame** at the
+top of a chat with that player. Pick the player and the game, then set:
+
+- **Difficulty**: easy, normal or hard. Each game decides what that means (lockpicking: more pins
+  and smaller sweet spots).
+- **Time limit** in seconds. 0 means no limit; running out of time counts as a failure.
+- The game's own settings, such as the number of **Lockpicks** (misses allowed).
+
+The player gets a notice with a **Play** button. When they finish, a notice with the result (and
+the score, if the game gives one) appears at the top of your screen on any page; **Dismiss** it
+when you have read it. The Minigames page lists everything you sent with its status, and **Take
+back** cancels a game the player has not finished.
+
+The result is what the player's phone reports, so treat it like a roll you did not see. Lockpicking
+is the only game built in so far; contributors can add more (see
+[Writing a minigame](../development/minigames.md)).

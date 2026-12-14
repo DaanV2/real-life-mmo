@@ -14,6 +14,7 @@ const PUBLIC_ROUTES = ['/login', '/signup', '/join', '/setup', '/logout'];
 const ROLE_ROUTES: Array<{ prefix: string; roles: GuardRole[] }> = [
 	{ prefix: '/admin', roles: ['gm'] },
 	{ prefix: '/create', roles: ['player'] },
+	{ prefix: '/minigames', roles: ['player'] },
 	{ prefix: '/display', roles: ['gm', 'display'] }
 ];
 

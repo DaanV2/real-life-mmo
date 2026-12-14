@@ -24,6 +24,8 @@ combat, inventory and trade, chat, animations and sound. What is left is the 1.0
 - **More export formats**: YAML, CSV for anything but items, and merging a file into an existing
   campaign. Import always creates a new campaign.
 - **Dice and rule-aware action costs**: out of scope for now; dice stay physical.
+- **More minigames** (hacking, gathering) and **rewards**: lockpicking is the only built-in game,
+  and a result does not give items or change the sheet; the GM does that by hand.
 
 ## Known issues
 

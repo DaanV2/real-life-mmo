@@ -49,7 +49,15 @@
 	title={m.chat_with({ name: data.contact.name })}
 	backHref={resolve('/(app)/chat')}
 	backLabel={m.chat_back()}
-/>
+>
+	{#if data.user?.role === 'gm' && data.contact.role === 'player'}
+		<p>
+			<a class="admin-link" href="{resolve('/(app)/admin/minigames')}?to={data.contact.id}">
+				{m.chat_send_minigame()}
+			</a>
+		</p>
+	{/if}
+</PageHeader>
 
 <Panel>
 	{#if data.messages.length === 0}
@@ -81,6 +89,13 @@
 </Panel>
 
 <style>
+	.admin-link {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--tap-target);
+		color: var(--color-admin);
+	}
+
 	.log {
 		display: grid;
 		gap: var(--space-2);

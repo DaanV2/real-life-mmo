@@ -18,6 +18,7 @@ type NavRoute = Extract<
 	| '/(app)/admin'
 	| '/(app)/admin/tv'
 	| '/(app)/admin/scenes'
+	| '/(app)/admin/minigames'
 	| '/display'
 >;
 
@@ -98,6 +99,14 @@ export const NAV_ITEMS: NavItem[] = [
 		href: '/admin/scenes',
 		label: m.admin_scenes,
 		icon: 'scene',
+		roles: ['gm'],
+		admin: true
+	},
+	{
+		route: '/(app)/admin/minigames',
+		href: '/admin/minigames',
+		label: m.nav_minigames,
+		icon: 'minigame',
 		roles: ['gm'],
 		admin: true
 	},

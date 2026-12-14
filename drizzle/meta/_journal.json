@@ -8,6 +8,13 @@
       "when": 1796928104552,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797273426556,
+      "tag": "0001_mighty_norman_osborn",
+      "breakpoints": true
     }
   ]
 }

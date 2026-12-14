@@ -229,6 +229,19 @@ test('seed the demo table', async ({ browser, page: gm }) => {
 	await gm.getByRole('button', { name: 'Send' }).click();
 	await expect(gm.getByText('The harbour bell tolls.')).toBeVisible();
 
+	// Minigames: one waiting for Aria (her notice) and one Borin gave up on (the GM's notice).
+	for (const who of [0, 1]) {
+		await gm.goto('/admin/minigames');
+		await gm.getByRole('button', { name: 'Send a minigame' }).click();
+		await gm.getByRole('dialog').getByLabel('Player').selectOption({ label: PLAYERS[who].name });
+		await gm.getByRole('dialog').getByRole('button', { name: 'Send', exact: true }).click();
+		await expect(gm.getByRole('dialog')).toBeHidden();
+	}
+	await borin.getByRole('link', { name: 'Play' }).click();
+	await borin.getByRole('button', { name: 'Start' }).click();
+	await borin.getByRole('button', { name: 'Give up' }).click();
+	await expect(borin.getByText('Failed', { exact: true })).toBeVisible();
+
 	// A fight in progress.
 	await gm.goto('/initiative');
 	await gm.getByRole('button', { name: 'Start an ordered fight' }).click();

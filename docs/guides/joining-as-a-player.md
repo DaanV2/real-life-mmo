@@ -72,6 +72,16 @@ Open **Chat** to message the GM or another player privately. Pick a name, type a
 Send. New messages appear on their own, and a number on the Chat tab shows how many you have not
 read yet. Only you and the person you are talking to can see a conversation.
 
+## Minigames
+
+Sometimes the GM sends you a minigame, for example to pick a lock. A notice appears at the top of
+your screen: press **Play**, read how it works and press **Start**. If there is a time limit, a
+clock counts down; **Give up** ends the game as a failure. When you finish, you see the result and
+so does the GM. You can play each minigame once.
+
+**Lockpicking:** a marker slides along the track. Press **Set pin** (or Space or Enter) while it
+is inside the glowing zone. A miss breaks one of your picks; set every pin before you run out.
+
 ## Animations and sound
 
 The app animates what happens at the table: the turn order highlights whoever is up, resource
